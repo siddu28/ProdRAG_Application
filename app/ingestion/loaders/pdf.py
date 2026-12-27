@@ -1,10 +1,8 @@
 import io
 import logfire
 from pypdf import PdfReader, PdfWriter
-from google.cloud import documentai
 from app.config import settings
 
-client = documentai.DocumentProcessorServiceClient()
 MAX_PAGES_PER_REQUEST = 15
 
 def parse_pdf(file_path: str):
@@ -12,6 +10,10 @@ def parse_pdf(file_path: str):
     Parses PDF using Google Cloud Document AI.
     Automatically splits large PDFs into 15-page chunks to bypass synchronous API limits.
     """
+    if settings.LOCAL_RAG:
+        return "\n\n".join(page.extract_text() or "" for page in PdfReader(file_path).pages)
+    from google.cloud import documentai
+    client = documentai.DocumentProcessorServiceClient()
     with logfire.span("Document AI Parsing", filename=file_path):
         try:
             reader = PdfReader(file_path)

@@ -5,6 +5,13 @@ from dotenv import load_dotenv
 load_dotenv()
 
 class Settings:
+    LOCAL_RAG = os.getenv("LOCAL_RAG", "false").lower() == "true"
+    if LOCAL_RAG:
+        os.environ.update(LOCAL_MODE="true", USE_SEMANTIC_CACHE="false",
+                          LANGSMITH_TRACING="false", LOGFIRE_SEND_TO_LOGFIRE="false")
+    LOCAL_GROQ_MODEL = os.getenv("LOCAL_GROQ_MODEL", "openai/gpt-oss-20b")
+    VECTOR_SIZE = 384 if LOCAL_RAG else 768
+
     # --- GCP CONFIG ---
     PROJECT_ID = os.getenv("PROJECT_ID", "dmtxpress")
     LOCATION = os.getenv("LOCATION", "us-central1")
@@ -17,6 +24,10 @@ class Settings:
     QDRANT_URL = os.getenv("QDRANT_CLUSTER_ENDPOINT")
     QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
     QDRANT_COLLECTION = "enterprise_rag"
+    if LOCAL_RAG:
+        QDRANT_URL = "http://127.0.0.1:6333"
+        QDRANT_API_KEY = None
+        QDRANT_COLLECTION = "enterprise_rag_local"
 
     # --- REASONING ENGINE (GROQ) ---
     GROQ_API_KEY = os.getenv("GROQ_API_KEY")

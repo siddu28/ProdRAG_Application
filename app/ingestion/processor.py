@@ -3,10 +3,8 @@ import sys
 import uuid
 import json
 import logfire
-import vertexai
-
-from typing import List
-from google.cloud import storage
+from pathlib import Path
+import shutil
 from qdrant_client import QdrantClient
 from qdrant_client.http import models
 
@@ -21,11 +19,9 @@ from app.ingestion.chunking.splitter import chunk_text
 # Initialize Logfire with the Enterprise Ingestion Service Name
 logfire.configure(service_name="enterprise-ingestion-service")
 
-# Initialize Vertex AI for Embeddings
-vertexai.init(project=settings.PROJECT_ID, location=settings.LOCATION)
-
-# Initialize GCS Client
-storage_client = storage.Client(project=settings.PROJECT_ID)
+if not settings.LOCAL_RAG:
+    from google.cloud import storage
+    storage_client = storage.Client(project=settings.PROJECT_ID)
 
 # Initialize Qdrant Client
 qdrant_client = QdrantClient(
@@ -33,10 +29,20 @@ qdrant_client = QdrantClient(
     api_key=settings.QDRANT_API_KEY
 )
 
-def upload_to_gcs(data, bucket_name: str, destination_blob_name: str, is_json: bool = False):
+def store_file(data, bucket_name: str, destination_blob_name: str, is_json: bool = False):
     """
-    Uploads a file or JSON data to GCS.
+    Save raw documents and parsed JSON locally or in GCS.
     """
+    if settings.LOCAL_RAG:
+        root = Path("storage", "processed" if is_json else "raw").resolve()
+        dest = (root / destination_blob_name).resolve()
+        dest.relative_to(root)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if is_json:
+            dest.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        else:
+            shutil.copyfile(data, dest)
+        return dest.as_uri()
     with logfire.span("GCS Upload", bucket=bucket_name, blob=destination_blob_name):
         try:
             bucket = storage_client.bucket(bucket_name)
@@ -58,7 +64,7 @@ def process_file(file_path: str, filename: str, source_type: str):
         try:
             # 1. Upload RAW file to GCS
             raw_gcs_path = f"{source_type}/{filename}"
-            upload_to_gcs(file_path, settings.RAW_BUCKET, raw_gcs_path)
+            local_uri = store_file(file_path, settings.RAW_BUCKET, raw_gcs_path)
             
             # 2. Extract Text based on extension
             ext = filename.lower().split('.')[-1]
@@ -80,14 +86,18 @@ def process_file(file_path: str, filename: str, source_type: str):
                 return
 
             # 3. Chunk Text
-            chunks = chunk_text(full_text)
+            if settings.LOCAL_RAG:
+                from langchain_text_splitters import RecursiveCharacterTextSplitter
+                chunks = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=120).split_text(full_text)
+            else:
+                chunks = chunk_text(full_text)
             if not chunks:
                 return
 
             # 4. Upload PROCESSED metadata to GCS
             processed_data = {"filename": filename, "chunks": chunks, "source_type": source_type}
             processed_gcs_path = f"{source_type}/{filename}.json"
-            upload_to_gcs(processed_data, settings.PROCESSED_BUCKET, processed_gcs_path, is_json=True)
+            store_file(processed_data, settings.PROCESSED_BUCKET, processed_gcs_path, is_json=True)
 
             # 5. Embed and Index in Qdrant
             with logfire.span("Vectorizing & Indexing"):
@@ -95,13 +105,14 @@ def process_file(file_path: str, filename: str, source_type: str):
                 points = []
                 for i, (chunk, vector) in enumerate(zip(chunks, embeddings)):
                     points.append(models.PointStruct(
-                        id=str(uuid.uuid4()),
+                        id=str(uuid.uuid5(uuid.NAMESPACE_URL, f"{raw_gcs_path}/{i}") if settings.LOCAL_RAG else uuid.uuid4()),
                         vector=vector,
                         payload={
                             "text": chunk,
                             "source": filename,
                             "source_type": source_type,
-                            "raw_gcs_path": f"gs://{settings.RAW_BUCKET}/{raw_gcs_path}"
+                            **({"raw_path": local_uri} if settings.LOCAL_RAG else
+                               {"raw_gcs_path": f"gs://{settings.RAW_BUCKET}/{raw_gcs_path}"})
                         }
                     ))
                 
@@ -110,11 +121,14 @@ def process_file(file_path: str, filename: str, source_type: str):
                     points=points
                 )
                 logfire.info(f"Indexed {len(points)} points to Qdrant")
+                return len(points)
 
         except Exception as e:
             logfire.error(f"Failed to process {filename}: {e}")
+            if settings.LOCAL_RAG:
+                raise
 
-def run_universal_ingestion(base_dir: str, explicit_source_type: str = None, wipe: bool = False):
+def run_universal_ingestion(base_dir: str, explicit_source_type: str = None, wipe: bool = False, sample: bool = False):
     """
     Automatically scans the directory.
     If it has subfolders, maps them to source_types.
@@ -132,9 +146,22 @@ def run_universal_ingestion(base_dir: str, explicit_source_type: str = None, wip
         if not qdrant_client.collection_exists(settings.QDRANT_COLLECTION):
             qdrant_client.create_collection(
                 collection_name=settings.QDRANT_COLLECTION,
-                vectors_config=models.VectorParams(size=768, distance=models.Distance.COSINE)
+                vectors_config=models.VectorParams(size=settings.VECTOR_SIZE, distance=models.Distance.COSINE)
             )
             logfire.info(f"Created collection {settings.QDRANT_COLLECTION}")
+
+        if sample:
+            root = Path(base_dir)
+            files = sorted((root / "true_data").glob("*"))
+            for pattern in ("5-Level Paging*1.1*.pdf", "A NUMA API*.pdf"):
+                files.append(next((root / "noisy_data").glob(pattern)))
+            for path in files:
+                if path.is_file() and not path.name.startswith("."):
+                    count = process_file(str(path), path.name, path.parent.name.split("_")[0])
+                    if not count:
+                        raise ValueError(f"No chunks extracted from {path}")
+                    print(path.name, count, flush=True)
+            return
 
         # Scan for subfolders
         subdirs = [d for d in os.listdir(base_dir) if os.path.isdir(os.path.join(base_dir, d))]
@@ -170,7 +197,10 @@ def process_directory(dir_path: str, source_type: str):
 if __name__ == "__main__":
     # Usage: python -m app.ingestion.processor [dir_path] [source_type] [--wipe]
     wipe_requested = "--wipe" in sys.argv
-    clean_args = [a for a in sys.argv if a != "--wipe"]
+    sample = "--sample" in sys.argv
+    if sample and not settings.LOCAL_RAG:
+        sys.exit("--sample requires LOCAL_RAG=true")
+    clean_args = [a for a in sys.argv if a not in ("--wipe", "--sample")]
     
     # Default to DATA/ if no path provided
     target_dir = clean_args[1] if len(clean_args) > 1 else "DATA"
@@ -180,5 +210,5 @@ if __name__ == "__main__":
         print(f"Error: Path {target_dir} does not exist.")
         sys.exit(1)
         
-    run_universal_ingestion(target_dir, explicit_source_type=explicit_type, wipe=wipe_requested)
+    run_universal_ingestion(target_dir, explicit_source_type=explicit_type, wipe=wipe_requested, sample=sample)
     logfire.info("Universal Ingestion Job Completed")

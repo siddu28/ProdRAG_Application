@@ -1,3 +1,4 @@
+from app.config import settings
 import time
 import logfire
 from flashrank import Ranker, RerankRequest
@@ -16,7 +17,7 @@ def _get_ranker() -> Ranker:
         logfire.info("Initializing FlashRank Model (TinyBERT) locally...")
         try:
             # We use a specific cache directory to avoid permission issues in production
-            _ranker = Ranker(cache_dir="/tmp/flashrank")
+            _ranker = Ranker(cache_dir="storage/models" if settings.LOCAL_RAG else "/tmp/flashrank")
         except Exception:
             _ranker = Ranker()
     return _ranker

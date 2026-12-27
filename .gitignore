@@ -35,6 +35,8 @@ wheels/
 .env
 
 # Local Vector Store
+storage/
+.venv-local/
 index.faiss
 metadata.pkl
 

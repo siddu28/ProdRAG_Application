@@ -15,11 +15,12 @@ load_dotenv(dotenv_path=env_path)
 # Initialize Logfire
 try:
     token = os.getenv("LOGFIRE_TOKEN")
-    if not token:
+    local = os.getenv("LOCAL_RAG", "false").lower() == "true"
+    if not token and not local:
         print("ERROR: LOGFIRE_TOKEN is empty or None!")
-    logfire.configure(token=token)
+    logfire.configure(send_to_logfire=False) if local else logfire.configure(token=token)
     # logfire.instrument_requests() # Disabled due to OpenTelemetry bug on Windows: MeterProvider.get_meter() got multiple values for argument 'version'
-    LOGFIRE_STATUS = "Connected & Tracing"
+    LOGFIRE_STATUS = "Local only" if local else "Connected & Tracing"
 except Exception as e:
     print(f"Logfire Init Error in UI: {e}")
     LOGFIRE_STATUS = f"Standby (Error: {e})"
@@ -50,6 +51,8 @@ if "messages" not in st.session_state:
 # --- SIDEBAR ---
 with st.sidebar:
     st.title("Agent OS")
+    if local:
+        st.info("Local Qdrant + BGE. Questions and retrieved excerpts go to Groq.")
     st.markdown("---")
     st.success(f"Logfire: {LOGFIRE_STATUS}")
     st.info(f"Memory ID: {st.session_state.session_id[:8]}")
@@ -89,7 +92,7 @@ if prompt := st.chat_input("Ask about your documentation..."):
                         base_url = os.getenv("BACKEND_URL", "http://localhost:8000")
                         url = f"{base_url}/query"
                         payload = {"q": prompt, "thread_id": st.session_state.session_id}
-                        response = requests.post(url, json=payload, timeout=60)
+                        response = requests.post(url, json=payload, timeout=120)
                         data = response.json()
                     
                     # Show Reasoning Steps from Backend

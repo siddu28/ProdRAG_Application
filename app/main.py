@@ -7,12 +7,16 @@ import os
 from dotenv import load_dotenv
 
 load_dotenv()
-logfire.configure(token=os.getenv("LOGFIRE_TOKEN"))
+from app.config import settings
+logfire.configure(send_to_logfire=False) if settings.LOCAL_RAG else logfire.configure(token=os.getenv("LOGFIRE_TOKEN"))
 
 # Now safe to import app modules
 from fastapi import FastAPI, Response
 from app.agents.graph import rag_agent
-from app.guardrails import initialize_rails, guard
+if settings.LOCAL_RAG:
+    from app.guardrails.local import guard
+else:
+    from app.guardrails.rails import initialize_rails, guard
 
 from pydantic import BaseModel
 from typing import Optional
@@ -23,7 +27,8 @@ app = FastAPI(title="Enterprise Agentic RAG API")
 
 @app.on_event("startup")
 def startup_event():
-    initialize_rails()
+    if not settings.LOCAL_RAG:
+        initialize_rails()
 
 
 class QueryRequest(BaseModel):
@@ -111,7 +116,7 @@ def query(request: QueryRequest):
         }
 
     except Exception as e:
-        logfire.error(f"Backend Execution Failed: {e}")
+        logfire.exception("Backend execution failed")
         return {
             "question": q,
             "answer": "I apologize, but I encountered an internal error. Please try again.",

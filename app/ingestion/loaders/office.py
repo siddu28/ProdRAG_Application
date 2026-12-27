@@ -1,11 +1,24 @@
 import logfire
-from unstructured.partition.auto import partition
+from app.config import settings
 
 def parse_office(file_path: str):
     """
     Parses Office documents (.docx, .pptx) using the Unstructured library.
     Unlike PDFs, these formats are structured and lightweight, so they are processed locally.
     """
+    if settings.LOCAL_RAG:
+        if file_path.lower().endswith(".docx"):
+            from docx import Document
+            doc = Document(file_path)
+            parts = [p.text for p in doc.paragraphs]
+            parts.extend(" | ".join(c.text for c in row.cells)
+                         for table in doc.tables for row in table.rows)
+        else:
+            from pptx import Presentation
+            parts = [shape.text for slide in Presentation(file_path).slides
+                     for shape in slide.shapes if shape.has_text_frame]
+        return "\n\n".join(p.strip() for p in parts if p.strip())
+    from unstructured.partition.auto import partition
     with logfire.span("Office Document Parsing", filename=file_path):
         try:
             # Unstructured automatically detects if it's docx or pptx

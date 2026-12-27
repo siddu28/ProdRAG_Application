@@ -1,0 +1,17 @@
+fastapi
+uvicorn
+python-dotenv
+requests
+streamlit
+qdrant-client
+fastembed==0.8.1
+flashrank
+langgraph
+langchain-openai
+langchain-text-splitters
+logfire
+pypdf
+fonttools
+python-docx
+python-pptx
+beautifulsoup4
