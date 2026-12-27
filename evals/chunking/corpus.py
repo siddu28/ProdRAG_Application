@@ -41,13 +41,14 @@ def split(text, splitter):
     return ranges
 
 
-def make(size,tok,data):
+def make(size,tok,data,overlap_tokens=None):
     docs,texts,original = data
     @lru_cache(maxsize=32000)
     def length(x):
         return len(tok.encode(x,add_special_tokens=False).ids)
     if size:
-        splitter = RecursiveCharacterTextSplitter(chunk_size=size,chunk_overlap=size//8,length_function=length)
+        target = size//8 if overlap_tokens is None else overlap_tokens
+        splitter = RecursiveCharacterTextSplitter(chunk_size=size,chunk_overlap=target,length_function=length)
         ranges = {key:split(text,splitter) for key,text in texts.items()}
     else:
         ranges = original

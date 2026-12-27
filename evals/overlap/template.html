@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase 5 · Chunk overlap</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#122943;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:auto;padding:36px 3vw}header{padding:28px;background:#112b45;color:white;border-radius:18px}
+b{font-size:12px;letter-spacing:1.6px;color:#83e6ce}h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.04em;margin:4px 0}
+h2{margin:28px 0 2px;font-size:22px}p{color:#4e6076;margin:6px 0 14px}header p{color:#d4e4f3}
+nav{display:flex;flex-wrap:wrap;gap:14px}select{display:block;font:inherit;font-weight:550;color:#19334b;border-radius:8px;padding:9px;border:1px solid #afc5d9;background:white;margin-top:4px}
+label{font-size:14px}article{overflow:auto;border:1px solid #dce4ee;border-radius:12px;background:white;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:right}td,th{padding:10px;border-bottom:1px solid #edf2f6;white-space:nowrap}
+th{color:#465b72;background:#e6edf6}td:first-child,th:first-child{text-align:left;white-space:normal;min-width:98px;position:sticky;left:0;background:inherit;font-weight:600}
+tr{background:white}tr:hover{background:#f6f9fa}thead tr{background:#e6edf6}strong{color:#086e61}
+#headline{background:#dbf3ee;padding:16px;border-radius:12px;font-size:17px;margin-top:16px}
+#cases td:first-child{min-width:260px}#cases td{white-space:normal}
+small{display:block;color:#55718a}details{margin-top:20px}summary{cursor:pointer;color:#06685d;font-weight:650}
+</style></head>
+<body><main><header><b>ENTERPRISE RAG &nbsp; / &nbsp; PHASE 05</b><h1>Chunk overlap</h1>
+<p>11 documents · 8 overlap settings + 1 efficiency benchmark · 30 final questions reserved</p>
+<nav>
+<label>Development sample<select id="group"><option value="development70">All 70</option><option value="new50">50 beyond the pilot</option><option value="pilot20">Pilot 20</option></select></label>
+<label>Context policy<select id="policy"><option value="evidence_coverage">First 5 reranked chunks</option><option value="budget_coverage">1,200 tokens from top 15</option></select></label>
+<label>Comparison reference<select id="ref"><option>256/32</option><option>448/56</option></select></label>
+</nav></header>
+<div id="headline" aria-live="polite"></div>
+<h2>Evidence and index size</h2>
+<p>Size / target overlap in tokens. Actual overlap averages adjacent chunks within each file. Coverage counts each annotated source position once. Complete means all annotated evidence was recovered.</p>
+<article id="quality"></article>
+<h2>Changes against the reference</h2>
+<p>Paired differences in percentage points with 95% bootstrap intervals. Ranges crossing zero leave the direction uncertain. Each comparison uses the same answerable questions.</p>
+<article id="deltas"></article>
+<h2>Retrieval cost</h2>
+<p>Tokens and repeated source characters cover the first five chunks. Times include embedding, search and reranking. Phase 4 measurements come from an earlier run on the same questions.</p>
+<article id="cost"></article>
+<h2>Ranking quality</h2>
+<label>Retrieval stage and depth<select id="stage"><option value="reranked5">Reranked @5</option><option value="reranked3">Reranked @3</option><option value="reranked1">Reranked @1</option><option value="vector15">Vector @15</option><option value="vector10">Vector @10</option><option value="vector5">Vector @5</option><option value="vector3">Vector @3</option><option value="vector1">Vector @1</option></select></label>
+<article id="ranking"></article>
+<h2>Evidence by group</h2>
+<label>Breakdown<select id="dimension"><option value="category">Question category</option><option value="format">File format</option><option value="document">Document</option></select></label>
+<article id="segments"></article>
+<details><summary>Inspect individual questions</summary><p>Largest differences across settings first. The seven unsupported questions contribute to timing and cost only.</p><article id="cases"></article></details>
+</main>
+<script>
+const data=__DATA__;
+const el=id=>document.getElementById(id);
+const pct=v=>(100*v).toFixed(2)+'%';
+const esc=v=>v.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function table(id,headers,rows){
+ el(id).innerHTML='<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
+ rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function render(){
+ const group=el('group').value, metric=el('policy').value, ref=el('ref').value;
+ const subset=k=>data[k].filter(r=>r.group===group);
+ const rows=subset('comparison'), labels=rows.map(r=>r.size);
+ const best=Math.max(...rows.map(r=>+r[metric])), full=metric==='budget_coverage'?'budget_full_count':'full_count';
+ el('headline').innerHTML='<strong>'+rows.filter(r=>+r[metric]===best).map(r=>r.size).join(', ')+'</strong> leads on mean coverage with <strong>'+pct(best)+'</strong> across '+rows[0].answerable+' answerable questions.';
+ table('quality',['Size / target','Actual overlap','Chunks','Vector @15','Coverage','Complete'],rows.map(r=>[
+ r.size,r.actual_overlap,r.chunks,pct(r.vector15_coverage),+r[metric]===best?'<strong>'+pct(best)+'</strong>':pct(r[metric]),r[full]+' / '+r.answerable]));
+ table('deltas',['Size / target','Difference','95% low','95% high','Better','Equal','Worse'],subset('paired').filter(r=>r.reference===ref&&r.metric==='reranked_'+metric).map(r=>[r.size,...[r.gain,r.lower,r.upper].map(v=>(100*v).toFixed(2)),r.better,r.equal,r.worse]));
+ table('cost',['Size / target','Run','Mean tokens','Repeated text','Median ms','P95 ms'],rows.map(r=>[r.size,r.origin==='phase4'?'Phase 4':'Phase 5',Math.round(r.tokens),pct(r.repeated_fraction),Math.round(r.p50),Math.round(r.p95)]));
+ table('ranking',['Size / target','Recall','Precision','Hit rate','MRR','nDCG','Coverage'],subset('metrics').filter(r=>r.stage+r.k===el('stage').value).map(r=>[r.size,pct(r.recall),pct(r.precision),pct(r.hit),(+r.mrr).toFixed(3),(+r.ndcg).toFixed(3),pct(r.evidence_coverage)]));
+ function grid(id,entries,label){
+  const groups=new Map();
+  for(const r of entries){
+   const k=label(r);
+   if(!groups.has(k)) groups.set(k,{});
+   groups.get(k)[r.size]=+r['reranked_'+metric];
+  }
+  const spread=a=>Math.max(...Object.values(a))-Math.min(...Object.values(a));
+  table(id,[id==='cases'?'Question':'Group',...labels],[...groups].sort((a,b)=>spread(b[1])-spread(a[1])).map(([name,v])=>[esc(name),...labels.map(k=>'<span style="background:hsl('+Math.round(155*v[k])+' 56% 90%);padding:3px">'+(100*v[k]).toFixed(1)+'%</span>')]));
+ }
+ grid('segments',subset('segments').filter(r=>r.dimension===el('dimension').value),r=>r.label+' ('+r.n+')');
+ grid('cases',data.questions.filter(r=>group==='development70'||(r.pilot==='True')===(group==='pilot20')),r=>r.id+' · '+r.question);
+}
+for(const id of ['group','policy','ref','stage','dimension']) el(id).onchange=render;
+render();
+</script></body></html>

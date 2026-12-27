@@ -15,21 +15,22 @@ COSTS = ("embed_ms","search_ms","rerank_ms","total_ms","vector_tokens","reranked
          "vector_budget_used","reranked_budget_used","reranked_budget_chunks")
 
 
-def raw():
+def raw(directory=OUT, sizes=ALL, build=make, pilot_runs=PILOT_RUNS):
     tok,samples,data=inputs()
-    runs=json.loads((OUT/"run.json").read_bytes())
+    runs=json.loads((directory/"run.json").read_bytes())
     assert runs["meta"]["development_sha256"]==digest(DEV.read_bytes())
     assert runs["meta"]["manifest_sha256"]==digest((DEV.parent/"manifest.json").read_bytes())
     details, scores, candidates = [], [], []
-    for size in ALL:
+    for size in sizes:
         run=runs["runs"][str(size)]
-        corpus,_=make(size,tok,data)
+        corpus,_=build(size,tok,data)
         assert digest(json.dumps(corpus,sort_keys=True).encode())==run["corpus_hash"]
-        pilot=json.loads((PILOT_RUNS/f"run_{size}.json").read_bytes())
-        prior={r["id"]:r for r in pilot["queries"]}
+        if pilot_runs is not None:
+            pilot=json.loads((pilot_runs/f"run_{size}.json").read_bytes())
+            prior={r["id"]:r for r in pilot["queries"]}
         for s,row in zip(samples,run["queries"],strict=True):
             assert s["id"]==row["id"]
-            if s["pilot"]:
+            if pilot_runs is not None and s["pilot"]:
                 assert all(row[k]==prior[s["id"]][k] for k in ("vector_ids","reranked_ids"))
             spans,overlap,weights=judgments(s,corpus,data[1])
             relevant={i for i,w in weights.items() if w>=.2}
@@ -76,8 +77,8 @@ def paired(a,b,draw):
                    equal=int(sum(delta==0)),worse=int(sum(delta<0)))
 
 
-def analyze():
-    details,scores,candidates=raw()
+def analyze(records=None, sizes=ALL, references=(0,256)):
+    details,scores,candidates=raw() if records is None else records
     out=dict(questions=details,per_question=scores,candidates=candidates,
              comparison=[],metrics=[],performance=[],segments=[],paired=[])
     for group,(count,n) in GROUPS.items():
@@ -85,7 +86,7 @@ def analyze():
             return group=="development70" or x["pilot"]==(group=="pilot20")
         draw=np.random.default_rng(2026).integers(n,size=(10000,n))
         answers={}
-        for size in ALL:
+        for size in sizes:
             rows=[x for x in details if include(x) and x["size"]==size]
             a=answers[size]=[x for x in rows if x["answerable"]]
             assert len(rows)==count and len(a)==n
@@ -114,18 +115,19 @@ def analyze():
                 vector15_coverage=mean(x["vector15_coverage"] for x in a),
                 tokens=mean(x["reranked_tokens"] for x in rows),
                 **distribution([x["total_ms"] for x in rows])))
-        for ref in (0,256):
-            for size in ALL:
+        for ref in references:
+            for size in sizes:
                 if size!=ref:
                     out["paired"].extend(dict(group=group,**p) for p in paired(answers[ref],answers[size],draw))
     return out
 
 
-def export():
-    results=analyze()
+def export(results=None, directory=OUT):
+    if results is None:
+        results=analyze()
     for name,rows in results.items():
         keys=list(dict.fromkeys(k for r in rows for k in r))
-        with (OUT/(name+".csv")).open("w",encoding="utf8",newline="") as f:
+        with (directory/(name+".csv")).open("w",encoding="utf8",newline="") as f:
             writer=csv.DictWriter(f,fieldnames=keys,lineterminator="\n")
             writer.writeheader()
             for r in rows:
