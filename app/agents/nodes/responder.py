@@ -28,8 +28,9 @@ def generate_node(state: AgentState):
     if query == "CONVERSATIONAL":
         if is_name_request(user_msg):
             with logfire.span("Conversation name memory"):
-                answer = name_reply(state["messages"])
+                answer, name = name_reply(state["messages"], state.get("conversation_name"))
                 return {
+                    "conversation_name": name,
                     "final_answer": answer,
                     "status": "Answered from conversation memory.",
                     "messages": [{"role": "assistant", "content": answer}],
