@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase 6 · Retrieval settings</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f6fb;color:#172d42;font:15px/1.52 system-ui;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1350px;margin:auto;padding:32px 3%}header{background:#102f49;border-radius:18px;color:white;padding:26px}
+b{color:#82e7cf;letter-spacing:2px;font-size:12px}h1{font-size:clamp(30px,4vw,46px);margin:4px 0;letter-spacing:-.04em}
+header p{color:#d7e4f5}p{color:#516782;margin:5px 0 14px}nav{display:flex;flex-wrap:wrap;gap:14px}
+label{font-size:13px}select{display:block;padding:8px;font:inherit;font-weight:600;color:#193650;border-radius:7px;background:white;border:1px solid #bdcedf;margin-top:5px}
+h2{margin:20px 0 4px;font-size:21px}article{background:white;overflow:auto;max-height:540px;border:1px solid #dce4ee;border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:right;white-space:nowrap}th,td{padding:11px 9px;border-bottom:1px solid #e7edf3}
+th{position:sticky;top:0;background:#e5edf7;z-index:1}td:first-child,th:first-child{text-align:left}
+tr:hover{background:#eef8fa}strong{color:#007161}
+#lead{background:#dcf3ed;padding:16px;border-radius:12px;font-size:16px;margin-top:15px}
+.bar{display:inline-block;width:65px;background:#e5edf7;height:8px;margin-right:6px;border-radius:6px;overflow:hidden}
+.bar i{display:block;background:#098875;height:100%}
+</style></head>
+<body><main><header><b>ENTERPRISE RAG &nbsp; / &nbsp; PHASE 06</b><h1>Retrieval settings</h1>
+<p>11 documents · 840 live searches · 288 capped configurations · 96 uncapped comparisons</p>
+<nav>
+<label>Questions<select id="group"><option value="development70">Development 70</option><option value="new50">Beyond pilot 50</option><option value="pilot20">Pilot 20</option></select></label>
+<label>Context tokens<select id="budget"><option>1200</option><option>1800</option><option selected>2400</option><option value="0">Uncapped</option></select></label>
+<label>Size / overlap<select id="label"><option value="">All sizes</option><option>128/16</option><option>256/32</option><option>448/0</option></select></label>
+<label>Candidate count<select id="depth"><option value="">All depths</option><option>10</option><option>15</option><option>20</option><option>30</option></select></label>
+<label>Order<select id="stage"><option value="">Both</option><option value="vector">Qdrant</option><option value="reranked">FlashRank</option></select></label>
+<label>Final K<select id="k"><option value="">All limits</option><option>3</option><option>5</option><option>7</option><option>10</option></select></label>
+<label>Sort by<select id="sort"><option value="coverage">Coverage</option><option value="full">Complete</option><option value="tokens">Fewest tokens</option><option value="p50">Median latency</option><option value="mrr">MRR</option></select></label>
+</nav></header>
+<div id="lead" aria-live="polite"></div>
+<h2>Evidence delivered to the prompt</h2>
+<p>Coverage counts unique annotated source positions. Complete counts questions with all evidence present. Average chunk count includes partial chunks. Timing sums embedding and search, plus reranking when enabled.</p>
+<article id="quality"></article>
+<h2>Changes from the Phase 5 leader</h2>
+<p>The fixed reference is 448/0 with 15 candidates, FlashRank and five uncapped chunks. Differences are percentage points with paired 95% bootstrap intervals. Intervals spanning zero leave the direction uncertain.</p>
+<article id="paired"></article>
+<h2>Ranking before the token limit</h2>
+<p>Scores use the complete top K before truncation. The token limit can reduce delivered coverage. Unsupported questions contribute to token and timing estimates only.</p>
+<article id="ranking"></article>
+</main><script>
+const rows=__DATA__;
+const el=id=>document.getElementById(id);
+const pct=x=>(100*x).toFixed(2)+'%';
+const pp=x=>(100*x).toFixed(2);
+const columns=['Size / overlap','Candidates','Order','Final K'];
+const base=r=>[r.label,r.depth,r.stage==='vector'?'Qdrant':'FlashRank',r.k];
+function table(id,cols,body){
+ el(id).innerHTML='<table><thead><tr>'+[...columns,...cols].map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+
+ body.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+const filters=['group','budget','label','depth','stage','k'];
+function render(){
+ const key=el('sort').value,sign=['tokens','p50'].includes(key)?1:-1;
+ const filtered=rows.filter(r=>filters.every(k=>!el(k).value||String(r[k])===el(k).value));
+ filtered.sort((a,b)=>sign*(a[key]-b[key])||b.coverage-a.coverage||b.full-a.full||a.tokens-b.tokens||a.p50-b.p50);
+ const best=filtered[0];
+ el('lead').innerHTML='<strong>'+filtered.length+' settings · '+best.n+' answerable questions</strong> &nbsp; First by selected sort order &nbsp; '+base(best).join(' → ')+' &nbsp; · &nbsp; '+pct(best.coverage)+' coverage';
+ table('quality',['Coverage','Complete','Mean chunks','Tokens','P50 ms','P95 ms'],filtered.map(r=>[...base(r),
+ '<span class="bar"><i style="width:'+pct(r.coverage)+'"></i></span><strong>'+pct(r.coverage)+'</strong>',
+ r.full+' / '+r.n,r.chunks.toFixed(2),Math.round(r.tokens),Math.round(r.p50),Math.round(r.p95)]));
+ table('paired',['Change','95% low','95% high','Better','Tied','Worse'],filtered.map(r=>[...base(r),pp(r.gain),pp(r.lower),pp(r.upper),r.better,r.n-r.better-r.worse,r.worse]));
+ table('ranking',['Recall','Precision','Hit rate','MRR','nDCG','Coverage'],filtered.map(r=>[...base(r),pct(r.recall),pct(r.precision),pct(r.hit),r.mrr.toFixed(3),r.ndcg.toFixed(3),pct(r.evidence_coverage)]));
+}
+for(const id of [...filters,'sort'])el(id).onchange=render;
+render();
+</script></body></html>

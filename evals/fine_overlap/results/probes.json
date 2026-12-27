@@ -1,0 +1,290 @@
+[
+  {
+    "id": "B01",
+    "domain": "architecture",
+    "question": "How do namespaces and labels differ when scoping a cluster and grouping objects?",
+    "evidence": [
+      {
+        "document": "architecture",
+        "start": 6046,
+        "end": 6148
+      },
+      {
+        "document": "architecture",
+        "start": 6175,
+        "end": 6279
+      }
+    ],
+    "relevant_contexts": [
+      "Namespace - A logical cluster or environment. Primary method of dividing a cluster or  scoping access.",
+      "Label - Key-value pairs that are used to identify, describe and group together related sets of  objects."
+    ],
+    "answerable": true,
+    "cut": 6148,
+    "anchor": "448/0"
+  },
+  {
+    "id": "B02",
+    "domain": "parallel_work_queue",
+    "question": "In the parallel work queue Job manifest, what registry placeholder should I change, and what parallelism is set?",
+    "evidence": [
+      {
+        "document": "parallel_work_queue",
+        "start": 3727,
+        "end": 3790
+      },
+      {
+        "document": "parallel_work_queue",
+        "start": 3851,
+        "end": 3896
+      }
+    ],
+    "relevant_contexts": [
+      "Note: Replace \"gcr.io/myproject\" with your image registry path.",
+      "name: job-wq-2\n    spec:\n      parallelism: 2"
+    ],
+    "answerable": true,
+    "cut": 3790,
+    "anchor": "448/0"
+  },
+  {
+    "id": "B03",
+    "domain": "cronjobs",
+    "question": "What CPU and memory requests and limits does the PowerShell data processing Job specify?",
+    "evidence": [
+      {
+        "document": "cronjobs",
+        "start": 1999,
+        "end": 2019
+      },
+      {
+        "document": "cronjobs",
+        "start": 2021,
+        "end": 2069
+      }
+    ],
+    "relevant_contexts": [
+      "requests:\n\ncpu: 500m",
+      "memory: 200Mi\n\nlimits:\n\ncpu: 600m\n\nmemory: 300Mi"
+    ],
+    "answerable": true,
+    "cut": 2019,
+    "anchor": "448/0"
+  },
+  {
+    "id": "B04",
+    "domain": "numa",
+    "question": "Where is local memory relative to the CPU in NUMA, and how is memory on a different node accessed?",
+    "evidence": [
+      {
+        "document": "numa",
+        "start": 6333,
+        "end": 6376
+      },
+      {
+        "document": "numa",
+        "start": 6377,
+        "end": 6521
+      }
+    ],
+    "relevant_contexts": [
+      "Local memory is located in the same node as",
+      "the CPU and provides very low memory access latency. Remote memory is located in a different node and must be\naccessed through the interconnect."
+    ],
+    "answerable": true,
+    "cut": 6376,
+    "anchor": "448/0"
+  },
+  {
+    "id": "B05",
+    "domain": "monitor_job",
+    "question": "For the long-running Job used to observe the Active state, which API version and container image does its YAML use?",
+    "evidence": [
+      {
+        "document": "monitor_job",
+        "start": 5735,
+        "end": 5830
+      },
+      {
+        "document": "monitor_job",
+        "start": 5843,
+        "end": 5930
+      }
+    ],
+    "relevant_contexts": [
+      "nano long-job.yaml\n\nCopy and paste the following YAML content:\n\napiVersion: batch/v1\n\nkind: Job",
+      "name: long-job\n\nspec:\n\ntemplate:\n\nspec:\n\ncontainers:\n\n- name: long\n\nimage: busybox:1.28"
+    ],
+    "answerable": true,
+    "cut": 5830,
+    "anchor": "448/0"
+  },
+  {
+    "id": "B06",
+    "domain": "job_management",
+    "question": "Which three actions are listed for the Databricks jobs command group, and which REST endpoint does the get example map to?",
+    "evidence": [
+      {
+        "document": "job_management",
+        "start": 1849,
+        "end": 1954
+      },
+      {
+        "document": "job_management",
+        "start": 2062,
+        "end": 2110
+      }
+    ],
+    "relevant_contexts": [
+      "command group enables you to manage your jobs and job runs with actions such as\ncreate\n,\ndelete\n, and\nget",
+      "databricks jobs get\nmaps to\nGET/api/2.2/jobs/get"
+    ],
+    "answerable": true,
+    "cut": 1954,
+    "anchor": "448/0"
+  },
+  {
+    "id": "B07",
+    "domain": "cronjobs",
+    "question": "What distinguishes Job workloads from Deployment workloads, and why is Always prohibited for their Pod restart policy?",
+    "evidence": [
+      {
+        "document": "cronjobs",
+        "start": 898,
+        "end": 1045
+      },
+      {
+        "document": "cronjobs",
+        "start": 1309,
+        "end": 1370
+      }
+    ],
+    "relevant_contexts": [
+      "Unlike Pods created via Deployments, which run indefinitely, a Job ensures that its associated Pods complete their task and then exit successfully.",
+      "Always: Not allowed (would prevent Pod from ever completing)."
+    ],
+    "answerable": true,
+    "cut": 1233,
+    "anchor": "256/32"
+  },
+  {
+    "id": "B08",
+    "domain": "database",
+    "question": "What does a query return compared with data mining, and why can the resulting models be more useful than raw data?",
+    "evidence": [
+      {
+        "document": "database",
+        "start": 5510,
+        "end": 5653
+      },
+      {
+        "document": "database",
+        "start": 5674,
+        "end": 5780
+      }
+    ],
+    "relevant_contexts": [
+      "In contrast to a query which simply returns the data that fulfills certain \nconstraints, data mining constructs models of the data in question.",
+      "viewed as high level summaries of the underlying data and are in most cases more useful \nthan the raw data"
+    ],
+    "answerable": true,
+    "cut": 5672,
+    "anchor": "256/32"
+  },
+  {
+    "id": "B09",
+    "domain": "pods_autoscale",
+    "question": "In the HPA example, what Service name and port are used, and what are the autoscaler's API version and resource name?",
+    "evidence": [
+      {
+        "document": "pods_autoscale",
+        "start": 4553,
+        "end": 4611
+      },
+      {
+        "document": "pods_autoscale",
+        "start": 4767,
+        "end": 4849
+      }
+    ],
+    "relevant_contexts": [
+      "name: nginx-svc\nlabels:\napp: nginx\nspec:\nports:\n- port: 80",
+      "apiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\nname: nginx-hpa"
+    ],
+    "answerable": true,
+    "cut": 4738,
+    "anchor": "256/32"
+  },
+  {
+    "id": "B10",
+    "domain": "job_management",
+    "question": "Which Databricks CLI trigger requires a pre-existing job, and what remains visible in the UI after a submit run?",
+    "evidence": [
+      {
+        "document": "job_management",
+        "start": 4052,
+        "end": 4143
+      },
+      {
+        "document": "job_management",
+        "start": 4274,
+        "end": 4389
+      }
+    ],
+    "relevant_contexts": [
+      "databricks jobs run-now\nCLI command triggers a run for a job that you have already created.",
+      "the job is not saved, and isn't visible in the UI. It runs once, and when it is done, it no longer exists as a job."
+    ],
+    "answerable": true,
+    "cut": 4271,
+    "anchor": "256/32"
+  },
+  {
+    "id": "B11",
+    "domain": "monitor_job",
+    "question": "How do I get detailed information on hello-job, and which fields in the output show completion requirements and events?",
+    "evidence": [
+      {
+        "document": "monitor_job",
+        "start": 4696,
+        "end": 4799
+      },
+      {
+        "document": "monitor_job",
+        "start": 4914,
+        "end": 4994
+      }
+    ],
+    "relevant_contexts": [
+      "To get more detailed information about a job, use the describe command:\n\nkubectl describe job hello-job",
+      "Parallelism and completion requirements\n\nPod statuses\n\nEvents related to the job"
+    ],
+    "answerable": true,
+    "cut": 4870,
+    "anchor": "256/32"
+  },
+  {
+    "id": "B12",
+    "domain": "latex",
+    "question": "What two ways of presenting mathematical expressions does the guide describe, and which delimiters are used inline?",
+    "evidence": [
+      {
+        "document": "latex",
+        "start": 829,
+        "end": 911
+      },
+      {
+        "document": "latex",
+        "start": 1057,
+        "end": 1082
+      }
+    ],
+    "relevant_contexts": [
+      "There are two ways to present a mathematical expression—\ninline or as an equation.",
+      "between dollar signs ($)."
+    ],
+    "answerable": true,
+    "cut": 1056,
+    "anchor": "256/32"
+  }
+]

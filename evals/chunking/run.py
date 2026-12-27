@@ -12,18 +12,18 @@ from evals.baseline.run import (QdrantClient, models, settings, timed, index, ge
                                 embed_texts, embed_query, _get_ranker, RerankRequest, digest)
 
 
-def question(q,client,name,ranker,corpus):
+def question(q,client,name,ranker,corpus,limit=15):
     filters=models.Filter(should=[models.IsEmptyCondition(is_empty=models.PayloadField(key="workspace"))])
     start=perf_counter()
     vector,embed=timed(embed_query,q)
     response,search=timed(client.query_points,collection_name=name,query=vector,query_filter=filters,
-                          limit=15,with_payload=True)
+                          limit=limit,with_payload=True)
     ids=[p.id for p in response.points]
     docs=[dict(id=p.id,text=p.payload["source"]+"\n"+p.payload["text"]) for p in response.points]
     ranked,rerank=timed(ranker.rerank,RerankRequest(query=q,passages=docs))
     total=round(1000*(perf_counter()-start),3)
     order=[p["id"] for p in ranked]
-    assert len(set(ids))==15 and sorted(order)==sorted(ids)
+    assert len(set(ids))==limit and sorted(order)==sorted(ids)
     assert all(p.payload==corpus[p.id] for p in response.points)
     return dict(vector_ids=ids,reranked_ids=order,cosine=[float(p.score) for p in response.points],
                 rerank_scores=[float(p["score"]) for p in ranked],embed_ms=embed,search_ms=search,
