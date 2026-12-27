@@ -4,6 +4,7 @@
 # ============================================================
 import logfire
 import os
+import json
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -12,6 +13,7 @@ logfire.configure(send_to_logfire=False) if settings.LOCAL_RAG else logfire.conf
 
 # Now safe to import app modules
 from fastapi import FastAPI, Response
+from fastapi.responses import StreamingResponse
 from app.agents.graph import rag_agent
 if settings.LOCAL_RAG:
     from app.guardrails.local import guard
@@ -52,6 +54,22 @@ def get_graph_image():
 
 @app.post("/query")
 def query(request: QueryRequest):
+    return next(event["result"] for event in query_events(request) if "result" in event)
+
+
+@app.post("/query/stream")
+def stream_query(request: QueryRequest):
+    lines = (json.dumps(event) + "\n" for event in query_events(request))
+    return StreamingResponse(lines, media_type="application/x-ndjson",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+
+def query_events(request: QueryRequest):
+    result = yield from run_query(request)
+    yield {"result": result}
+
+
+def run_query(request: QueryRequest):
     q = request.q
     thread_id = request.thread_id
 
@@ -66,6 +84,7 @@ def query(request: QueryRequest):
 
     try:
         # Gate 1: NeMo Guardrails — blocks off-topic / jailbreaks
+        yield {"progress": "Checking your question"}
         rail_fired, rail_response = guard(q)
         if rail_fired:
             logfire.info(f"Request blocked by guardrails | thread={thread_id}")
@@ -95,7 +114,15 @@ def query(request: QueryRequest):
                 logfire.warning(f"Cache check failed (non-fatal): {e}")
 
         # Gate 3: LangGraph RAG pipeline
-        final_output = rag_agent.invoke(initial_state, config=config)
+        yield {"progress": "Planning the response"}
+        final_output = {}
+        for mode, value in rag_agent.stream(
+            initial_state, config=config, stream_mode=["custom", "values"]
+        ):
+            if mode == "custom":
+                yield {"progress": value}
+            else:
+                final_output = value
 
         answer = final_output.get("final_answer", "")
 

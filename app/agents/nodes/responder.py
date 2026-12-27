@@ -1,4 +1,5 @@
 import logfire
+from langgraph.config import get_stream_writer
 from app.agents.state import AgentState
 from app.config import settings
 from app.gateway import get_langchain_llm
@@ -16,6 +17,7 @@ def generate_node(state: AgentState):
     x-portkey-cache-status response header and surface Cache: Hit in the UI.
     """
     query = state["current_query"]
+    get_stream_writer()("Writing your answer")
 
     history_str = ""
     for msg in state["messages"][:-1]:

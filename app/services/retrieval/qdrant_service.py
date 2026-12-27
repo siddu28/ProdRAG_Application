@@ -11,13 +11,17 @@ client = QdrantClient(
     api_key=settings.QDRANT_API_KEY
 )
 
-def search_enterprise_knowledge(query: str, limit: int = 8):
+def search_enterprise_knowledge(query: str, limit: int = 8, progress=None):
     """
     Performs a high-precision search in the enterprise knowledge base.
     Uses the modern query_points interface.
     """
     try:
+        if progress:
+            progress("Embedding your query")
         query_vector = embed_query(query)
+        if progress:
+            progress("Searching Qdrant for relevant chunks")
 
         # Using query_points - the modern standard for Qdrant
         response = client.query_points(

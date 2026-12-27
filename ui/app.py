@@ -1,7 +1,7 @@
 import os
 import streamlit as st
 import requests
-import time
+import json
 import uuid
 import logfire
 from dotenv import load_dotenv
@@ -12,19 +12,15 @@ env_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".env")
 load_dotenv(dotenv_path=env_path)
 
 
-# Initialize Logfire
-try:
-    token = os.getenv("LOGFIRE_TOKEN")
-    local = os.getenv("LOCAL_RAG", "false").lower() == "true"
-    if not token and not local:
-        print("ERROR: LOGFIRE_TOKEN is empty or None!")
-    logfire.configure(send_to_logfire=False) if local else logfire.configure(token=token)
-    # logfire.instrument_requests() # Disabled due to OpenTelemetry bug on Windows: MeterProvider.get_meter() got multiple values for argument 'version'
-    LOGFIRE_STATUS = "Local only" if local else "Connected & Tracing"
-except Exception as e:
-    print(f"Logfire Init Error in UI: {e}")
-    LOGFIRE_STATUS = f"Standby (Error: {e})"
-    
+local = os.getenv("LOCAL_RAG", "false").lower() == "true"
+
+
+@st.cache_resource
+def configure_logging(local):
+    if local:
+        logfire.configure(send_to_logfire=False)
+    else:
+        logfire.configure(token=os.getenv("LOGFIRE_TOKEN"))
 
 
 # --- PAGE CONFIG ---
@@ -33,6 +29,11 @@ st.set_page_config(
     page_icon="🤖",
     layout="wide",
 )
+
+try:
+    configure_logging(local)
+except Exception:
+    st.warning("Logging is unavailable.")
 
 # --- AVATARS ---
 AI_AVATAR = "🤖"
@@ -54,7 +55,6 @@ with st.sidebar:
     if local:
         st.info("Local Qdrant + BGE. Questions and retrieved excerpts go to Groq.")
     st.markdown("---")
-    st.success(f"Logfire: {LOGFIRE_STATUS}")
     st.info(f"Memory ID: {st.session_state.session_id[:8]}")
     
     if st.button("Clear History & Memory", width="stretch", type="primary"):
@@ -67,66 +67,66 @@ with st.sidebar:
 st.title("Enterprise Agentic Assistant")
 
 
-# Display history
-for message in st.session_state.messages:
+def render_message(message):
     avatar = AI_AVATAR if message["role"] == "assistant" else USER_AVATAR
     with st.chat_message(message["role"], avatar=avatar):
-        st.markdown(message["content"])
+        render_content(message)
 
-# Chat Input
+
+def render_content(message):
+    st.markdown(message["content"])
+    sources = message.get("sources", [])
+    if sources:
+        with st.expander(f"Retrieved chunks ({len(sources)})", expanded=False):
+            for i, chunk in enumerate(sources, 1):
+                header, _, body = chunk.removeprefix("CONTENT: ").partition("\n")
+                if i > 1:
+                    st.divider()
+                st.caption(f"Chunk {i} of {len(sources)}")
+                st.text(header)
+                if body:
+                    st.code(body, language=None, wrap_lines=True)
+
+
+def request_answer(prompt, status):
+    base_url = os.getenv("BACKEND_URL", "http://localhost:8000")
+    payload = {"q": prompt, "thread_id": st.session_state.session_id}
+    with requests.post(f"{base_url}/query/stream", json=payload, stream=True, timeout=120) as response:
+        response.raise_for_status()
+        for line in response.iter_lines(chunk_size=1):
+            if not line:
+                continue
+            event = json.loads(line)
+            if "progress" in event:
+                status.update(label=event["progress"] + "...")
+                status.write(event["progress"])
+            elif "result" in event:
+                return event["result"]
+    raise ValueError("Missing final answer")
+
+
+for message in st.session_state.messages:
+    render_message(message)
+
 if prompt := st.chat_input("Ask about your documentation..."):
-    # START TRACE: User Interaction
-    with logfire.span("User Chat Interaction", user_query=prompt, session_id=st.session_state.session_id):
-        
-        st.session_state.messages.append({"role": "user", "content": prompt})
-        with st.chat_message("user", avatar=USER_AVATAR):
-            st.markdown(prompt)
+    user_message = {"role": "user", "content": prompt}
+    st.session_state.messages.append(user_message)
+    render_message(user_message)
 
-        # Assistant Response
-        with st.chat_message("assistant", avatar=AI_AVATAR):
-            with st.status("Agent is thinking...", expanded=True) as status:
-                try:
-                    # DISTRIBUTED TRACE: Calling Backend
-                    with logfire.span("Calling RAG Backend"):
-                        # Get backend URL from env, or default to local if not set
-                        base_url = os.getenv("BACKEND_URL", "http://localhost:8000")
-                        url = f"{base_url}/query"
-                        payload = {"q": prompt, "thread_id": st.session_state.session_id}
-                        response = requests.post(url, json=payload, timeout=120)
-                        data = response.json()
-                    
-                    # Show Reasoning Steps from Backend
-                    steps = data.get("thought_process", [])
-                    for step in steps:
-                        st.write(f"{step}")
-                    
-                    status.update(label="Answer Synthesized", state="complete", expanded=False)
-                    
-                    # --- SHOW SOURCES (NESTED EXPANDABLES) ---
-                    sources = data.get("sources", [])
-                    if sources:
-                        with st.expander("View Retrieved Context (Sources)"):
-                            for i, source in enumerate(sources):
-                                # Create a preview title for each chunk
-                                preview = source[:100].replace("\n", " ") + "..."
-                                with st.expander(f"Chunk {i+1}: {preview}"):
-                                    st.info(source)
-                except Exception as e:
-                    logfire.error(f"UI-Backend Connection Failed: {e}")
-                    status.update(label="Connection Failed", state="error")
-                    st.error("Backend Offline.")
-                    st.stop()
+    with st.chat_message("assistant", avatar=AI_AVATAR):
+        placeholder = st.empty()
+        status = placeholder.status("Starting...", expanded=True)
+        try:
+            with logfire.span("Calling RAG backend"):
+                data = request_answer(prompt, status)
+        except (requests.RequestException, ValueError):
+            status.update(label="Could not load the answer. Please try again.", state="error")
+            st.stop()
 
-            # Final Answer Streaming
-            answer_placeholder = st.empty()
-            full_answer = data.get("answer", "No response.")
-            
-            curr_text = ""
-            for char in full_answer:
-                curr_text += char
-                answer_placeholder.markdown(curr_text + "▌")
-                time.sleep(0.005)
-            
-            answer_placeholder.markdown(full_answer)
-            st.session_state.messages.append({"role": "assistant", "content": full_answer})
-            logfire.info("Chat cycle completed successfully.")
+        placeholder.empty()
+        if data.get("status") == "error":
+            st.error(data["answer"])
+        else:
+            reply = {"role": "assistant", "content": data["answer"], "sources": data.get("sources", [])}
+            st.session_state.messages.append(reply)
+            render_content(reply)
