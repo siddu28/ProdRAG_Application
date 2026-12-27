@@ -1,0 +1,145 @@
+id,category,document,question,answerable,relevant_chunks,stage,k,recall,precision,hit,mrr,ndcg,evidence_coverage,complete
+2,explanation,architecture,Why is the Kubernetes API server described as the cluster gatekeeper?,True,1,vector,1,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+2,explanation,architecture,Why is the Kubernetes API server described as the cluster gatekeeper?,True,1,vector,3,1.0,0.3333333333333333,1.0,1.0,1.0,1.0,1.0
+2,explanation,architecture,Why is the Kubernetes API server described as the cluster gatekeeper?,True,1,vector,5,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+2,explanation,architecture,Why is the Kubernetes API server described as the cluster gatekeeper?,True,1,vector,10,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+2,explanation,architecture,Why is the Kubernetes API server described as the cluster gatekeeper?,True,1,vector,15,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+2,explanation,architecture,Why is the Kubernetes API server described as the cluster gatekeeper?,True,1,reranked,1,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+2,explanation,architecture,Why is the Kubernetes API server described as the cluster gatekeeper?,True,1,reranked,3,1.0,0.3333333333333333,1.0,1.0,1.0,1.0,1.0
+2,explanation,architecture,Why is the Kubernetes API server described as the cluster gatekeeper?,True,1,reranked,5,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+5,boundary,architecture,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,2,vector,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+5,boundary,architecture,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,2,vector,3,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+5,boundary,architecture,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,2,vector,5,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+5,boundary,architecture,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,2,vector,10,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+5,boundary,architecture,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,2,vector,15,0.5,0.06666666666666667,1.0,0.07142857142857142,0.15693994437792994,0.5778688524590164,0.0
+5,boundary,architecture,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,2,reranked,1,0.5,1.0,1.0,1.0,1.0,0.5778688524590164,0.0
+5,boundary,architecture,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,2,reranked,3,0.5,0.3333333333333333,1.0,1.0,0.6131471927654584,0.5778688524590164,0.0
+5,boundary,architecture,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,2,reranked,5,0.5,0.2,1.0,1.0,0.6131471927654584,0.5778688524590164,0.0
+10,comparison,cronjobs,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,1,vector,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+10,comparison,cronjobs,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,1,vector,3,1.0,0.3333333333333333,1.0,0.3333333333333333,0.5,1.0,1.0
+10,comparison,cronjobs,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,1,vector,5,1.0,0.2,1.0,0.3333333333333333,0.5,1.0,1.0
+10,comparison,cronjobs,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,1,vector,10,1.0,0.1,1.0,0.3333333333333333,0.5,1.0,1.0
+10,comparison,cronjobs,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,1,vector,15,1.0,0.06666666666666667,1.0,0.3333333333333333,0.5,1.0,1.0
+10,comparison,cronjobs,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,1,reranked,1,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+10,comparison,cronjobs,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,1,reranked,3,1.0,0.3333333333333333,1.0,1.0,1.0,1.0,1.0
+10,comparison,cronjobs,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,1,reranked,5,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+12,comparison,cronjobs,What do completions and parallelism control in a Kubernetes Job?,True,1,vector,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+12,comparison,cronjobs,What do completions and parallelism control in a Kubernetes Job?,True,1,vector,3,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+12,comparison,cronjobs,What do completions and parallelism control in a Kubernetes Job?,True,1,vector,5,1.0,0.2,1.0,0.2,0.38685280723454163,1.0,1.0
+12,comparison,cronjobs,What do completions and parallelism control in a Kubernetes Job?,True,1,vector,10,1.0,0.1,1.0,0.2,0.38685280723454163,1.0,1.0
+12,comparison,cronjobs,What do completions and parallelism control in a Kubernetes Job?,True,1,vector,15,1.0,0.06666666666666667,1.0,0.2,0.38685280723454163,1.0,1.0
+12,comparison,cronjobs,What do completions and parallelism control in a Kubernetes Job?,True,1,reranked,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+12,comparison,cronjobs,What do completions and parallelism control in a Kubernetes Job?,True,1,reranked,3,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+12,comparison,cronjobs,What do completions and parallelism control in a Kubernetes Job?,True,1,reranked,5,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+19,boundary,job_management,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,2,vector,1,0.5,1.0,1.0,1.0,1.0,0.31045241809672386,0.0
+19,boundary,job_management,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,2,vector,3,1.0,0.6666666666666666,1.0,1.0,1.0,1.0,1.0
+19,boundary,job_management,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,2,vector,5,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+19,boundary,job_management,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,2,vector,10,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+19,boundary,job_management,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,2,vector,15,1.0,0.13333333333333333,1.0,1.0,1.0,1.0,1.0
+19,boundary,job_management,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,2,reranked,1,0.5,1.0,1.0,1.0,1.0,0.31045241809672386,0.0
+19,boundary,job_management,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,2,reranked,3,1.0,0.6666666666666666,1.0,1.0,1.0,1.0,1.0
+19,boundary,job_management,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,2,reranked,5,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+23,factual,job_management,"What command prints details for a single Databricks job, and in what format?",True,1,vector,1,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+23,factual,job_management,"What command prints details for a single Databricks job, and in what format?",True,1,vector,3,1.0,0.3333333333333333,1.0,1.0,1.0,1.0,1.0
+23,factual,job_management,"What command prints details for a single Databricks job, and in what format?",True,1,vector,5,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+23,factual,job_management,"What command prints details for a single Databricks job, and in what format?",True,1,vector,10,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+23,factual,job_management,"What command prints details for a single Databricks job, and in what format?",True,1,vector,15,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+23,factual,job_management,"What command prints details for a single Databricks job, and in what format?",True,1,reranked,1,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+23,factual,job_management,"What command prints details for a single Databricks job, and in what format?",True,1,reranked,3,1.0,0.3333333333333333,1.0,1.0,1.0,1.0,1.0
+23,factual,job_management,"What command prints details for a single Databricks job, and in what format?",True,1,reranked,5,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+28,factual,monitor_job,How does the monitoring lab start Minikube with Docker?,True,1,vector,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+28,factual,monitor_job,How does the monitoring lab start Minikube with Docker?,True,1,vector,3,1.0,0.3333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+28,factual,monitor_job,How does the monitoring lab start Minikube with Docker?,True,1,vector,5,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+28,factual,monitor_job,How does the monitoring lab start Minikube with Docker?,True,1,vector,10,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+28,factual,monitor_job,How does the monitoring lab start Minikube with Docker?,True,1,vector,15,1.0,0.06666666666666667,1.0,0.5,0.6309297535714575,1.0,1.0
+28,factual,monitor_job,How does the monitoring lab start Minikube with Docker?,True,1,reranked,1,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+28,factual,monitor_job,How does the monitoring lab start Minikube with Docker?,True,1,reranked,3,1.0,0.3333333333333333,1.0,1.0,1.0,1.0,1.0
+28,factual,monitor_job,How does the monitoring lab start Minikube with Docker?,True,1,reranked,5,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+34,troubleshooting,monitor_job,How do I identify an errored Pod belonging to failed-job and read its logs?,True,1,vector,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+34,troubleshooting,monitor_job,How do I identify an errored Pod belonging to failed-job and read its logs?,True,1,vector,3,1.0,0.3333333333333333,1.0,0.3333333333333333,0.5,1.0,1.0
+34,troubleshooting,monitor_job,How do I identify an errored Pod belonging to failed-job and read its logs?,True,1,vector,5,1.0,0.2,1.0,0.3333333333333333,0.5,1.0,1.0
+34,troubleshooting,monitor_job,How do I identify an errored Pod belonging to failed-job and read its logs?,True,1,vector,10,1.0,0.1,1.0,0.3333333333333333,0.5,1.0,1.0
+34,troubleshooting,monitor_job,How do I identify an errored Pod belonging to failed-job and read its logs?,True,1,vector,15,1.0,0.06666666666666667,1.0,0.3333333333333333,0.5,1.0,1.0
+34,troubleshooting,monitor_job,How do I identify an errored Pod belonging to failed-job and read its logs?,True,1,reranked,1,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+34,troubleshooting,monitor_job,How do I identify an errored Pod belonging to failed-job and read its logs?,True,1,reranked,3,1.0,0.3333333333333333,1.0,1.0,1.0,1.0,1.0
+34,troubleshooting,monitor_job,How do I identify an errored Pod belonging to failed-job and read its logs?,True,1,reranked,5,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+38,troubleshooting,parallel_work_queue,Which manifests start Redis and expose it for the work queue example?,True,1,vector,1,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+38,troubleshooting,parallel_work_queue,Which manifests start Redis and expose it for the work queue example?,True,1,vector,3,1.0,0.3333333333333333,1.0,1.0,1.0,1.0,1.0
+38,troubleshooting,parallel_work_queue,Which manifests start Redis and expose it for the work queue example?,True,1,vector,5,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+38,troubleshooting,parallel_work_queue,Which manifests start Redis and expose it for the work queue example?,True,1,vector,10,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+38,troubleshooting,parallel_work_queue,Which manifests start Redis and expose it for the work queue example?,True,1,vector,15,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+38,troubleshooting,parallel_work_queue,Which manifests start Redis and expose it for the work queue example?,True,1,reranked,1,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+38,troubleshooting,parallel_work_queue,Which manifests start Redis and expose it for the work queue example?,True,1,reranked,3,1.0,0.3333333333333333,1.0,1.0,1.0,1.0,1.0
+38,troubleshooting,parallel_work_queue,Which manifests start Redis and expose it for the work queue example?,True,1,reranked,5,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+43,multi_hop,parallel_work_queue,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,2,vector,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+43,multi_hop,parallel_work_queue,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,2,vector,3,0.5,0.3333333333333333,1.0,0.5,0.38685280723454163,0.6666666666666666,0.0
+43,multi_hop,parallel_work_queue,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,2,vector,5,1.0,0.4,1.0,0.5,0.6509209298071326,1.0,1.0
+43,multi_hop,parallel_work_queue,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,2,vector,10,1.0,0.2,1.0,0.5,0.6509209298071326,1.0,1.0
+43,multi_hop,parallel_work_queue,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,2,vector,15,1.0,0.13333333333333333,1.0,0.5,0.6509209298071326,1.0,1.0
+43,multi_hop,parallel_work_queue,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,2,reranked,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+43,multi_hop,parallel_work_queue,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,2,reranked,3,0.5,0.3333333333333333,1.0,0.5,0.38685280723454163,0.6666666666666666,0.0
+43,multi_hop,parallel_work_queue,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,2,reranked,5,0.5,0.2,1.0,0.5,0.38685280723454163,0.6666666666666666,0.0
+46,comparison,pods_autoscale,What is the difference between Kubernetes HPA and VPA?,True,2,vector,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+46,comparison,pods_autoscale,What is the difference between Kubernetes HPA and VPA?,True,2,vector,3,0.5,0.3333333333333333,1.0,0.5,0.38685280723454163,0.5,0.0
+46,comparison,pods_autoscale,What is the difference between Kubernetes HPA and VPA?,True,2,vector,5,0.5,0.2,1.0,0.5,0.38685280723454163,0.5,0.0
+46,comparison,pods_autoscale,What is the difference between Kubernetes HPA and VPA?,True,2,vector,10,0.5,0.1,1.0,0.5,0.38685280723454163,0.5,0.0
+46,comparison,pods_autoscale,What is the difference between Kubernetes HPA and VPA?,True,2,vector,15,1.0,0.13333333333333333,1.0,0.5,0.5401396054259062,1.0,1.0
+46,comparison,pods_autoscale,What is the difference between Kubernetes HPA and VPA?,True,2,reranked,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+46,comparison,pods_autoscale,What is the difference between Kubernetes HPA and VPA?,True,2,reranked,3,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+46,comparison,pods_autoscale,What is the difference between Kubernetes HPA and VPA?,True,2,reranked,5,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+50,factual,pods_autoscale,What replica range and CPU utilization target does the hpa-deploy example specify?,True,1,vector,1,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+50,factual,pods_autoscale,What replica range and CPU utilization target does the hpa-deploy example specify?,True,1,vector,3,1.0,0.3333333333333333,1.0,1.0,1.0,1.0,1.0
+50,factual,pods_autoscale,What replica range and CPU utilization target does the hpa-deploy example specify?,True,1,vector,5,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+50,factual,pods_autoscale,What replica range and CPU utilization target does the hpa-deploy example specify?,True,1,vector,10,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+50,factual,pods_autoscale,What replica range and CPU utilization target does the hpa-deploy example specify?,True,1,vector,15,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+50,factual,pods_autoscale,What replica range and CPU utilization target does the hpa-deploy example specify?,True,1,reranked,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+50,factual,pods_autoscale,What replica range and CPU utilization target does the hpa-deploy example specify?,True,1,reranked,3,1.0,0.3333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+50,factual,pods_autoscale,What replica range and CPU utilization target does the hpa-deploy example specify?,True,1,reranked,5,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+55,factual,paging,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,1,vector,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+55,factual,paging,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,1,vector,3,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+55,factual,paging,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,1,vector,5,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+55,factual,paging,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,1,vector,10,1.0,0.1,1.0,0.16666666666666666,0.3562071871080222,1.0,1.0
+55,factual,paging,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,1,vector,15,1.0,0.06666666666666667,1.0,0.16666666666666666,0.3562071871080222,1.0,1.0
+55,factual,paging,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,1,reranked,1,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+55,factual,paging,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,1,reranked,3,1.0,0.3333333333333333,1.0,1.0,1.0,1.0,1.0
+55,factual,paging,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,1,reranked,5,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+58,multi_hop,paging,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,2,vector,1,0.5,1.0,1.0,1.0,1.0,0.5,0.0
+58,multi_hop,paging,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,2,vector,3,0.5,0.3333333333333333,1.0,1.0,0.6131471927654584,0.5,0.0
+58,multi_hop,paging,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,2,vector,5,0.5,0.2,1.0,1.0,0.6131471927654584,0.5,0.0
+58,multi_hop,paging,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,2,vector,10,0.5,0.1,1.0,1.0,0.6131471927654584,0.5,0.0
+58,multi_hop,paging,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,2,vector,15,1.0,0.13333333333333333,1.0,1.0,0.7841802768331765,1.0,1.0
+58,multi_hop,paging,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,2,reranked,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+58,multi_hop,paging,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,2,reranked,3,0.5,0.3333333333333333,1.0,0.5,0.38685280723454163,0.5,0.0
+58,multi_hop,paging,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,2,reranked,5,1.0,0.4,1.0,0.5,0.6240505200038379,1.0,1.0
+64,boundary,numa,How can interleaving help a large streaming memory access on a NUMA system?,True,2,vector,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+64,boundary,numa,How can interleaving help a large streaming memory access on a NUMA system?,True,2,vector,3,1.0,0.6666666666666666,1.0,0.5,0.6934264036172708,1.0,1.0
+64,boundary,numa,How can interleaving help a large streaming memory access on a NUMA system?,True,2,vector,5,1.0,0.4,1.0,0.5,0.6934264036172708,1.0,1.0
+64,boundary,numa,How can interleaving help a large streaming memory access on a NUMA system?,True,2,vector,10,1.0,0.2,1.0,0.5,0.6934264036172708,1.0,1.0
+64,boundary,numa,How can interleaving help a large streaming memory access on a NUMA system?,True,2,vector,15,1.0,0.13333333333333333,1.0,0.5,0.6934264036172708,1.0,1.0
+64,boundary,numa,How can interleaving help a large streaming memory access on a NUMA system?,True,2,reranked,1,0.5,1.0,1.0,1.0,1.0,0.8571428571428571,0.0
+64,boundary,numa,How can interleaving help a large streaming memory access on a NUMA system?,True,2,reranked,3,1.0,0.6666666666666666,1.0,1.0,0.9197207891481876,1.0,1.0
+64,boundary,numa,How can interleaving help a large streaming memory access on a NUMA system?,True,2,reranked,5,1.0,0.4,1.0,1.0,0.9197207891481876,1.0,1.0
+74,troubleshooting,database,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,2,vector,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+74,troubleshooting,database,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,2,vector,3,0.5,0.3333333333333333,1.0,0.5,0.38685280723454163,0.4176470588235294,0.0
+74,troubleshooting,database,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,2,vector,5,1.0,0.4,1.0,0.5,0.6509209298071326,1.0,1.0
+74,troubleshooting,database,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,2,vector,10,1.0,0.2,1.0,0.5,0.6509209298071326,1.0,1.0
+74,troubleshooting,database,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,2,vector,15,1.0,0.13333333333333333,1.0,0.5,0.6509209298071326,1.0,1.0
+74,troubleshooting,database,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,2,reranked,1,0.5,1.0,1.0,1.0,1.0,0.4176470588235294,0.0
+74,troubleshooting,database,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,2,reranked,3,1.0,0.6666666666666666,1.0,1.0,1.0,1.0,1.0
+74,troubleshooting,database,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,2,reranked,5,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+80,boundary,svm,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,2,vector,1,0.5,1.0,1.0,1.0,1.0,0.7803468208092486,0.0
+80,boundary,svm,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,2,vector,3,1.0,0.6666666666666666,1.0,1.0,0.9197207891481876,1.0,1.0
+80,boundary,svm,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,2,vector,5,1.0,0.4,1.0,1.0,0.9197207891481876,1.0,1.0
+80,boundary,svm,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,2,vector,10,1.0,0.2,1.0,1.0,0.9197207891481876,1.0,1.0
+80,boundary,svm,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,2,vector,15,1.0,0.13333333333333333,1.0,1.0,0.9197207891481876,1.0,1.0
+80,boundary,svm,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,2,reranked,1,0.5,1.0,1.0,1.0,1.0,0.7803468208092486,0.0
+80,boundary,svm,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,2,reranked,3,0.5,0.3333333333333333,1.0,1.0,0.6131471927654584,0.7803468208092486,0.0
+80,boundary,svm,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,2,reranked,5,0.5,0.2,1.0,1.0,0.6131471927654584,0.7803468208092486,0.0
+87,paraphrase,latex,How do I insert a short mathematical expression into a line of LaTeX prose?,True,2,vector,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+87,paraphrase,latex,How do I insert a short mathematical expression into a line of LaTeX prose?,True,2,vector,3,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+87,paraphrase,latex,How do I insert a short mathematical expression into a line of LaTeX prose?,True,2,vector,5,1.0,0.4,1.0,0.25,0.5012658353418871,1.0,1.0
+87,paraphrase,latex,How do I insert a short mathematical expression into a line of LaTeX prose?,True,2,vector,10,1.0,0.2,1.0,0.25,0.5012658353418871,1.0,1.0
+87,paraphrase,latex,How do I insert a short mathematical expression into a line of LaTeX prose?,True,2,vector,15,1.0,0.13333333333333333,1.0,0.25,0.5012658353418871,1.0,1.0
+87,paraphrase,latex,How do I insert a short mathematical expression into a line of LaTeX prose?,True,2,reranked,1,0.5,1.0,1.0,1.0,1.0,0.36538461538461536,0.0
+87,paraphrase,latex,How do I insert a short mathematical expression into a line of LaTeX prose?,True,2,reranked,3,1.0,0.6666666666666666,1.0,1.0,1.0,1.0,1.0
+87,paraphrase,latex,How do I insert a short mathematical expression into a line of LaTeX prose?,True,2,reranked,5,1.0,0.4,1.0,1.0,1.0,1.0,1.0
