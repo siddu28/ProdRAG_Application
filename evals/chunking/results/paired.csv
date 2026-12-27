@@ -1,0 +1,9 @@
+size,metric,gain,lower,upper,better,equal,worse
+128,reranked_coverage,-0.011252,-0.185935,0.166882,3,11,4
+256,reranked_coverage,0.101601,-0.03289,0.260262,5,11,2
+384,reranked_coverage,0.063432,0.0,0.14244,3,15,0
+448,reranked_coverage,0.051313,-0.055556,0.16943,3,14,1
+128,reranked_budget_coverage,0.039249,-0.095579,0.195468,5,9,4
+256,reranked_budget_coverage,0.099813,-0.02545,0.250044,5,11,2
+384,reranked_budget_coverage,0.014551,-0.087578,0.115689,3,13,2
+448,reranked_budget_coverage,-0.015534,-0.141364,0.082558,2,15,1

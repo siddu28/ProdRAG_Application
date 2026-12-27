@@ -1,0 +1,101 @@
+size,id,category,question,answerable,positives,vector_tokens,vector_budget_used,vector_budget_chunks,vector_rank,vector_coverage,vector_complete,vector_budget_coverage,vector_budget_complete,reranked_tokens,reranked_budget_used,reranked_budget_chunks,reranked_rank,reranked_coverage,reranked_complete,reranked_budget_coverage,reranked_budget_complete,embed_ms,search_ms,rerank_ms,total_ms
+0,2,explanation,Why is the Kubernetes API server described as the cluster gatekeeper?,True,1,980,1200,7,1,1.0,1.0,1.0,1.0,981,1200,6,1,1.0,1.0,1.0,1.0,40.515,38.775,163.869,243.213
+0,5,boundary,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,2,1782,1200,5,14,0.0,0.0,0.0,0.0,1168,1200,6,1,0.577869,0.0,0.577869,0.0,61.81,44.396,243.576,349.851
+0,10,comparison,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,1,1246,1200,5,3,1.0,1.0,1.0,1.0,1289,1200,5,1,1.0,1.0,1.0,1.0,72.983,47.084,194.745,314.881
+0,12,comparison,What do completions and parallelism control in a Kubernetes Job?,True,1,1249,1200,5,5,1.0,1.0,0.328,0.0,1004,1200,6,14,0.0,0.0,0.0,0.0,52.741,91.18,210.173,354.172
+0,19,boundary,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,2,1131,1200,6,1,1.0,1.0,1.0,1.0,1204,1200,5,1,1.0,1.0,1.0,1.0,73.165,29.958,184.692,287.889
+0,23,factual,"What command prints details for a single Databricks job, and in what format?",True,1,1340,1200,5,1,1.0,1.0,1.0,1.0,1279,1200,5,1,1.0,1.0,1.0,1.0,70.321,43.544,205.65,319.59
+0,28,factual,How does the monitoring lab start Minikube with Docker?,True,1,1098,1200,6,2,1.0,1.0,1.0,1.0,1093,1200,6,1,1.0,1.0,1.0,1.0,65.929,34.43,221.972,322.412
+0,34,troubleshooting,How do I identify an errored Pod belonging to failed-job and read its logs?,True,1,1632,1200,4,3,1.0,1.0,1.0,1.0,1456,1200,5,1,1.0,1.0,1.0,1.0,79.282,40.657,183.832,303.846
+0,38,troubleshooting,Which manifests start Redis and expose it for the work queue example?,True,1,1729,1200,4,1,1.0,1.0,1.0,1.0,1851,1200,4,1,1.0,1.0,1.0,1.0,80.815,38.845,237.447,357.174
+0,43,multi_hop,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,2,1468,1200,4,2,1.0,1.0,0.666667,0.0,1726,1200,4,2,0.666667,0.0,0.666667,0.0,93.667,32.762,218.635,345.138
+0,46,comparison,What is the difference between Kubernetes HPA and VPA?,True,2,1216,1200,5,2,0.5,0.0,0.5,0.0,1125,1200,6,6,0.0,0.0,0.0,0.0,69.411,15.932,174.76,260.197
+0,50,factual,What replica range and CPU utilization target does the hpa-deploy example specify?,True,1,1397,1200,5,1,1.0,1.0,1.0,1.0,1397,1200,5,2,1.0,1.0,1.0,1.0,53.216,15.791,183.403,252.49
+0,55,factual,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,1,2123,1200,3,6,0.0,0.0,0.0,0.0,1181,1181,5,1,1.0,1.0,1.0,1.0,74.914,14.309,274.781,364.06
+0,58,multi_hop,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,2,1175,1175,5,1,0.5,0.0,0.5,0.0,1318,1200,5,2,1.0,1.0,0.921405,0.0,94.424,290.504,220.271,605.275
+0,64,boundary,How can interleaving help a large streaming memory access on a NUMA system?,True,2,975,1200,6,2,1.0,1.0,1.0,1.0,1082,1200,6,1,1.0,1.0,1.0,1.0,25.588,199.65,352.716,578.05
+0,74,troubleshooting,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,2,931,1200,7,2,1.0,1.0,1.0,1.0,1018,1200,6,1,1.0,1.0,1.0,1.0,250.502,41.195,592.243,884.026
+0,80,boundary,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,2,907,1200,7,1,1.0,1.0,1.0,1.0,1224,1200,5,1,0.780347,0.0,0.780347,0.0,145.456,24.714,406.318,576.585
+0,87,paraphrase,How do I insert a short mathematical expression into a line of LaTeX prose?,True,2,1439,1200,5,4,1.0,1.0,0.884615,0.0,1301,1200,5,1,1.0,1.0,1.0,1.0,105.156,38.719,474.042,618.012
+0,91,unanswerable,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,False,0,888,1200,7,,,,,,1099,1200,6,,,,,,80.828,25.094,196.083,302.086
+0,95,unanswerable,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,False,0,1632,1200,4,,,,,,1926,1200,4,,,,,,73.794,53.204,378.782,505.855
+128,2,explanation,Why is the Kubernetes API server described as the cluster gatekeeper?,True,1,586,1200,10,1,1.0,1.0,1.0,1.0,643,1200,10,1,1.0,1.0,1.0,1.0,55.299,19.177,129.417,203.978
+128,5,boundary,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,1,563,1200,11,1,1.0,1.0,1.0,1.0,639,1200,10,1,1.0,1.0,1.0,1.0,68.483,22.698,105.381,196.632
+128,10,comparison,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,1,658,1200,10,4,1.0,1.0,1.0,1.0,620,1200,10,1,1.0,1.0,1.0,1.0,111.037,19.327,133.874,264.301
+128,12,comparison,What do completions and parallelism control in a Kubernetes Job?,True,1,613,1194,10,1,1.0,1.0,1.0,1.0,640,1195,10,5,1.0,1.0,1.0,1.0,69.444,46.528,132.819,248.87
+128,19,boundary,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,2,621,1200,10,2,0.332293,0.0,0.332293,0.0,620,1200,10,1,1.0,1.0,1.0,1.0,72.071,21.842,88.797,182.767
+128,23,factual,"What command prints details for a single Databricks job, and in what format?",True,2,652,1200,10,1,1.0,1.0,1.0,1.0,652,1200,10,1,1.0,1.0,1.0,1.0,80.231,19.148,85.333,184.771
+128,28,factual,How does the monitoring lab start Minikube with Docker?,True,1,659,1200,10,2,1.0,1.0,1.0,1.0,625,1200,10,1,1.0,1.0,1.0,1.0,57.717,21.125,96.823,175.735
+128,34,troubleshooting,How do I identify an errored Pod belonging to failed-job and read its logs?,True,1,642,1200,10,1,1.0,1.0,1.0,1.0,640,1200,10,1,1.0,1.0,1.0,1.0,59.834,42.247,83.052,185.203
+128,38,troubleshooting,Which manifests start Redis and expose it for the work queue example?,True,2,552,1195,11,3,1.0,1.0,1.0,1.0,507,1200,11,1,1.0,1.0,1.0,1.0,57.915,17.049,112.272,187.321
+128,43,multi_hop,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,2,641,1200,11,1,1.0,1.0,1.0,1.0,611,1200,11,1,1.0,1.0,1.0,1.0,90.983,15.028,110.572,216.647
+128,46,comparison,What is the difference between Kubernetes HPA and VPA?,True,4,547,1197,10,8,0.0,0.0,0.110778,0.0,547,1197,10,8,0.0,0.0,0.110778,0.0,56.881,28.261,100.497,185.735
+128,50,factual,What replica range and CPU utilization target does the hpa-deploy example specify?,True,1,667,1200,9,4,1.0,1.0,1.0,1.0,658,1193,9,5,1.0,1.0,1.0,1.0,58.4,20.243,95.769,174.478
+128,55,factual,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,2,742,1200,9,1,0.581749,0.0,0.581749,0.0,741,1180,8,2,0.581749,0.0,0.581749,0.0,87.331,12.527,109.272,209.2
+128,58,multi_hop,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,3,726,1200,9,1,0.339286,0.0,0.5,0.0,732,1200,9,7,0.0,0.0,0.5,0.0,79.604,11.671,94.016,185.357
+128,64,boundary,How can interleaving help a large streaming memory access on a NUMA system?,True,2,644,1200,10,2,0.717325,0.0,0.717325,0.0,644,1200,10,1,0.717325,0.0,0.717325,0.0,58.226,12.185,106.627,177.114
+128,74,troubleshooting,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,2,750,1194,8,1,0.742925,0.0,0.742925,0.0,750,1194,8,3,0.742925,0.0,0.742925,0.0,73.579,35.902,129.453,238.996
+128,80,boundary,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,2,607,1200,10,4,1.0,1.0,1.0,1.0,621,1200,10,1,0.780347,0.0,1.0,1.0,134.104,10.221,106.032,250.462
+128,87,paraphrase,How do I insert a short mathematical expression into a line of LaTeX prose?,True,1,650,1200,10,8,0.0,0.0,1.0,1.0,655,1200,10,2,1.0,1.0,1.0,1.0,53.575,11.779,82.987,148.404
+128,91,unanswerable,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,False,0,673,1200,10,,,,,,645,1200,10,,,,,,58.549,12.117,77.913,148.658
+128,95,unanswerable,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,False,0,619,1200,10,,,,,,522,1200,10,,,,,,83.81,12.288,109.519,205.698
+256,2,explanation,Why is the Kubernetes API server described as the cluster gatekeeper?,True,1,1151,1200,6,1,1.0,1.0,1.0,1.0,1182,1200,6,1,1.0,1.0,1.0,1.0,53.249,327.819,286.602,667.918
+256,5,boundary,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,1,951,1200,7,1,1.0,1.0,1.0,1.0,1210,1200,5,1,1.0,1.0,1.0,1.0,63.33,682.847,244.081,990.491
+256,10,comparison,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,2,1179,1200,6,5,1.0,1.0,1.0,1.0,1161,1200,6,1,1.0,1.0,1.0,1.0,113.002,175.413,120.437,408.937
+256,12,comparison,What do completions and parallelism control in a Kubernetes Job?,True,1,1081,1200,6,2,1.0,1.0,1.0,1.0,1159,1200,6,3,1.0,1.0,1.0,1.0,14.286,117.199,55.137,186.691
+256,19,boundary,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,2,1237,1200,5,1,1.0,1.0,1.0,1.0,1245,1200,5,1,1.0,1.0,1.0,1.0,13.861,94.78,144.952,253.669
+256,23,factual,"What command prints details for a single Databricks job, and in what format?",True,1,1232,1200,5,1,1.0,1.0,1.0,1.0,1104,1200,6,1,1.0,1.0,1.0,1.0,16.492,78.638,120.786,216.186
+256,28,factual,How does the monitoring lab start Minikube with Docker?,True,1,1256,1200,5,2,1.0,1.0,1.0,1.0,1203,1200,5,1,1.0,1.0,1.0,1.0,10.387,87.012,125.377,222.846
+256,34,troubleshooting,How do I identify an errored Pod belonging to failed-job and read its logs?,True,1,1290,1200,5,4,1.0,1.0,1.0,1.0,1301,1200,5,1,1.0,1.0,1.0,1.0,31.159,170.915,122.047,324.188
+256,38,troubleshooting,Which manifests start Redis and expose it for the work queue example?,True,2,1193,1193,5,1,1.0,1.0,1.0,1.0,1177,1200,6,1,1.0,1.0,1.0,1.0,21.743,99.459,119.416,240.785
+256,43,multi_hop,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,2,1063,1200,6,1,1.0,1.0,1.0,1.0,1046,1200,6,1,1.0,1.0,1.0,1.0,43.694,107.235,125.489,276.485
+256,46,comparison,What is the difference between Kubernetes HPA and VPA?,True,3,1295,1200,5,3,0.110778,0.0,0.110778,0.0,1293,1200,5,4,0.610778,0.0,0.5,0.0,12.679,263.786,84.287,360.816
+256,50,factual,What replica range and CPU utilization target does the hpa-deploy example specify?,True,1,1276,1200,5,2,1.0,1.0,1.0,1.0,1286,1200,5,4,1.0,1.0,1.0,1.0,40.518,109.807,81.454,231.845
+256,55,factual,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,1,1374,1200,5,4,1.0,1.0,1.0,1.0,1388,1200,5,1,1.0,1.0,1.0,1.0,17.851,43.05,138.531,199.617
+256,58,multi_hop,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,3,1379,1200,5,1,0.615385,0.0,0.615385,0.0,1285,1200,5,3,0.5,0.0,0.5,0.0,16.42,48.734,54.959,120.177
+256,64,boundary,How can interleaving help a large streaming memory access on a NUMA system?,True,1,952,1200,6,3,1.0,1.0,1.0,1.0,1192,1192,5,1,1.0,1.0,1.0,1.0,16.817,46.384,179.155,242.451
+256,74,troubleshooting,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,2,1209,1200,5,1,0.742925,0.0,0.742925,0.0,1184,1184,5,1,0.742925,0.0,0.742925,0.0,117.249,144.885,283.976,546.225
+256,80,boundary,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,1,1296,1200,5,1,1.0,1.0,1.0,1.0,1314,1200,5,1,1.0,1.0,1.0,1.0,24.069,70.811,88.225,183.17
+256,87,paraphrase,How do I insert a short mathematical expression into a line of LaTeX prose?,True,2,1283,1200,5,3,1.0,1.0,1.0,1.0,1287,1200,5,1,1.0,1.0,1.0,1.0,13.782,50.187,120.772,184.807
+256,91,unanswerable,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,False,0,927,1191,6,,,,,,1160,1200,6,,,,,,25.752,92.034,73.262,191.116
+256,95,unanswerable,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,False,0,1178,1200,6,,,,,,1058,1200,6,,,,,,16.944,49.695,96.729,163.481
+384,2,explanation,Why is the Kubernetes API server described as the cluster gatekeeper?,True,1,1860,1200,4,1,1.0,1.0,1.0,1.0,1852,1200,4,1,1.0,1.0,1.0,1.0,76.724,32.094,224.185,333.111
+384,5,boundary,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,1,1584,1183,4,3,1.0,1.0,1.0,1.0,1846,1200,4,1,1.0,1.0,1.0,1.0,88.44,34.879,229.511,352.919
+384,10,comparison,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,1,1921,1200,4,4,1.0,1.0,0.0,0.0,1915,1200,4,1,1.0,1.0,1.0,1.0,102.906,34.319,197.579,334.891
+384,12,comparison,What do completions and parallelism control in a Kubernetes Job?,True,1,1694,1200,4,13,0.0,0.0,0.0,0.0,1736,1200,4,6,0.0,0.0,0.0,0.0,66.475,25.252,235.275,327.081
+384,19,boundary,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,1,1914,1200,4,1,1.0,1.0,1.0,1.0,1914,1200,4,1,1.0,1.0,1.0,1.0,88.694,26.013,230.463,345.234
+384,23,factual,"What command prints details for a single Databricks job, and in what format?",True,1,1872,1200,4,1,1.0,1.0,1.0,1.0,1856,1200,4,1,1.0,1.0,1.0,1.0,66.928,20.527,191.558,279.084
+384,28,factual,How does the monitoring lab start Minikube with Docker?,True,1,1797,1200,4,1,1.0,1.0,1.0,1.0,1888,1200,4,1,1.0,1.0,1.0,1.0,52.115,21.668,229.683,303.582
+384,34,troubleshooting,How do I identify an errored Pod belonging to failed-job and read its logs?,True,1,1887,1200,4,2,1.0,1.0,1.0,1.0,1858,1200,4,1,1.0,1.0,1.0,1.0,84.412,18.644,196.342,299.483
+384,38,troubleshooting,Which manifests start Redis and expose it for the work queue example?,True,2,1748,1200,4,2,1.0,1.0,0.541538,0.0,1649,1200,4,1,1.0,1.0,0.541538,0.0,57.843,21.564,216.675,296.171
+384,43,multi_hop,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,3,1616,1200,4,1,0.666667,0.0,0.666667,0.0,1482,1200,4,1,0.666667,0.0,0.666667,0.0,85.223,161.479,230.192,476.973
+384,46,comparison,What is the difference between Kubernetes HPA and VPA?,True,2,1899,1200,4,3,1.0,1.0,0.5,0.0,1867,1200,4,2,0.5,0.0,0.5,0.0,28.7,97.888,196.145,323.072
+384,50,factual,What replica range and CPU utilization target does the hpa-deploy example specify?,True,1,1952,1200,4,1,1.0,1.0,1.0,1.0,1946,1200,4,3,1.0,1.0,1.0,1.0,29.205,70.249,178.865,278.398
+384,55,factual,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,1,2003,1200,3,3,1.0,1.0,1.0,1.0,1742,1200,3,1,1.0,1.0,1.0,1.0,39.63,50.762,137.716,228.184
+384,58,multi_hop,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,2,1997,1197,3,1,1.0,1.0,1.0,1.0,2006,1200,3,3,1.0,1.0,0.5,0.0,91.979,84.092,182.981,359.133
+384,64,boundary,How can interleaving help a large streaming memory access on a NUMA system?,True,1,995,1200,6,1,1.0,1.0,1.0,1.0,1481,1200,5,1,1.0,1.0,1.0,1.0,31.486,92.052,132.572,256.184
+384,74,troubleshooting,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,1,1710,1200,4,1,1.0,1.0,1.0,1.0,1697,1200,4,1,1.0,1.0,1.0,1.0,18.878,86.745,127.418,233.112
+384,80,boundary,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,1,1401,1200,5,1,1.0,1.0,1.0,1.0,1874,1200,4,1,1.0,1.0,1.0,1.0,26.414,194.734,943.844,1165.124
+384,87,paraphrase,How do I insert a short mathematical expression into a line of LaTeX prose?,True,1,1683,1200,4,3,1.0,1.0,1.0,1.0,1729,1200,4,1,1.0,1.0,1.0,1.0,213.697,41.545,479.445,743.354
+384,91,unanswerable,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,False,0,1266,1200,5,,,,,,1612,1200,4,,,,,,189.844,27.908,400.496,618.378
+384,95,unanswerable,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,False,0,1696,1200,4,,,,,,1683,1200,4,,,,,,219.038,36.024,413.243,668.421
+448,2,explanation,Why is the Kubernetes API server described as the cluster gatekeeper?,True,1,2167,1200,3,1,1.0,1.0,1.0,1.0,2181,1200,3,1,1.0,1.0,1.0,1.0,71.659,43.633,248.952,364.367
+448,5,boundary,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,1,2017,1200,4,13,0.0,0.0,0.0,0.0,2159,1200,3,1,1.0,1.0,1.0,1.0,89.192,37.387,448.601,575.266
+448,10,comparison,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,1,2248,1200,3,4,1.0,1.0,0.0,0.0,1971,1200,3,1,1.0,1.0,1.0,1.0,127.021,36.285,227.247,390.72
+448,12,comparison,What do completions and parallelism control in a Kubernetes Job?,True,1,1988,1200,4,4,1.0,1.0,0.124,0.0,1855,1200,4,11,0.0,0.0,0.0,0.0,70.805,33.863,408.996,513.756
+448,19,boundary,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,1,2185,1200,3,1,1.0,1.0,1.0,1.0,2230,1200,3,1,1.0,1.0,1.0,1.0,71.098,28.587,223.448,323.227
+448,23,factual,"What command prints details for a single Databricks job, and in what format?",True,1,2185,1200,3,1,1.0,1.0,1.0,1.0,2185,1200,3,1,1.0,1.0,1.0,1.0,76.92,25.29,241.09,343.378
+448,28,factual,How does the monitoring lab start Minikube with Docker?,True,1,1975,1200,4,1,1.0,1.0,1.0,1.0,1951,1200,4,1,1.0,1.0,1.0,1.0,47.564,19.337,236.039,303.066
+448,34,troubleshooting,How do I identify an errored Pod belonging to failed-job and read its logs?,True,1,2217,1200,3,2,1.0,1.0,1.0,1.0,2236,1200,3,1,1.0,1.0,1.0,1.0,84.689,28.009,268.351,381.223
+448,38,troubleshooting,Which manifests start Redis and expose it for the work queue example?,True,1,2001,1200,4,3,1.0,1.0,1.0,1.0,2013,1200,3,1,1.0,1.0,1.0,1.0,69.721,21.076,250.637,341.524
+448,43,multi_hop,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,3,2114,1200,3,1,0.666667,0.0,0.666667,0.0,1870,1200,4,1,0.666667,0.0,0.666667,0.0,97.275,49.4,268.854,415.644
+448,46,comparison,What is the difference between Kubernetes HPA and VPA?,True,3,2223,1200,3,3,1.0,1.0,0.5,0.0,2210,1200,3,3,0.781847,0.0,0.0,0.0,82.036,17.353,233.642,333.151
+448,50,factual,What replica range and CPU utilization target does the hpa-deploy example specify?,True,2,2270,1200,3,1,1.0,1.0,1.0,1.0,2270,1200,3,2,1.0,1.0,1.0,1.0,82.974,22.799,242.097,348.042
+448,55,factual,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,1,2096,1200,4,4,1.0,1.0,0.0,0.0,2098,1200,3,2,1.0,1.0,1.0,1.0,82.833,24.198,312.393,419.518
+448,58,multi_hop,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,2,2341,1200,3,1,0.5,0.0,0.5,0.0,1706,1192,3,5,0.5,0.0,0.0,0.0,87.528,10.345,237.559,335.508
+448,64,boundary,How can interleaving help a large streaming memory access on a NUMA system?,True,1,1756,1200,4,1,1.0,1.0,1.0,1.0,1935,1200,4,1,1.0,1.0,1.0,1.0,55.263,12.792,246.588,314.714
+448,74,troubleshooting,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,1,1870,1200,4,1,1.0,1.0,1.0,1.0,1697,1200,4,1,1.0,1.0,1.0,1.0,98.269,14.16,260.866,373.396
+448,80,boundary,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,1,1734,1200,4,1,1.0,1.0,1.0,1.0,1791,1200,3,1,1.0,1.0,1.0,1.0,64.799,13.514,238.61,317.017
+448,87,paraphrase,How do I insert a short mathematical expression into a line of LaTeX prose?,True,1,2018,1200,3,2,1.0,1.0,1.0,1.0,2018,1200,3,1,1.0,1.0,1.0,1.0,64.517,10.899,218.113,293.662
+448,91,unanswerable,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,False,0,2163,1200,3,,,,,,2166,1200,3,,,,,,64.684,15.405,219.607,299.776
+448,95,unanswerable,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,False,0,2111,1200,3,,,,,,2119,1200,3,,,,,,43.604,15.665,231.224,290.565

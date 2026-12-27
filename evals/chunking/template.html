@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chunk size experiments • Enterprise RAG</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1180px;background:#f4f5f1;color:#173443;font:15px/1.5 system-ui;padding:28px}
+header{background:#103847;color:white;border-radius:16px;padding:28px 32px}
+header small{color:#9ce3d5;font-size:13px;font-weight:700;letter-spacing:2px}
+h1{font-size:clamp(30px,5vw,45px);line-height:1.1;letter-spacing:-1.7px;margin:14px 0}
+h2{letter-spacing:-.6px;font-size:23px;margin:30px 0 8px}
+p{margin:6px 0 13px}header p{margin:0;color:#d5e6e9}
+select,button{background:white;font:inherit;padding:7px 12px;border:1px solid #afbec4;border-radius:6px;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#10685e;color:white;border-color:#10685e}
+.controls{margin:18px 0 10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.panel,article{background:white;border:1px solid #d9e1e1;border-radius:12px;padding:15px;overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:10px;border-bottom:1px solid #e3eae9}th{font-size:13px;color:#4f6975}
+th:first-child,td:first-child{text-align:left}td:first-child{font-weight:600}
+tbody tr:first-child{background:#f1f6f8}tbody tr:last-child td{border:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px}
+article h3{margin:0;font-size:15px}strong{display:block;font-size:29px;color:#126d63;margin:5px 0}
+article:first-child strong{color:#396187}.bar{background:#e6eceb;height:8px;border-radius:5px;overflow:hidden;margin-bottom:9px}
+.bar div{height:100%;background:#147d71}article:first-child .bar div{background:#396187}
+small{color:#58717d;font-size:13px}.heat td:first-child{white-space:normal;min-width:320px;font-size:14px;font-weight:400}
+.heat td:not(:first-child){min-width:90px;border:2px solid white}b{color:#116e64}
+@media(max-width:700px){body{padding:12px}header{padding:18px}.panel{padding:6px}}
+</style>
+<header><small>ENTERPRISE RAG &nbsp; / &nbsp; RETRIEVAL PILOT</small>
+<h1>How much evidence fits?</h1>
+<p>11 documents · 20 questions · BGE-small · Qdrant cosine search · FlashRank TinyBERT</p></header>
+<h2>Evidence coverage after reranking</h2>
+<div class="controls"><button id="top" aria-pressed="true">Top five chunks</button>
+<button id="budget" aria-pressed="false">__CAP__ tokens</button></div>
+<p id="caption"></p><div class="grid" id="cards"></div>
+<p><small>18 answerable questions. Full evidence means every annotated non-whitespace character was returned. Unlabeled alternative answers may exist.</small></p>
+<h2>Retrieval quality</h2>
+<div class="controls"><select aria-label="Stage" id="stage"><option value="reranked">Reranked</option><option value="vector">Vector search</option></select>
+<select id="k" aria-label="Cutoff"><option>1</option><option>3</option><option selected>5</option><option>10</option><option>15</option></select></div>
+<div class="panel" id="quality"></div>
+<p><small>Each metric uses the selected rank cutoff. Chunk recall and precision depend on how many chunks overlap a labeled passage. Compare coverage for a chunk-independent denominator.</small></p>
+<h2>Per-question coverage</h2>
+<p>Switch the evidence budget at the top of the page to compare both views. Green indicates complete coverage and amber indicates missing evidence.</p>
+<div class="panel" id="heat"></div>
+<h2>Paired changes against the baseline</h2>
+<div class="panel" id="changes"></div>
+<p><small>Exploratory 95% bootstrap intervals for mean coverage changes in percentage points. 10,000 paired resamples of the 18 questions. Questions may share source documents.</small></p>
+<h2>Context and retrieval cost</h2>
+<div class="panel" id="cost"></div>
+<p><small>20 warm, sequential queries per configuration, including two unanswerable questions. Tokens include source labels. No LLM generation or answer grading. Latency excludes indexing and offline scoring.</small></p>
+<h2>Corpus</h2><div class="panel" id="corpus"></div>
+<p><small>Baseline uses characters. The four experiments use BGE tokens and 12.5% target overlap. Recursive splitting respects text boundaries, so actual overlap varies.</small></p>
+<script>
+const d=__DATA__;
+const el=id=>document.getElementById(id), label=n=>n?n+' tokens':'Baseline', rows=d.comparison;
+const pct=v=>(v*100).toFixed(1)+'%', num=v=>v.toFixed(3), cost=(s,m)=>d.performance.find(x=>x.size===s&&x.metric===m).mean;
+function table(id,headers,records){
+ const t=document.createElement('table'),h=t.createTHead().insertRow(),body=t.createTBody();
+ for(const title of headers){const th=document.createElement('th');th.textContent=title;h.append(th)}
+ for(const record of records){
+  const tr=body.insertRow();
+  record.forEach((value,i)=>{const td=tr.insertCell();td.textContent=value;
+   if(id==='heat'&&i>0){td.style.backgroundColor=value==='100.0%'?'#bde6d8':value==='0.0%'?'#f5c58d':'#fff1d6'}
+  });
+ }
+ el(id).replaceChildren(t)
+}
+function quality(){
+ const stage=el('stage').value;
+ for(const o of el('k').options)o.disabled=stage==='reranked'&&+o.value>5;
+ if(stage==='reranked'&&+el('k').value>5)el('k').value=5;
+ table('quality',['Size','Recall','Precision','Hit rate','MRR','nDCG','Coverage','Full evidence'],d.metrics
+ .filter(r=>r.stage===stage&&r.k===+el('k').value)
+ .map(r=>[label(r.size),pct(r.recall),pct(r.precision),pct(r.hit),num(r.mrr),num(r.ndcg),pct(r.evidence_coverage),Math.round(18*r.complete)+'/18']));
+}
+function render(cap){
+ const key=cap?'reranked_budget_coverage':'reranked_coverage';
+ el('top').setAttribute('aria-pressed',!cap);el('budget').setAttribute('aria-pressed',cap);
+ el('caption').textContent=cap?'Read down all 15 reranked candidates until the cap, counting only the visible part of the last chunk.':'The current application sends up to five complete chunks. Their total length varies by splitter.';
+ el('cards').innerHTML=rows.map(r=>{
+  const cov=cap?r.reranked_budget_coverage:r.evidence_coverage, complete=cap?r.reranked_budget_complete:Math.round(18*r.complete);
+  const tok=cap?cost(r.size,'reranked_budget_used'):r.avg_tokens;
+  return '<article><h3>'+label(r.size)+'</h3><strong>'+pct(cov)+'</strong><div class="bar"><div style="width:'+pct(cov)+'"></div></div>'+complete+'/18 complete<br><small>'+Math.round(tok)+' tokens on average</small></article>'
+ }).join('');
+ table('heat',['Question',...rows.map(r=>label(r.size))],d.questions.filter(q=>q.answerable&&!q.size)
+ .map(q=>['Q'+String(q.id).padStart(3,'0')+' · '+q.question,...d.questions.filter(r=>r.id===q.id).map(r=>pct(r[key]))]));
+ el('heat').classList.add('heat');
+ table('changes',['Size','Change (pp)','95% interval (pp)','Better','Equal','Worse'],d.paired.filter(r=>r.metric===key)
+ .map(r=>[label(r.size),(100*r.gain).toFixed(1), (100*r.lower).toFixed(1)+' to '+(100*r.upper).toFixed(1),r.better,r.equal,r.worse]));
+}
+el('top').onclick=()=>render(false);el('budget').onclick=()=>render(true);
+el('stage').onchange=el('k').onchange=quality;
+table('cost',['Size','Top 5 tokens','Budget chunks','Embed ms','Search ms','Rerank ms','P50 ms','P95 ms'],rows.map(r=>[label(r.size),Math.round(r.avg_tokens),cost(r.size,'reranked_budget_chunks').toFixed(1),...['embed_ms','search_ms','rerank_ms'].map(m=>Math.round(cost(r.size,m))),Math.round(r.p50),Math.round(r.p95)]));
+table('corpus',['Size','Target overlap','Mean overlap (tokens)','Chunks','Mean tokens','Max tokens','Over limit'],rows.map(r=>[label(r.size),r.size?r.size/8:'120 chars',r.mean_overlap.toFixed(1),r.chunks,r.mean_tokens.toFixed(1),r.max_tokens,r.over_512]));
+quality();render(false);
+</script></html>
