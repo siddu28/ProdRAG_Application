@@ -1,0 +1,12 @@
+{"key": "bf2678fc793178afdd26de59d7342d6bcec0e279e3427416ac1b2a0c5c1de64a", "judge": "openai/gpt-oss-120b", "metric": "faithfulness", "value": 0.8333333333333334}
+{"key": "e31b5c152b583f4879790c8285988d8cfc5f41cc961c8ce10bf7e2573c5bae23", "judge": "openai/gpt-oss-120b", "metric": "faithfulness", "value": 0.375}
+{"key": "7471065f63214b943880665eba9d1584fcfe3307e4b7e9cbc7a191f92d350e18", "judge": "openai/gpt-oss-120b", "metric": "faithfulness", "value": 0.8181818181818182}
+{"key": "bf2678fc793178afdd26de59d7342d6bcec0e279e3427416ac1b2a0c5c1de64a", "judge": "openai/gpt-oss-120b", "metric": "correctness", "value": 0.49741100356126017}
+{"key": "e31b5c152b583f4879790c8285988d8cfc5f41cc961c8ce10bf7e2573c5bae23", "judge": "openai/gpt-oss-120b", "metric": "correctness", "value": 0.48212607305650346}
+{"key": "7471065f63214b943880665eba9d1584fcfe3307e4b7e9cbc7a191f92d350e18", "judge": "openai/gpt-oss-120b", "metric": "correctness", "value": 0.7838728210897388}
+{"key": "bf2678fc793178afdd26de59d7342d6bcec0e279e3427416ac1b2a0c5c1de64a", "judge": "openai/gpt-oss-120b", "metric": "context_recall", "value": 1.0}
+{"key": "e31b5c152b583f4879790c8285988d8cfc5f41cc961c8ce10bf7e2573c5bae23", "judge": "openai/gpt-oss-120b", "metric": "context_recall", "value": 1.0}
+{"key": "7471065f63214b943880665eba9d1584fcfe3307e4b7e9cbc7a191f92d350e18", "judge": "openai/gpt-oss-120b", "metric": "context_recall", "value": 1.0}
+{"key": "bf2678fc793178afdd26de59d7342d6bcec0e279e3427416ac1b2a0c5c1de64a", "judge": "openai/gpt-oss-120b", "metric": "relevancy", "value": 0.8900783429700295}
+{"key": "e31b5c152b583f4879790c8285988d8cfc5f41cc961c8ce10bf7e2573c5bae23", "judge": "openai/gpt-oss-120b", "metric": "relevancy", "value": 0.8748749634775553}
+{"key": "7471065f63214b943880665eba9d1584fcfe3307e4b7e9cbc7a191f92d350e18", "judge": "openai/gpt-oss-120b", "metric": "relevancy", "value": 0.9123561850164257}

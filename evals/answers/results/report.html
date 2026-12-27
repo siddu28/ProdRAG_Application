@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 7 · Answer evaluation</title><style>
+body{font:16px/1.55 system-ui;color:#132f48;background:#f3f6fa;max-width:1100px;margin:3% auto;padding:0 3%}
+b,summary{color:#096c61}h1{font-size:38px;letter-spacing:-.04em;margin:5px 0}h2{margin-bottom:4px}p{color:#52647a}
+article,details{overflow:auto;background:white;border-radius:12px;margin:12px 0;padding:14px}
+td,th{border-bottom:1px solid #e3ebf2;padding:10px;white-space:nowrap}th{background:#e4edf6}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}summary{cursor:pointer;font-weight:bold}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.6 system-ui}</style>
+<body><b>ENTERPRISE RAG &nbsp; / &nbsp; PHASE 07</b><h1>Answer evaluation</h1><p>6 of 210 development answers generated · 30 held-out questions reserved</p><h2>Retrieval across the development set</h2><p>RAGAS ID metrics compare delivered chunk IDs with annotated evidence. Coverage measures the share of annotated text recovered.</p><article><table><thead><tr><th>Setting</th><th>Scored</th><th>ID precision</th><th>ID recall</th><th>Coverage</th></tr></thead><tbody><tr><td>448/16</td><td>63</td><td>17.58%</td><td>96.83%</td><td>96.60%</td></tr><tr><td>448/0</td><td>63</td><td>17.54%</td><td>96.03%</td><td>96.53%</td></tr><tr><td>256/32</td><td>63</td><td>12.66%</td><td>94.18%</td><td>95.06%</td></tr></tbody></table></article><h2>Groq answers</h2><p>Only answerable cases receive RAGAS answer scores. Dashes indicate unmeasured or inapplicable metrics. Timing covers generation only.</p><article><table><thead><tr><th>Setting</th><th>ID</th><th>Faithfulness</th><th>Correctness</th><th>Relevancy</th><th>Abstained</th><th>Input</th><th>Output</th><th>ms</th></tr></thead><tbody><tr><td>448/16</td><td>29</td><td>0.833</td><td>0.497</td><td>0.890</td><td>False</td><td>2467</td><td>533</td><td>1447</td></tr><tr><td>448/0</td><td>29</td><td>0.375</td><td>0.482</td><td>0.875</td><td>False</td><td>2508</td><td>470</td><td>1001</td></tr><tr><td>256/32</td><td>29</td><td>0.818</td><td>0.784</td><td>0.912</td><td>False</td><td>2424</td><td>426</td><td>1065</td></tr><tr><td>448/16</td><td>100</td><td>—</td><td>—</td><td>—</td><td>True</td><td>2619</td><td>123</td><td>791</td></tr><tr><td>448/0</td><td>100</td><td>—</td><td>—</td><td>—</td><td>True</td><td>2554</td><td>125</td><td>864</td></tr><tr><td>256/32</td><td>100</td><td>—</td><td>—</td><td>—</td><td>True</td><td>2579</td><td>69</td><td>749</td></tr></tbody></table></article><h2>Review responses</h2><details><summary>448/16 · After Minikube starts, how can I verify node readiness and inspect the core system Pods?</summary><p>Reference · Run kubectl get nodes and look for Ready, then run kubectl get pods -n kube-system.</p><pre>After the `minikube start` command finishes, you can confirm that the cluster is up and that the core control‑plane components are running by using the following `kubectl` commands:
+
+| Command | What it shows | Where it’s mentioned |
+|---------|---------------|----------------------|
+| `kubectl get nodes` | Lists all nodes and their status. The node should show **Ready**. | `monitor_job.docx` – “check the node status” section. |
+| `kubectl get pods -n kube-system` | Lists all pods in the `kube‑system` namespace, including `kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, `metrics-server`, etc. | `monitor_job.docx` – “check that the core Kubernetes components are running” section. |
+| `kubectl get pods -n kube-system | grep metrics-server` | Verifies that the Metrics Server pod(s) are running (useful if you plan to use HPA/VPA). | `pods_autoscale.html` – “Verify Installation” section. |
+
+**Typical output**
+
+```bash
+$ kubectl get nodes
+NAME       STATUS   ROLES           AGE     VERSION
+minikube   Ready    control-plane   1m      v1.26.3
+
+$ kubectl get pods -n kube-system
+NAME                                 READY   STATUS    RESTARTS   AGE
+coredns-5644d7b6d9-5xk8t              1/1     Running   0          2m
+etcd-minikube                        1/1     Running   0          2m
+kube-apiserver-minikube              1/1     Running   0          2m
+kube-controller-manager-minikube     1/1     Running   0          2m
+kube-scheduler-minikube              1/1     Running   0          2m
+metrics-server-6d4f6f4f6-abcde       1/1     Running   0          2m
+```
+
+If any pod shows a status other than **Running** (e.g., **CrashLoopBackOff**), you can inspect its logs with `kubectl logs &lt;pod-name&gt; -n kube-system` or describe it with `kubectl describe pod &lt;pod-name&gt; -n kube-system` to diagnose the issue.</pre></details><details><summary>448/0 · After Minikube starts, how can I verify node readiness and inspect the core system Pods?</summary><p>Reference · Run kubectl get nodes and look for Ready, then run kubectl get pods -n kube-system.</p><pre>After the `minikube start` command finishes, you can confirm that the cluster is healthy and that the core system Pods are running with the following steps:
+
+| What to check | Command | What you’ll see |
+|---------------|---------|-----------------|
+| **Node status** | `kubectl get nodes` | A table that should list the Minikube node with `STATUS` = `Ready`. Example:&lt;br&gt;`NAME     STATUS   ROLES          AGE   VERSION`&lt;br&gt;`minikube Ready    control-plane  1m    v1.26.3` |
+| **Core‑components Pods** | `kubectl get pods -n kube-system` | A list of Pods in the `kube-system` namespace. You should see the main control‑plane components (e.g., `kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, `coredns`, `metrics-server`, etc.) all in the `Running` state. |
+| **Detailed status of a specific Pod** | `kubectl describe pod &lt;pod-name&gt; -n kube-system` | Full description of the Pod, including its container status, events, and any conditions that might indicate problems. |
+| **Logs of a core component (optional)** | `kubectl logs &lt;pod-name&gt; -n kube-system` | The stdout/stderr of the container, useful for troubleshooting if a Pod is not `Running`. |
+
+**Example workflow**
+
+```bash
+# 1. Verify the node is ready
+kubectl get nodes
+# 2. List all core system Pods
+kubectl get pods -n kube-system
+# 3. Pick a Pod (e.g., kube-apiserver) and describe it
+kubectl describe pod kube-apiserver-xxxx -n kube-system
+# 4. (Optional) View its logs
+kubectl logs kube-apiserver-xxxx -n kube-system
+```
+
+If any Pod shows a status other than `Running` or `Completed`, check its events and logs to diagnose the issue. Once all core Pods are `Running` and the node shows `Ready`, your Minikube cluster is fully operational.</pre></details><details><summary>256/32 · After Minikube starts, how can I verify node readiness and inspect the core system Pods?</summary><p>Reference · Run kubectl get nodes and look for Ready, then run kubectl get pods -n kube-system.</p><pre>After the `minikube start` command finishes, you can confirm that the cluster is up and that the core Kubernetes components are running by using the following `kubectl` commands:
+
+| Command | What it shows | Source |
+|---------|---------------|--------|
+| `kubectl get nodes` | Lists the nodes in the cluster and their status. You should see a single node named **minikube** with `Ready` in the **STATUS** column. | `monitor_job.docx` – “Verifying Kubernetes Installation” section |
+| `kubectl get pods -n kube-system` | Shows all pods in the `kube-system` namespace, which contains the core control‑plane components such as `kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, etc. All of these pods should be in the `Running` state. | `monitor_job.docx` – “Also, check that the core Kubernetes components are running” |
+
+**Example output**
+
+```bash
+$ kubectl get nodes
+NAME       STATUS   ROLES           AGE     VERSION
+minikube   Ready    control-plane   1m      v1.26.3
+
+$ kubectl get pods -n kube-system
+NAME                                 READY   STATUS    RESTARTS   AGE
+coredns-5644d7b6d9-xxxx              1/1     Running   0          1m
+etcd-minikube                        1/1     Running   0          1m
+kube-apiserver-minikube              1/1     Running   0          1m
+kube-controller-manager-minikube     1/1     Running   0          1m
+kube-scheduler-minikube              1/1     Running   0          1m
+...
+```
+
+These commands give you a quick sanity check that Minikube has started a functional Kubernetes cluster and that the essential system pods are healthy.</pre></details><details><summary>448/16 · Which exact TeX Live release does the quick guide require to compile its figure example?</summary><p>Reference · The guide gives no required TeX Live release.</p><pre>I’m sorry, but the provided excerpts from *A Quick Guide To LaTeX* do not contain any explicit mention of a specific TeX Live release that is required to compile the figure example. If you have a particular section or line that references a TeX Live version, please share it and I can give you a precise answer.</pre></details><details><summary>448/0 · Which exact TeX Live release does the quick guide require to compile its figure example?</summary><p>Reference · The guide gives no required TeX Live release.</p><pre>I couldn’t find any explicit mention of a specific TeX Live release in the excerpts you provided. The Quick Guide to LaTeX does not list a required TeX Live version or a minimum release date. If you need that information, you might want to check the PDF’s metadata or the document’s front matter for a “Version” or “Release” note.</pre></details><details><summary>256/32 · Which exact TeX Live release does the quick guide require to compile its figure example?</summary><p>Reference · The guide gives no required TeX Live release.</p><pre>The quick guide does not specify a particular TeX Live release for compiling the figure example. No TeX Live version is mentioned in the provided excerpts.</pre></details></body></html>

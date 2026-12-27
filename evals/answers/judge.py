@@ -1,0 +1,78 @@
+"""Run RAGAS on full packed contexts, caching each validated judge response."""
+import os
+os.environ.update(RAGAS_DO_NOT_TRACK="true",LOCAL_RAG="true",LOGFIRE_IGNORE_NO_CONFIG="1")
+import asyncio
+import json
+import math
+import sys
+from openai.lib._pydantic import to_strict_json_schema
+from ragas.llms.base import InstructorBaseRagasLLM
+from ragas.embeddings.base import BaseRagasEmbedding
+from ragas.metrics.collections import (AnswerCorrectness, AnswerRelevancy, ContextPrecision,
+                                        ContextRecall, Faithfulness)
+from app.services.retrieval.embedding import embed_texts
+from evals.answers.check import connection,JUDGE
+from evals.answers.generate import OUT,load,append,signature,request
+
+
+class LocalBGE(BaseRagasEmbedding):
+    def embed_text(self,text,**kwargs):
+        return embed_texts([text])[0]
+
+    async def aembed_text(self,text,**kwargs):
+        return self.embed_text(text)
+
+
+class Judge(InstructorBaseRagasLLM):
+    def __init__(self):
+        self.client = connection(True)
+        self.cache = {r["key"]:r["result"] for r in load("judge_calls.jsonl")}
+
+    def generate(self,prompt,response_model):
+        args = dict(model=JUDGE,temperature=0,reasoning_effort="low",
+                    messages=[dict(role="user",content=prompt)],
+                    response_format=dict(type="json_schema",json_schema=dict(
+                        name=response_model.__name__,strict=True,schema=to_strict_json_schema(response_model))))
+        key = signature(args)
+        if key not in self.cache:
+            text,stats = request(self.client,**args)
+            result = response_model.model_validate_json(text).model_dump(mode="json")
+            append("judge_calls.jsonl",dict(key=key,result=result,**stats))
+            self.cache[key] = result
+            print(response_model.__name__,stats["remaining_requests"],flush=True)
+        return response_model.model_validate(self.cache[key])
+
+    async def agenerate(self,prompt,response_model):
+        return self.generate(prompt,response_model)
+
+
+async def main():
+    inputs = {signature(s):s for s in json.loads((OUT/"inputs.json").read_bytes())}
+    answers = load("answers.jsonl")
+    done = {(r["key"],r["metric"],r["judge"]) for r in load("scores.jsonl")}
+    judge,emb = Judge(),LocalBGE()
+    metrics = [
+        ("faithfulness",Faithfulness(llm=judge),("user_input","response","retrieved_contexts")),
+        ("correctness",AnswerCorrectness(llm=judge,embeddings=emb),("user_input","response","reference")),
+        ("context_recall",ContextRecall(llm=judge),("user_input","reference","retrieved_contexts")),
+        ("relevancy",AnswerRelevancy(llm=judge,embeddings=emb,strictness=1),("user_input","response")),
+        ("context_precision",ContextPrecision(llm=judge),("user_input","reference","retrieved_contexts"))]
+    for metric,scorer,fields in metrics:
+        if metric=="context_precision" and "--judge-precision" not in sys.argv:
+            continue
+        for answer in answers:
+            s = inputs[answer["input_hash"]]
+            if not s["answerable"] or (answer["key"],metric,JUDGE) in done:
+                continue
+            data = dict(user_input=s["question"],response=answer["answer"],
+                        reference=s["reference"],retrieved_contexts=s["contexts"])
+            result = await scorer.ascore(**{k:data[k] for k in fields})
+            value = float(result.value)
+            if not math.isfinite(value):
+                raise ValueError(f"Invalid {metric} score")
+            append("scores.jsonl",dict(key=answer["key"],judge=JUDGE,metric=metric,value=value))
+            print(s["id"],s["label"],metric,round(value,4),flush=True)
+
+
+if __name__=="__main__":
+    asyncio.run(main())
