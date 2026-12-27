@@ -113,6 +113,15 @@ def logout(auth: HTTPAuthorizationCredentials = Depends(bearer), user=Depends(cu
     return {"signed_out": True}
 
 
+@router.post("/auth/logout-others")
+def logout_others(auth: HTTPAuthorizationCredentials = Depends(bearer), user=Depends(current_user)):
+    with database.pool.connection() as db:
+        removed = db.execute("""DELETE FROM sessions WHERE user_id=%s
+                              AND token_hash<>%s AND expires_at>now()""",
+                             (user, digest(auth.credentials))).rowcount
+    return {"removed": removed}
+
+
 @router.get("/conversations")
 def conversations(user=Depends(current_user)):
     with database.pool.connection() as db:
@@ -120,8 +129,10 @@ def conversations(user=Depends(current_user)):
                            (user,)).fetchall()
         files = db.execute("SELECT filename,chunks FROM documents WHERE user_id=%s ORDER BY filename",
                            (user,)).fetchall()
-        username = db.execute("SELECT username FROM users WHERE id=%s", (user,)).fetchone()["username"]
-        return {"chats": chats, "files": files, "username": username}
+        account = db.execute("""SELECT username,auto_memory,
+                             (SELECT count(*) FROM sessions WHERE user_id=users.id AND expires_at>now())
+                             AS active_session_count FROM users WHERE id=%s""", (user,)).fetchone()
+        return {"chats": chats, "files": files, **account}
 
 
 @router.post("/conversations")

@@ -1,4 +1,4 @@
-"""PostgreSQL owns all memories. Qdrant only ranks approved episodes."""
+"""PostgreSQL owns all memories. Qdrant ranks past experiences by relevance."""
 from functools import lru_cache
 import re
 from uuid import uuid4
@@ -10,7 +10,7 @@ from tokenizers import Tokenizer
 from app.agents.name_memory import declared_name, is_name_request
 from app.config import settings
 from app.gateway import get_langchain_llm
-from app.services import answer_cache
+from app.services import answer_cache, automatic_memory
 from app.services.retrieval.embedding import embed_query, embed_texts
 from app.services.retrieval.qdrant_service import client
 from app.tracing import invoke
@@ -93,7 +93,7 @@ def rolling_history(db, thread):
 
 
 def list_items(db, user):
-    return db.execute("""SELECT id,kind,body,source_thread,updated_at FROM user_memories
+    return db.execute("""SELECT id,kind,body,source_thread,updated_at,automatic FROM user_memories
                       WHERE user_id=%s ORDER BY updated_at DESC""", (user,)).fetchall()
 
 
@@ -111,26 +111,55 @@ def changed(db, user):
     answer_cache.invalidate(user)
 
 
-def save(db, user, kind, body, thread=None):
+def save(db, user, kind, body, thread=None, *, automatic=False):
     body = body.strip()
     item = uuid4()
     if kind == "name":
-        saved = db.execute("""INSERT INTO user_memories(id,user_id,kind,body,source_thread)
-                           VALUES(%s,%s,'name',%s,%s) ON CONFLICT(user_id) WHERE kind='name'
+        saved = db.execute("""INSERT INTO user_memories(id,user_id,kind,body,source_thread,automatic)
+                           VALUES(%s,%s,'name',%s,%s,%s) ON CONFLICT(user_id) WHERE kind='name'
                            DO UPDATE SET body=excluded.body,source_thread=excluded.source_thread,
-                           updated_at=clock_timestamp() RETURNING id""", (item, user, body, thread)).fetchone()
+                           automatic=excluded.automatic, updated_at=clock_timestamp() RETURNING id""",
+                           (item, user, body, thread, automatic)).fetchone()
         item = saved["id"]
     else:
         match = db.execute("SELECT id FROM user_memories WHERE user_id=%s AND kind=%s AND body=%s",
                            (user, kind, body)).fetchone()
         if match:
+            if not automatic:
+                db.execute("UPDATE user_memories SET automatic=false, preference_key=NULL WHERE id=%s",
+                           (match["id"],))
             return match["id"]
         if kind == "episode":
             index_episode(user, item, body)
-        db.execute("INSERT INTO user_memories(id,user_id,kind,body,source_thread) VALUES(%s,%s,%s,%s,%s)",
-                   (item, user, kind, body, thread))
+        key = automatic_memory.preference_key(body) if automatic and kind == "preference" else None
+        row = db.execute("""INSERT INTO user_memories(id,user_id,kind,body,source_thread,automatic,preference_key)
+                         VALUES(%s,%s,%s,%s,%s,%s,%s)
+                         ON CONFLICT (user_id,preference_key) WHERE preference_key IS NOT NULL
+                         DO UPDATE SET body=excluded.body, source_thread=excluded.source_thread,
+                         updated_at=clock_timestamp() RETURNING id""",
+                         (item, user, kind, body, thread, automatic, key)).fetchone()
+        item = row["id"]
     changed(db, user)
     return item
+
+
+def episode_body(question, answer):
+    return f"Question: {question[:600]}\nAnswer: {answer[:2400]}"
+
+
+def auto_save(db, user, thread, candidates, items):
+    saved = []
+    for kind, text in candidates:
+        if any(m["kind"] == kind and m["body"].casefold() == text.casefold() for m in items):
+            continue
+        try:
+            # A failed vector write must not roll back the answer.
+            with db.transaction(), logfire.span("Save automatic memory", kind=kind):
+                save(db, user, kind, text, thread, automatic=True)
+            saved.append(kind)
+        except Exception as exc:
+            logfire.warning("Automatic memory unavailable", kind=kind, reason=type(exc).__name__)
+    return saved
 
 
 def load_profile(db, user):
@@ -197,6 +226,15 @@ def handle_request(db, user, thread, items, question):
         return "Saved to your account memory. You can edit or forget it in Manage memories.", None
     if is_name_request(q) and not declared_name(q) and saved:
         return f"Your name is {saved['body']}.", saved["body"]
+    if automatic_memory.ASK_PREFERENCES.fullmatch(q):
+        prefs = [m["body"] for m in items if m["kind"] == "preference"]
+        return ("\n".join("- " + p for p in prefs) or "You have no saved preferences yet."), None
+    if automatic_memory.ASK_LAST.fullmatch(q):
+        episode = next((m for m in items if m["kind"] == "episode" and
+                        str(m["source_thread"]) != str(thread)), None)
+        if episode:
+            return "The latest saved experience from another chat was:\n\n" + episode["body"], None
+        return "I have no saved experiences from other chats yet.", None
     if re.fullmatch(r"(?:what do you (?:know|remember) about me|show my (?:saved )?memories)[.?!]*", q, re.I):
         details = [f"- {m['kind'].title()}: {m['body']}" for m in items if m["kind"] != "episode"]
         return ("\n".join(details) or "You have no saved account facts yet."), None

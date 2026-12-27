@@ -1,10 +1,8 @@
 from app.config import settings
 
 if settings.LOCAL_RAG:
-    from time import monotonic
-    import logfire
     from langchain_openai import ChatOpenAI
-    from openai import RateLimitError
+    from .groq_pool import GroqChat
 
     def _client(name):
         return ChatOpenAI(
@@ -15,28 +13,11 @@ if settings.LOCAL_RAG:
             timeout=25,
             max_retries=0,
             use_responses_api=False,
-            extra_body={"reasoning_effort": "low"},
+            extra_body={"reasoning_effort": "none" if name.startswith("qwen/") else "low"},
         )
 
-    class GroqChat:
-        def __init__(self):
-            self.primary = _client(settings.LOCAL_GROQ_MODEL)
-            self.fallback = _client("openai/gpt-oss-120b")
-            self.retry_at = 0
-
-        def invoke(self, prompt):
-            if monotonic() >= self.retry_at:
-                try:
-                    return self.primary.invoke(prompt)
-                except RateLimitError as error:
-                    if settings.LOCAL_GROQ_MODEL == "openai/gpt-oss-120b":
-                        raise
-                    delay = error.response.headers.get("retry-after", "")
-                    self.retry_at = monotonic() + (int(delay) if delay.isdigit() else 60)
-                    logfire.warning("Groq rate limit. Using GPT-OSS 120B")
-            return self.fallback.invoke(prompt)
-
-    _chat = GroqChat()
+    models = dict.fromkeys([settings.LOCAL_GROQ_MODEL, "openai/gpt-oss-120b", "qwen/qwen3.8-27b"])
+    _chat = GroqChat({name: _client(name) for name in models})
 
     def get_langchain_llm(feature="rag"):
         return _chat

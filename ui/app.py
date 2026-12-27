@@ -92,7 +92,8 @@ def sign_in():
 
 def new_chat():
     if local:
-        state.thread = api("/conversations", "post")["id"]
+        # Keep blank drafts out of PostgreSQL until the first submission.
+        state.thread = "new"
     else:
         state.thread = str(uuid.uuid4())
         state.chats[state.thread] = []
@@ -109,12 +110,9 @@ if local:
     state.username = library["username"]
     titles = {c["id"]: c["title"] for c in library["chats"]}
     state.files = {d["filename"]: d["chunks"] for d in library["files"]}
-    if not titles:
-        new_chat()
-        titles[state.thread] = "New chat"
-    if state.get("thread") not in titles:
+    if state.get("thread") != "new" and state.get("thread") not in titles:
         requested = st.query_params.get("chat")
-        state.thread = requested if requested in titles else next(iter(titles))
+        state.thread = requested if requested == "new" or requested in titles else next(iter(titles), "new")
     if st.query_params.get("chat") != state.thread:
         st.query_params["chat"] = state.thread
 else:
@@ -155,6 +153,13 @@ def process_documents(files):
 
 def manage_memories():
     st.subheader("Manage memories")
+    enabled = st.toggle("Save memories automatically", value=library["auto_memory"],
+                        key="auto-" + state.username)
+    if enabled != library["auto_memory"]:
+        api("/memories/automatic", "put", {"enabled": enabled})
+        st.rerun()
+    st.caption("Automatically save clear introductions, preferences, work roles and useful document answers. "
+               "Turning this off keeps existing memories and manual saving available.")
     st.caption("Saved across your chats. Forgetting an item removes it from account memory. "
                "Original conversations keep their own history.")
     with st.form("add_memory", clear_on_submit=True):
@@ -166,7 +171,7 @@ def manage_memories():
     for item in memories:
         key = item["id"]
         with st.container(border=True):
-            st.caption(item["kind"].title())
+            st.caption(item["kind"].title() + (" · Automatically saved" if item["automatic"] else ""))
             if item["kind"] == "episode":
                 st.text(item["body"])
             else:
@@ -184,6 +189,12 @@ memories = api("/memories") if local else []
 with st.sidebar:
     if local:
         st.text(state.username)
+        if library.get("active_session_count", 1) > 1:
+            with st.expander(f"{library['active_session_count']} active sessions"):
+                st.caption("Keep this login and sign out all other sessions for this account.")
+                if st.button("Sign out other sessions", width="stretch"):
+                    api("/auth/logout-others", "post")
+                    st.rerun()
         if st.button("Sign out", icon=":material/logout:", width="stretch"):
             api("/auth/logout", "post")
             state.clear()
@@ -200,7 +211,8 @@ with st.sidebar:
                      type="primary" if thread == state.thread else "secondary", width="stretch"):
             state.thread = thread
             st.rerun()
-    if st.button("Delete this conversation", icon=":material/delete:", width="stretch"):
+    if st.button("Delete this conversation", icon=":material/delete:", width="stretch",
+                 disabled=state.thread == "new"):
         delete_chat()
         st.rerun()
     inspect_history = local and st.toggle("View stored messages", key="inspect_history")
@@ -221,7 +233,10 @@ with st.sidebar:
 if show_memories:
     manage_memories()
     st.stop()
-messages = api(f"/conversations/{state.thread}") if local else state.chats[state.thread]
+if local:
+    messages = [] if state.thread == "new" else api(f"/conversations/{state.thread}")
+else:
+    messages = state.chats[state.thread]
 if inspect_history:
     st.subheader("PostgreSQL history")
     st.caption(f"Conversation ID: {state.thread}")
@@ -280,6 +295,8 @@ def render_content(message):
                 if body:
                     st.code(body, language=None, wrap_lines=True)
     if local and message["role"] == "assistant" and "id" in message:
+        if message.get("automatic"):
+            st.caption("Automatically saved · " + ", ".join(message["automatic"]) + " · Manage memories")
         suggestion = message.get("suggestion")
         if suggestion and not any(m["body"] == suggestion["body"] for m in memories):
             st.caption("Remember across chats? " + suggestion["body"])
@@ -313,6 +330,9 @@ for message in messages:
     render_message(message)
 
 if prompt := st.chat_input("Ask about your documentation..."):
+    if local and state.thread == "new":
+        state.thread = api("/conversations", "post")["id"]
+        st.query_params["chat"] = state.thread
     user_message = {"role": "user", "content": prompt}
     messages.append(user_message)
     render_message(user_message)

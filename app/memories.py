@@ -12,6 +12,17 @@ from app.services.retrieval.qdrant_service import client
 router = APIRouter(prefix="/memories")
 
 
+class AutomaticMemory(BaseModel):
+    enabled: bool
+
+
+@router.put("/automatic")
+def automatic(setting: AutomaticMemory, user=Depends(current_user)):
+    with database.pool.connection() as db:
+        db.execute("UPDATE users SET auto_memory=%s WHERE id=%s", (setting.enabled, user))
+    return {"enabled": setting.enabled}
+
+
 class Fact(BaseModel):
     kind: Literal["name", "fact", "preference"]
     body: str = Field(min_length=1, max_length=500, pattern=r"\S")
@@ -48,14 +59,15 @@ def save_episode(message_id: int, user=Depends(current_user)):
                 WHERE m.id=%s AND c.user_id=%s AND m.role='assistant'""", (message_id, user)).fetchone()
         if not row or not row["question"]:
             raise HTTPException(404, "Answer not found.")
-        text = f"Question: {row['question'][:600]}\nAnswer: {row['content'][:2400]}"
+        text = memory.episode_body(row["question"], row["content"])
         return {"id": memory.save(db, user, "episode", text, row["conversation_id"])}
 
 
 @router.put("/{item}")
 def edit(item: UUID, fact: Fact, user=Depends(current_user)):
     with database.pool.connection() as db, db.transaction():
-        updated = db.execute("""UPDATE user_memories SET body=%s, updated_at=clock_timestamp()
+        updated = db.execute("""UPDATE user_memories SET body=%s, automatic=false, preference_key=NULL,
+                              updated_at=clock_timestamp()
                               WHERE user_id=%s AND id=%s AND kind=%s""",
                              (normalized(fact), user, item, fact.kind))
         if not updated.rowcount:

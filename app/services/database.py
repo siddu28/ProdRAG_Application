@@ -57,6 +57,11 @@ CREATE TABLE IF NOT EXISTS conversation_summaries (
     through_id bigint NOT NULL, summary text NOT NULL, updated_at timestamptz DEFAULT now()
 );
 ALTER TABLE users ADD COLUMN IF NOT EXISTS memory_version bigint NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS auto_memory boolean NOT NULL DEFAULT true;
+ALTER TABLE user_memories ADD COLUMN IF NOT EXISTS automatic boolean NOT NULL DEFAULT false;
+ALTER TABLE user_memories ADD COLUMN IF NOT EXISTS preference_key text;
+CREATE UNIQUE INDEX IF NOT EXISTS automatic_preferences ON user_memories(user_id, preference_key)
+    WHERE preference_key IS NOT NULL;
 CREATE TABLE IF NOT EXISTS documents (
     user_id uuid REFERENCES users ON DELETE CASCADE NOT NULL, filename text NOT NULL,
     chunks int NOT NULL, revision uuid NOT NULL, updated_at timestamptz NOT NULL DEFAULT now(),
@@ -66,6 +71,19 @@ CREATE OR REPLACE VIEW chat_history AS
 SELECT u.username, c.id AS conversation_id, c.title, m.id AS message_id, m.role,
        m.content, m.created_at, m.metadata->>'cache' AS cache_hit
 FROM messages m JOIN conversations c ON c.id=m.conversation_id JOIN users u ON u.id=c.user_id;
+CREATE OR REPLACE VIEW user_conversations AS
+SELECT u.id AS user_id, u.username, count(c.id) AS conversation_count,
+       coalesce(jsonb_agg(jsonb_build_object(
+           'id', c.id, 'title', c.title, 'created_at', c.created_at, 'updated_at', c.updated_at
+       ) ORDER BY c.updated_at DESC, c.id) FILTER (WHERE c.id IS NOT NULL), '[]'::jsonb) AS conversations
+FROM users u LEFT JOIN conversations c ON c.user_id=u.id
+GROUP BY u.id;
+CREATE OR REPLACE VIEW user_sessions AS
+SELECT u.id AS user_id, u.username, count(s.user_id) AS active_session_count,
+       coalesce(jsonb_agg(s.expires_at ORDER BY s.expires_at DESC)
+                FILTER (WHERE s.user_id IS NOT NULL), '[]'::jsonb) AS active_expirations
+FROM users u LEFT JOIN sessions s ON s.user_id=u.id AND s.expires_at>now()
+GROUP BY u.id;
 """
 
 
@@ -73,6 +91,8 @@ def start():
     pool.open(wait=True)
     with pool.connection() as db:
         db.execute(SCHEMA, prepare=False)
+        db.execute("DELETE FROM sessions WHERE expires_at<=now()")
+        db.execute("DELETE FROM browser_tickets WHERE expires_at<=now()")
 
 
 def create_thread(user_id):

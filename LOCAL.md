@@ -8,7 +8,15 @@ The local profile uses Groq directly for intent filtering, planning and answers.
 
 Choose Create account with a username and a password of at least 12 characters. The local browser uses a one-time login ticket, an HttpOnly SameSite=Strict cookie and a PostgreSQL session expiring after 24 hours. Refresh restores the selected chat from the chat UUID in the URL after ownership validation. Signing out revokes the session. Keep the local HTTP services bound to localhost on the default ports. Use the same hostname throughout. The sample library is shared. Uploads belong to the signed-in account.
 
+### Inspect one row per account
+
+Under public → Views, open `user_conversations` for chat counts and a JSON array of chat IDs, titles and timestamps, or `user_sessions` for active login counts and expiration times. Each view includes accounts with zero entries. The underlying tables keep separate conversations and logins. Streamlit creates a chat on first submission. Expired sessions are removed at startup and on login. If you have multiple sessions, expand the session count in the sidebar to sign out the others.
+
 ### Short-term and long-term memory
+
+**Manage memories → Save memories automatically** defaults to on per account. Local English rules recognize clear introductions, work roles, preferences and reports of resolved problems. New document answers can become experiences when they have sources, a question of at least four words and at least 80 characters of answer text. The rules skip cache hits, responses already using episodes, and some uncertain, temporary or sensitive content. These filters are heuristics and may miss sensitive information. Automatic excerpts omit URL destinations. Use the toggle to stop future automatic saves. Review and forget existing memories separately. No general backfill runs.
+
+Try “I prefer Python examples.” and “We fixed the Redis timeout by restarting the worker.” Then start a new conversation and ask “What are my preferences?” and “What did we discuss last time?” The latter returns the latest saved episode from another chat, which may be older than the last conversation.
 
 Each chat keeps its transcript in messages (text and JSONB) and LangGraph checkpoints. At the next turn, older exchanges outside a 1,400-token window roll into conversation_summaries (text, up to 350 tokens, with through_id marking the last summarized message). Budgets use the local BGE tokenizer. Groq generates summaries, with a local extractive fallback. Summaries can omit details.
 
@@ -42,7 +50,7 @@ For pgAdmin or DBeaver connect to 127.0.0.1 on port 55432 with database enterpri
 
 Redis Stack on 127.0.0.1 port 6379 caches eligible answers for 15 minutes. Matches are scoped by account, conversation, model and uploaded document revision. Semantic hits use BGE cosine similarity of at least 0.93 followed by a Groq equivalence check. Guardrails run first. Redis outages fall back to normal retrieval. Set USE_SEMANTIC_CACHE=false to disable it.
 
-Editing account memories changes the cache version and invalidates stored answers. On a Groq rate limit the local client temporarily falls back from GPT-OSS 20B to GPT-OSS 120B on the same account. The local chat profile does not run the separate RAGAS evaluation suite.
+Editing account memories changes the cache version and invalidates stored answers. On a Groq rate limit the local client tries the configured model (default GPT-OSS 20B), GPT-OSS 120B, then Qwen 3.8 27B on the same account. Each rate-limited model is skipped until its retry deadline. If all are limited, the chat shows the earliest retry delay. Resubmit the question after that delay. The local chat profile does not run the separate RAGAS evaluation suite.
 
 ## Restart after shutdown
 

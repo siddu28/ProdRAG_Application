@@ -9,6 +9,7 @@ from app.agents.state import prompt_memory
 import os
 import json
 from app.config import settings
+from app.gateway.groq_pool import GroqUnavailable
 from app.tracing import configure, usage, skip_http_trace, describe_question
 
 configure("enterprise-rag")
@@ -21,7 +22,7 @@ if settings.LOCAL_RAG:
     from app.ingestion.uploads import router, workspace_key
     from app.accounts import current_user, router as accounts
     from app.services import database
-    from app.services import chat_memory
+    from app.services import chat_memory, automatic_memory
     from app.memories import router as memories
     from app.agents.graph import workflow
     from langgraph.checkpoint.postgres import PostgresSaver
@@ -218,6 +219,8 @@ def run_query(request, user, agent, revision, db):
 
         personal = is_name_request(q)
         suggestion = None
+        automatic = False
+        captured = []
         if db is not None:
             yield {"progress": "Loading conversation and account memory"}
             with logfire.span("Load account memory"):
@@ -225,6 +228,20 @@ def run_query(request, user, agent, revision, db):
                 scope = (user, thread_id, f"{revision}.{version}")
                 history = chat_memory.rolling_history(db, thread_id)
                 direct = chat_memory.handle_request(db, user, thread_id, items, q)
+                automatic = db.execute("SELECT auto_memory FROM users WHERE id=%s", (user,)).fetchone()["auto_memory"]
+                if automatic and not direct:
+                    candidates = automatic_memory.extract(q)
+                    if candidates:
+                        captured = chat_memory.auto_save(db, user, thread_id, candidates, items)
+                        if captured:
+                            items = chat_memory.list_items(db, user)
+                        personal = True
+                        if "?" not in q and len(candidates) == 1 and automatic_memory.standalone(q, candidates[0]):
+                            kind, body = candidates[0]
+                            if captured:
+                                direct = (f"I’ll remember your name as {body} across chats." if kind == "name"
+                                          else "I’ve saved that for future chats. You can change it in Manage memories.",
+                                          body if kind == "name" else None)
                 if direct:
                     answer, name = direct
                     if name:
@@ -232,7 +249,7 @@ def run_query(request, user, agent, revision, db):
                     initial_state["messages"].append({"role": "assistant", "content": answer})
                     initial_state.update(final_answer=answer, status="Account memory", plan=["Account memory"])
                     agent.update_state(config, initial_state, as_node="responder")
-                    return {"question": q, "answer": answer, "status": "Account memory",
+                    return {"question": q, "answer": answer, "status": "Account memory", "automatic": captured,
                             "thought_process": ["Account memory"], "sources": []}
                 suggestion = chat_memory.suggest(q)
                 personal = personal or bool(suggestion or chat_memory.RECALL.search(q))
@@ -290,6 +307,15 @@ def run_query(request, user, agent, revision, db):
 
         answer = final_output.get("final_answer", "")
 
+        excerpt = automatic_memory.episode_excerpt(answer) if automatic and not personal and not episodes else ""
+        if excerpt and automatic_memory.meaningful_exchange(q, excerpt, final_output.get("documents")):
+            yield {"progress": "Saving this experience for future chats"}
+            captured += chat_memory.auto_save(db, user, thread_id,
+                [("episode", chat_memory.episode_body(q, excerpt))], items)
+            if captured:
+                version = db.execute("SELECT memory_version FROM users WHERE id=%s", (user,)).fetchone()["memory_version"]
+                scope = (user, thread_id, f"{revision}.{version}")
+
         pending = {}
         if vector is not None and answer and final_output.get("documents"):
             pending["_cache_write"] = (scope, q, vector, answer, final_output["documents"])
@@ -306,6 +332,7 @@ def run_query(request, user, agent, revision, db):
             "question": q,
             "answer": answer,
             "suggestion": suggestion,
+            "automatic": captured,
             "episode_count": len(episodes),
             **pending,
             "thought_process": final_output.get("plan"),
@@ -313,6 +340,10 @@ def run_query(request, user, agent, revision, db):
             "sources": final_output.get("documents", []),
         }
 
+    except GroqUnavailable as error:
+        logfire.warning("All Groq models rate limited", retry_seconds=error.seconds)
+        return {"question": q, "answer": str(error), "status": "error", "sources": [],
+                "thought_process": ["Groq rate limit"], "retry_after": error.seconds}
     except Exception as e:
         logfire.exception("Backend execution failed")
         return {
