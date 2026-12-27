@@ -1,4 +1,6 @@
 fastapi
+python-multipart
+numpy
 uvicorn
 python-dotenv
 requests

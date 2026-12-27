@@ -16,8 +16,9 @@ from app.ingestion.loaders.html import parse_html
 from app.ingestion.loaders.text import parse_text
 from app.ingestion.chunking.splitter import chunk_text
 
-# Initialize Logfire with the Enterprise Ingestion Service Name
-logfire.configure(service_name="enterprise-ingestion-service")
+if __name__ == "__main__":
+    from app.tracing import configure
+    configure("enterprise-ingestion")
 
 if not settings.LOCAL_RAG:
     from google.cloud import storage
@@ -56,7 +57,7 @@ def store_file(data, bucket_name: str, destination_blob_name: str, is_json: bool
             logfire.error(f"GCS Upload Failed: {e}")
             raise e
 
-def process_file(file_path: str, filename: str, source_type: str):
+def process_file(file_path: str, filename: str, source_type: str, workspace: str | None = None):
     """
     Orchestrates the parsing, chunking, embedding, and indexing of a single file.
     """
@@ -66,31 +67,33 @@ def process_file(file_path: str, filename: str, source_type: str):
             raw_gcs_path = f"{source_type}/{filename}"
             local_uri = store_file(file_path, settings.RAW_BUCKET, raw_gcs_path)
             
-            # 2. Extract Text based on extension
-            ext = filename.lower().split('.')[-1]
-            if ext == 'pdf':
-                full_text = parse_pdf(file_path)
-            elif ext in ['html', 'htm']:
-                full_text = parse_html(file_path)
-            elif ext == 'txt':
-                full_text = parse_text(file_path)
-            elif ext in ['docx', 'pptx']:
-                from app.ingestion.loaders.office import parse_office
-                full_text = parse_office(file_path)
-            else:
-                logfire.warning(f"Skipping unsupported file type: {filename}")
-                return
+            with logfire.span("Extract document text"):
+                # 2. Extract Text based on extension
+                ext = filename.lower().split('.')[-1]
+                if ext == 'pdf':
+                    full_text = parse_pdf(file_path)
+                elif ext in ['html', 'htm']:
+                    full_text = parse_html(file_path)
+                elif ext in ('txt', 'md', 'csv'):
+                    full_text = parse_text(file_path)
+                elif ext in ['docx', 'pptx']:
+                    from app.ingestion.loaders.office import parse_office
+                    full_text = parse_office(file_path)
+                else:
+                    logfire.warning(f"Skipping unsupported file type: {filename}")
+                    return
 
             if not full_text or not full_text.strip():
                 logfire.warning(f"No text extracted from {filename}")
                 return
 
-            # 3. Chunk Text
-            if settings.LOCAL_RAG:
-                from langchain_text_splitters import RecursiveCharacterTextSplitter
-                chunks = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=120).split_text(full_text)
-            else:
-                chunks = chunk_text(full_text)
+            with logfire.span("Split document into chunks"):
+                # 3. Chunk Text
+                if settings.LOCAL_RAG:
+                    from langchain_text_splitters import RecursiveCharacterTextSplitter
+                    chunks = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=120).split_text(full_text)
+                else:
+                    chunks = chunk_text(full_text)
             if not chunks:
                 return
 
@@ -101,7 +104,8 @@ def process_file(file_path: str, filename: str, source_type: str):
 
             # 5. Embed and Index in Qdrant
             with logfire.span("Vectorizing & Indexing"):
-                embeddings = embed_texts(chunks)
+                with logfire.span("Embed document chunks"):
+                    embeddings = embed_texts(chunks)
                 points = []
                 for i, (chunk, vector) in enumerate(zip(chunks, embeddings)):
                     points.append(models.PointStruct(
@@ -111,15 +115,17 @@ def process_file(file_path: str, filename: str, source_type: str):
                             "text": chunk,
                             "source": filename,
                             "source_type": source_type,
+                            **({"workspace": workspace} if workspace else {}),
                             **({"raw_path": local_uri} if settings.LOCAL_RAG else
                                {"raw_gcs_path": f"gs://{settings.RAW_BUCKET}/{raw_gcs_path}"})
                         }
                     ))
                 
-                qdrant_client.upsert(
-                    collection_name=settings.QDRANT_COLLECTION,
-                    points=points
-                )
+                with logfire.span("Upsert vectors into Qdrant"):
+                    qdrant_client.upsert(
+                        collection_name=settings.QDRANT_COLLECTION,
+                        points=points
+                    )
                 logfire.info(f"Indexed {len(points)} points to Qdrant")
                 return len(points)
 
@@ -210,5 +216,8 @@ if __name__ == "__main__":
         print(f"Error: Path {target_dir} does not exist.")
         sys.exit(1)
         
-    run_universal_ingestion(target_dir, explicit_source_type=explicit_type, wipe=wipe_requested, sample=sample)
-    logfire.info("Universal Ingestion Job Completed")
+    try:
+        run_universal_ingestion(target_dir, explicit_source_type=explicit_type, wipe=wipe_requested, sample=sample)
+        print("Ingestion complete")
+    finally:
+        print("Logfire flush:", logfire.force_flush())

@@ -11,7 +11,7 @@ client = QdrantClient(
     api_key=settings.QDRANT_API_KEY
 )
 
-def search_enterprise_knowledge(query: str, limit: int = 8, progress=None):
+def search_enterprise_knowledge(query: str, limit: int = 8, progress=None, workspace=None):
     """
     Performs a high-precision search in the enterprise knowledge base.
     Uses the modern query_points interface.
@@ -19,17 +19,24 @@ def search_enterprise_knowledge(query: str, limit: int = 8, progress=None):
     try:
         if progress:
             progress("Embedding your query")
-        query_vector = embed_query(query)
+        with logfire.span("Embed retrieval query"):
+            query_vector = embed_query(query)
         if progress:
             progress("Searching Qdrant for relevant chunks")
 
         # Using query_points - the modern standard for Qdrant
-        response = client.query_points(
-            collection_name=settings.QDRANT_COLLECTION,
-            query=query_vector,
-            limit=limit,
-            with_payload=True # JSON
-        )
+        filters = None
+        if settings.LOCAL_RAG:
+            visible = [models.IsEmptyCondition(is_empty=models.PayloadField(key="workspace"))]
+            if workspace:
+                visible.append(models.FieldCondition(key="workspace", match=models.MatchValue(value=workspace)))
+            filters = models.Filter(should=visible)
+        with logfire.span("Qdrant vector search", limit=limit):
+            response = client.query_points(
+                collection_name=settings.QDRANT_COLLECTION,
+                query=query_vector, query_filter=filters,
+                limit=limit, with_payload=True
+            )
 
         results = []
         for res in response.points:

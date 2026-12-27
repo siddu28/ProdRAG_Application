@@ -1,4 +1,5 @@
 from app.agents.state import AgentState
+from app.tracing import invoke
 from app.gateway import get_langchain_llm
 import logfire
 
@@ -29,14 +30,14 @@ def planner_node(state: AgentState):
     
     Task:
     1. If the latest message is a greeting (hi, hello) or a question that can be answered using ONLY the conversation history above (e.g., "what is my name"), respond with 'CONVERSATIONAL'.
-    2. If it is a technical question about Kubernetes, Intel, or Networking that requires fresh documentation, output a refined search query.
+    2. For all other questions, output one standalone search query. Preserve names and identifiers exactly. Include relevant context for follow-ups.
     
     Output ONLY 'CONVERSATIONAL' or the search query.
     """
     
     with logfire.span("Planner Decision"):
-        decision = llm.invoke(prompt).content.strip()
-        logfire.info(f"Intent identified: {decision}")
+        decision = invoke(llm, prompt, "planner").strip()
+        logfire.info("Planner route", conversational=decision == "CONVERSATIONAL")
     
     if decision == "CONVERSATIONAL":
         return {

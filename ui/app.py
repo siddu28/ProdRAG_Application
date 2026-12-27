@@ -3,7 +3,6 @@ import streamlit as st
 import requests
 import json
 import uuid
-import logfire
 from dotenv import load_dotenv
 
 
@@ -15,56 +14,87 @@ load_dotenv(dotenv_path=env_path)
 local = os.getenv("LOCAL_RAG", "false").lower() == "true"
 
 
-@st.cache_resource
-def configure_logging(local):
+base_url = os.getenv("BACKEND_URL", "http://127.0.0.1:8000").rstrip("/")
+st.set_page_config(page_title="Enterprise RAG", page_icon=":material/forum:", layout="centered")
+AI_AVATAR = ":material/smart_toy:"
+USER_AVATAR = ":material/person:"
+state = st.session_state
+
+
+def new_chat():
+    state.thread = str(uuid.uuid4())
+    state.chats[state.thread] = []
+
+
+def switch_chat(thread):
+    state.thread = thread
+
+
+if "chats" not in state:
+    state.session = str(uuid.uuid4())
+    state.chats = {}
+    state.files = {}
+    new_chat()
+
+
+def delete_chat():
     if local:
-        logfire.configure(send_to_logfire=False)
+        try:
+            response = requests.delete(f"{base_url}/conversations/{state.session}/{state.thread}", timeout=15)
+            response.raise_for_status()
+        except requests.RequestException:
+            st.error("Could not delete this conversation. Please retry.")
+            return
+    del state.chats[state.thread]
+    if state.chats:
+        state.thread = next(reversed(state.chats))
     else:
-        logfire.configure(token=os.getenv("LOGFIRE_TOKEN"))
+        new_chat()
 
 
-# --- PAGE CONFIG ---
-st.set_page_config(
-    page_title="Enterprise Agentic RAG",
-    page_icon="🤖",
-    layout="wide",
-)
-
-try:
-    configure_logging(local)
-except Exception:
-    st.warning("Logging is unavailable.")
-
-# --- AVATARS ---
-AI_AVATAR = "🤖"
-USER_AVATAR = "👤"
-
-
-# --- SESSION MANAGEMENT ---
-if "session_id" not in st.session_state:
-    st.session_state.session_id = str(uuid.uuid4())
-    logfire.info(f"New User Session Created: {st.session_state.session_id}")
-
-if "messages" not in st.session_state:
-    st.session_state.messages = []
+def process_documents(files):
+    for file in files:
+        if file.size > 10 * 1024 * 1024:
+            st.error(f"{file.name} exceeds 10 MB.")
+            continue
+        with st.spinner(f"Indexing {file.name}..."):
+            try:
+                r = requests.post(f"{base_url}/documents/{state.session}",
+                                  files={"file": (file.name, file.getvalue())}, timeout=300)
+                if r.ok:
+                    state.files[file.name] = r.json()["chunks"]
+                else:
+                    st.error(r.json().get("detail", "Indexing failed."))
+            except (requests.RequestException, ValueError):
+                st.error("Could not index the file. Check the backend and retry.")
 
 
-# --- SIDEBAR ---
 with st.sidebar:
-    st.title("Agent OS")
+    st.subheader("Conversations")
+    st.button("New conversation", icon=":material/add:", on_click=new_chat, width="stretch")
+    for thread, history in reversed(state.chats.items()):
+        title = history[0]["content"] if history else "New chat"
+        st.button(title[:52] + ("..." if len(title) > 52 else ""), key=thread,
+                  type="primary" if thread == state.thread else "secondary",
+                  on_click=switch_chat, args=(thread,), width="stretch")
+    st.button("Delete this conversation", icon=":material/delete:", on_click=delete_chat, width="stretch")
     if local:
-        st.info("Local Qdrant + BGE. Questions and retrieved excerpts go to Groq.")
-    st.markdown("---")
-    st.info(f"Memory ID: {st.session_state.session_id[:8]}")
-    
-    if st.button("Clear History & Memory", width="stretch", type="primary"):
-        logfire.warn(f"Memory Wipe Triggered for session: {st.session_state.session_id}")
-        st.session_state.messages = []
-        st.session_state.session_id = str(uuid.uuid4())
-        st.rerun()
+        st.divider()
+        st.subheader("Knowledge Base")
+        files = st.file_uploader("Upload documents", type=["pdf", "txt", "md", "csv", "html", "htm", "docx", "pptx"],
+                                 accept_multiple_files=True)
+        if st.button("Process Documents", type="primary", width="stretch", disabled=not files):
+            process_documents(files)
+        for name, count in state.files.items():
+            st.caption(f"{name} / {count} chunks indexed")
+        st.caption("The sample library is ready. Uploads apply to all chats in this session and stay on local disk after chat deletion.")
+        st.caption("Groq receives questions and relevant passages. Logfire records processing stages and file metadata.")
 
-# --- MAIN CHAT ---
-st.title("Enterprise Agentic Assistant")
+
+messages = state.chats[state.thread]
+if not messages:
+    st.title("Ask your documents")
+    st.write("Search the sample library or add your own files in the sidebar.")
 
 
 def render_message(message):
@@ -76,7 +106,22 @@ def render_message(message):
 def render_content(message):
     st.markdown(message["content"])
     sources = message.get("sources", [])
+    if "seconds" in message:
+        cache = message.get("cache")
+        label = f"{cache.title()} cache hit" if cache else ("Knowledge base" if sources else "Conversation")
+        calls = "model call" if message["calls"] == 1 else "model calls"
+        st.caption(f"{message['seconds']:.2f} s  ·  {message['calls']} {calls}  ·  "
+                   f"{message['tokens']:,} tokens  ·  {label}")
+        with st.expander(f"How this answer was found · {len(message['steps'])} steps"):
+            for index, step in enumerate(message["steps"], 1):
+                st.write(f"{index}. {step}")
     if sources:
+        names = list(dict.fromkeys(chunk.removeprefix("CONTENT: ").splitlines()[0] for chunk in sources))
+        cited = [name for name in names if name.casefold() in message["content"].casefold()]
+        with st.container(border=True):
+            st.markdown("**Cited sources**" if cited else "**Retrieved documents**")
+            for name in cited or names:
+                st.text(name)
         with st.expander(f"Retrieved chunks ({len(sources)})", expanded=False):
             for i, chunk in enumerate(sources, 1):
                 header, _, body = chunk.removeprefix("CONTENT: ").partition("\n")
@@ -89,8 +134,7 @@ def render_content(message):
 
 
 def request_answer(prompt, status):
-    base_url = os.getenv("BACKEND_URL", "http://localhost:8000")
-    payload = {"q": prompt, "thread_id": st.session_state.session_id}
+    payload = {"q": prompt, "thread_id": state.thread, "session": state.session}
     with requests.post(f"{base_url}/query/stream", json=payload, stream=True, timeout=120) as response:
         response.raise_for_status()
         for line in response.iter_lines(chunk_size=1):
@@ -105,20 +149,19 @@ def request_answer(prompt, status):
     raise ValueError("Missing final answer")
 
 
-for message in st.session_state.messages:
+for message in messages:
     render_message(message)
 
 if prompt := st.chat_input("Ask about your documentation..."):
     user_message = {"role": "user", "content": prompt}
-    st.session_state.messages.append(user_message)
+    messages.append(user_message)
     render_message(user_message)
 
     with st.chat_message("assistant", avatar=AI_AVATAR):
         placeholder = st.empty()
         status = placeholder.status("Starting...", expanded=True)
         try:
-            with logfire.span("Calling RAG backend"):
-                data = request_answer(prompt, status)
+            data = request_answer(prompt, status)
         except (requests.RequestException, ValueError):
             status.update(label="Could not load the answer. Please try again.", state="error")
             st.stop()
@@ -127,6 +170,5 @@ if prompt := st.chat_input("Ask about your documentation..."):
         if data.get("status") == "error":
             st.error(data["answer"])
         else:
-            reply = {"role": "assistant", "content": data["answer"], "sources": data.get("sources", [])}
-            st.session_state.messages.append(reply)
-            render_content(reply)
+            messages.append({"role": "assistant", "content": data["answer"], **data})
+            st.rerun()

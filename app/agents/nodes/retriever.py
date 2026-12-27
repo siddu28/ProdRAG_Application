@@ -13,9 +13,8 @@ def retrieve_node(state: AgentState):
     
     # Standard Retrieval Logic
     with logfire.span("Knowledge Retrieval"):
-        logfire.info(f"Searching Qdrant for: {query}")
         progress = get_stream_writer()
-        raw_results = search_enterprise_knowledge(query, limit=15, progress=progress)
+        raw_results = search_enterprise_knowledge(query, limit=15, progress=progress, workspace=state.get("workspace"))
         if raw_results:
             progress(f"Found {len(raw_results)} chunks. Ranking by relevance")
         else:

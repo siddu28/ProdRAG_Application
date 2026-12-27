@@ -1,0 +1,62 @@
+import hashlib
+from pathlib import Path
+import re
+from tempfile import TemporaryDirectory
+from uuid import UUID, uuid4
+from zipfile import ZipFile
+
+from fastapi import APIRouter, HTTPException, UploadFile
+import logfire
+
+from app.ingestion.processor import process_file
+from app.services import answer_cache
+
+router = APIRouter()
+MAX_BYTES = 10 * 1024 * 1024
+EXTENSIONS = {".txt", ".md", ".csv", ".pdf", ".docx", ".pptx", ".html", ".htm"}
+revisions = {}
+
+
+def workspace_key(value):
+    return hashlib.sha256(str(value).encode()).hexdigest()[:24] if value else ""
+
+
+@router.post("/documents/{session}")
+def upload(session: UUID, file: UploadFile):
+    name = file.filename or ""
+    ext = Path(name).suffix.lower()
+    if (not name or len(name) > 110 or re.search(r'[<>:"/\\|?*\x00-\x1f]', name)
+            or Path(name).is_reserved() or ext not in EXTENSIONS):
+        raise HTTPException(400, "Use a valid PDF, DOCX, PPTX, HTML, TXT, Markdown or CSV filename.")
+    content = file.file.read(MAX_BYTES + 1)
+    if len(content) > MAX_BYTES:
+        raise HTTPException(413, "Maximum file size is 10 MB.")
+    if not content:
+        raise HTTPException(422, "The file is empty.")
+    workspace = workspace_key(session)
+    digest = hashlib.sha256(content).hexdigest()[:16]
+    folder = f"uploads/{workspace}/{digest}"
+    root = Path("storage/processed/uploads") / workspace
+    if any(p.parent.name != digest and p.name.casefold() == f"{name}.json".casefold()
+           for p in root.glob("*/*.json")):
+        raise HTTPException(409, "A different file already uses this name. Rename the new file before uploading.")
+    with logfire.span("Ingest uploaded document", extension=ext, size_bytes=len(content)):
+        try:
+            with TemporaryDirectory() as temp:
+                path = Path(temp) / name
+                path.write_bytes(content)
+                if ext in (".docx", ".pptx"):
+                    with ZipFile(path) as archive:
+                        if sum(item.file_size for item in archive.infolist()) > 64 * 1024 * 1024:
+                            raise HTTPException(413, "Expanded document exceeds 64 MB.")
+                count = process_file(str(path), name, folder, workspace=workspace)
+        except HTTPException:
+            raise
+        except Exception as error:
+            logfire.error("Document processing failed", kind=type(error).__name__)
+            raise HTTPException(422, "Could not parse or index the document. Check the format and Qdrant.") from error
+        if not count:
+            raise HTTPException(422, "No readable text found. Scanned PDFs require OCR.")
+        revisions[workspace] = uuid4().hex
+        answer_cache.invalidate(workspace)
+        return {"name": name, "chunks": count}

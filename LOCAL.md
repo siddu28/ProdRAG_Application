@@ -2,7 +2,11 @@
 
 Open http://127.0.0.1:8501 while the servers are running. The Qdrant dashboard is at http://127.0.0.1:6333/dashboard.
 
-The local profile uses Groq directly for intent filtering, planning and answers. Groq receives questions, conversation history and relevant document excerpts. The profile uses an in-memory checkpointer and disables Redis and cloud tracing. It does not run the separate RAGAS evaluation suite.
+The local profile uses Groq directly for intent filtering, planning and answers. Groq receives questions, conversation history and relevant document excerpts. The profile uses an in-memory checkpointer. Set LOGFIRE_TOKEN for hosted traces under enterprise-ingestion and enterprise-rag. Filenames and processing metadata appear in traces. Do not share the token.
+
+The local cache keeps up to 256 answers for 15 minutes, per backend process. Matches require the same session and conversation. Uploads invalidate that session's cache. Set USE_SEMANTIC_CACHE=false to disable it. Refreshing the browser can start a new session. The sidebar deletes chat checkpoints, while files and vectors remain on disk. All sessions can search the original sample library. Uploads are filtered by session, without production authentication. Keep the services bound to localhost.
+
+The local chat profile does not run the separate RAGAS evaluation suite.
 
 ## Restart after shutdown
 
