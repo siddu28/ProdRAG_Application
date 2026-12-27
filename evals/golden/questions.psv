@@ -1,0 +1,100 @@
+a 67-69 F|Which component persists Kubernetes cluster state, and what type of store does it provide?|etcd provides a highly available, strongly consistent key-value store.
+a 64-65 E|Why is the Kubernetes API server described as the cluster gatekeeper?|Clients use its REST interface. It handles authentication, authorization, request validation, mutation and admission control before access to the backing store.
+a 46-47 C|In the v1.8 overview, what responsibilities distinguish masters from worker nodes?|Masters run the control plane including the API server, scheduler and controller. Nodes run an agent and execute assigned workloads.
+a 82-84 T|A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?|The kube-scheduler evaluates those requirements and tries to place the workload on a matching resource.
+a 95-102 B|The node agent reads YAML manifests. Which four input sources does the architecture presentation list?|Kubelet reads from a file path, an HTTP endpoint, an etcd watch or an HTTP server accepting manifests.
+a 104-112 F|Which kube-proxy mode is marked alpha in Kubernetes 1.8?|ipvs.
+a 126-127 P|How should I address a service by its full internal DNS name in the architecture example?|Use <service>.<namespace>.svc.cluster.local.
+a 142 E|Why can containers in one Kubernetes Pod communicate over localhost?|They share a network namespace and an IP address.
+a 237 P|I need one log forwarder on every matching node. Which Kubernetes workload fits?|A DaemonSet runs an instance of the supplied Pod on each matching node.
+c 23-27 C|How do OnFailure and Never differ when a container in a Kubernetes Job crashes?|OnFailure lets kubelet restart the container in the same Pod. Never marks the Pod failed and the Job controller creates a new one.
+c 29-35 T|Why can't I edit a Job's Pod template after creating the Job?|The template is immutable by design to keep the Job consistent.
+c 105-111,113-119 C|What do completions and parallelism control in a Kubernetes Job?|Completions sets the required number of successful Pods. Parallelism caps the number running concurrently.
+c 223-231 F|When does the CronJob guide say @weekly and @monthly fire?|Weekly at midnight on Sunday and monthly at midnight on the first day.
+c 243-249,355-363 M|For the production database-backup CronJob, when does it run and how many successful and failed Jobs are retained?|It runs daily at 02:00 and keeps three successful and five failed Jobs.
+c 243-249,355-363 T|Which settings in the database-backup manifest prevent overlap and specify the allowed delay for starting?|concurrencyPolicy is Forbid and startingDeadlineSeconds is 300.
+c 377-381,443-447 C|Compare the schedules of etl-customer-data and db-maintenance.|The ETL runs daily at 01:00. Database maintenance runs on Sundays at 03:00.
+c 31-33 F|Which stable API group and version is used for the Kubernetes Job in the guide?|batch/v1.
+c 23-27 T|Why is Always an invalid restart policy for a Job Pod?|It would prevent the Pod from ever completing.
+j 15-20 B|Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?|The Databricks CLI, Databricks SDKs and Databricks REST API.
+j 15-18 C|For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?|Use the CLI for one-off tasks or shell scripts and an SDK to build applications or custom workflows.
+j 17-20 T|My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?|Use the Databricks REST API directly.
+j 17-18 F|Which four SDK languages are listed in the Databricks tools comparison?|Python, Java, Go and R.
+j 46-51 F|What command prints details for a single Databricks job, and in what format?|databricks jobs get <job-id> returns JSON.
+j 43-45 E|How do I request help for the Databricks jobs group, a command and a nested subcommand?|Use databricks jobs -h, databricks jobs <command-name> -h and databricks jobs <command-name> <subcommand-name> -h.
+j 99-101,238-241 M|How can I create a Databricks job from a JSON file and later remove it from the CLI?|Run databricks jobs create --json @<file-path> and later databricks jobs delete <job-id>.
+j 106-110,111-118 C|How does databricks jobs run-now differ from jobs submit?|run-now starts a previously created job. submit takes a definition and runs it once without saving the job or listing it in the UI.
+j 111-118 T|I submitted a Databricks job definition and cannot find that job in the UI. Why?|A jobs submit run is temporary. It does not save a job in the UI and the job ceases to exist after the run.
+m 25-29 F|How does the monitoring lab start Minikube with Docker?|minikube start --driver=docker.
+m 39-47,49-51 B|After Minikube starts, how can I verify node readiness and inspect the core system Pods?|Run kubectl get nodes and look for Ready, then run kubectl get pods -n kube-system.
+m 95-105 E|What does the hello-job container execute and which image does it use?|It uses busybox:1.28, prints Hello, Kubernetes! and sleeps for five seconds.
+m 129-133,143-151 T|Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?|Run kubectl get jobs. The Job may still be running or may have failed. Wait a few seconds and check again.
+m 143-149 C|How should I interpret DURATION compared with AGE in the Jobs listing?|DURATION measures how long the Job took to run. AGE measures time since creation.
+m 153-157 P|I need a more detailed report on hello-job than the Jobs list provides. What should I run?|kubectl describe job hello-job.
+m 351-357 T|How do I identify an errored Pod belonging to failed-job and read its logs?|Use kubectl get pods -l job-name=failed-job, pick a Pod in Error and run kubectl logs <failed-pod-name>.
+m 365-371 P|How can I watch a long-running Pod's output as it arrives?|Use kubectl logs -f <pod-name>.
+m 97-109,c:23-25 M|When hello-job fails, does kubelet restart the same container, and what is the retry limit?|Its Never policy means the controller creates a replacement Pod instead of restarting the container in place. Its backoffLimit is 4.
+w 18-22 F|Which prerequisites does the parallel work queue tutorial list?|A Kubernetes cluster, configured kubectl and access to an image registry.
+w 27-34 T|Which manifests start Redis and expose it for the work queue example?|Apply redis-pod.yaml and redis-service.yaml from https://k8s.io/examples/application/job/redis/ with kubectl apply -f.
+w 39-45,48-59 M|From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?|Run redis-cli -h redis, then rpush job2 "apple" and lrange job2 0 -1.
+w 72-77 B|If Kube-DNS is unavailable, where can the Python queue worker get the Redis host?|Import os and read REDIS_SERVICE_HOST with os.getenv instead of relying on the redis hostname.
+w 80-88 E|How does the Python worker lease items and signal that processing is finished?|It calls q.lease with lease_secs=10, block=True and timeout=2, processes the item and calls q.complete(item).
+w 92-99 E|Which Docker operations build and publish the job-wq-2 worker image?|Build with docker build -t job-wq-2 ., tag it as <username>/job-wq-2 and push that tag to the registry.
+w 110-112,122-124,c:113-119 M|How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?|Up to two Pods work concurrently. Each processes multiple items and exits successfully when the queue is empty.
+w 135-143 F|What command waits up to five minutes for job-wq-2 to complete?|kubectl wait --for=condition=complete --timeout=300s job/job-wq-2.
+w 148-151 P|If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?|Run the workers with a ReplicaSet.
+h 55-59,228-230 C|What is the difference between Kubernetes HPA and VPA?|HPA adjusts the number of Pods as metrics change. VPA modifies CPU and memory requests and limits for existing Pods.
+h 25-27 F|What kubectl command installs the latest Metrics Server components in the autoscaling guide?|kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+h 32-35,37-40 T|Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?|Check kubectl top nodes and kubectl top pods --all-namespaces for CPU and memory usage.
+h 53-59 E|How does HPA respond when observed metrics move above or below configured thresholds?|It monitors metrics such as CPU, memory or custom metrics, adding Pods above thresholds and reducing the count below them.
+h 130-140 F|What replica range and CPU utilization target does the hpa-deploy example specify?|One to ten replicas with a 50 percent CPU utilization target.
+h 232-238 B|What steps does VPA take from monitoring usage to applying changes?|It observes CPU and memory usage, recommends adjustments and can apply changes, typically requiring a Pod restart.
+h 337-344 E|What resource bounds does the example VPA policy give for CPU and memory?|CPU ranges from 100m to 200m and memory from 50Mi to 500Mi.
+h 345-349 C|How do VPA Off and Initial modes differ?|Off provides recommendations only. Initial assigns requests at Pod creation and leaves them unchanged afterward.
+h 345-351 T|In which VPA mode are existing Pods evicted and recreated to update requests, while new Pods get requests at creation?|Recreate.
+p 168-175 F|Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?|In CPUID.80000008H EAX, bits 15:8 report linear width and bits 7:0 report physical width.
+p 222-226 E|How does the four-level IA-32e page walk select entries for a 4-KByte page?|It starts from the physical root address in CR3 and consumes bits 47:12 in nine-bit groups, one group per level.
+p 227-229 P|If the four-level translation stops one or two levels early, what larger page sizes can result?|2-MByte or 1-GByte pages.
+p 303-305,409-415 M|What does the fifth paging level use the extra nine address bits for, and which bits are they?|Linear address bits 56:48 select a PML5 entry. They supply bits 11:3 of the entry address.
+p 356-358,363-364 E|When does CR4.LA57 select five-level paging, and what effect does it have outside IA-32e mode?|Inside IA-32e mode a set LA57 selects five levels and a clear bit selects four. Outside that mode LA57 has no effect on paging.
+p 372-374 T|Why would a MOV CR that toggles LA57 while IA-32e is active fault?|Software may change LA57 only outside IA-32e mode. Changing it inside that mode causes a general-protection exception.
+p 391-392 F|What makes an address 57-bit canonical, and are 48-bit canonical addresses included?|Bits 63:56 must all agree. Every 48-bit canonical address also qualifies.
+p 402-404 F|How large a linear address space can five-level paging access at one time according to Intel?|Up to 128 PBytes using 57-bit linear addresses.
+n 88-92 E|Why can access to coherent remote memory on a NUMA machine still take longer?|Remote access passes through the interconnect, adding latency compared with the local memory bus.
+n 134-141 B|How can interleaving help a large streaming memory access on a NUMA system?|Consecutive pages come from different nodes, allowing their memory controllers to contribute bandwidth in parallel.
+n 143-147 T|Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?|Disable node interleaving in the BIOS or firmware to use NUMA policy.
+n 155-161 P|If I can modify an application, which higher-level Linux NUMA interface is recommended, and what can an administrator use if I cannot?|Use libnuma in the application or numactl to set policy without modifying it.
+n 162-165 B|Which NUMA utility collects allocation statistics, and which demonstrates policy effects?|numastat collects statistics and numademo demonstrates policies.
+n 174-181 C|What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?|Bind fails when the specified nodes cannot supply memory. Preferred can fall back to other nodes.
+n 182-185,186-190 M|A child inherits a NUMA process policy at fork. If a region also has a policy, which wins and how long does a shared-memory region policy last?|The child inherits the process policy, but the region policy has higher priority. For shared memory it persists until the segment or file is deleted.
+n 198-200 E|In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?|The CPU binding selects all CPUs of node 0 by node number. Allocations are restricted to nodes 0 and 1.
+d 45-47 F|Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?|Star and snowflake schemas.
+d 57-60 B|How are the attributes and members of a mathematical relation represented in a database table?|Columns represent attributes and records represent members of the relation.
+d 72-76 B|What table and strict spending cutoff appear in the store owner's sample customer query?|CUSTOMER_TABLE is filtered on TOTAL_SPENT greater than $100.
+d 97-100,101-106 T|A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?|It produces models that summarize underlying records into understandable, actionable information.
+d 106-108 P|I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?|Association rules for market basket analysis.
+d 155-164,189-193 M|Why can SQL for quarterly sales totals be slow on normalized tables, and how do cubes make exploration faster?|Computing aggregates can require complex joins and repeated full scans. Cube segments hold precomputed query results that can be inspected interactively.
+d 193-196 F|Match the cube operations of grouping, ungrouping and projecting segments to their OLAP names.|Grouping is roll-up, ungrouping is drill-down and projection onto dimensions is slice-and-dice.
+d 214-220 E|Why does the author decline to classify OLAP itself as data mining?|OLAP evaluates pre-aggregated query results in real time. Data mining builds models and returns actionable rules.
+s 79-85 P|In the SVM beginner workflow, what follows scaling through the final test?|Consider an RBF kernel, select C and gamma by cross-validation, train on the full training set with the selected values, then test.
+s 89-93 B|How should I turn a three-valued color category into inputs accepted by the SVM guide?|Represent it with three numeric indicators. Set one to 1 and the others to 0.
+s 103-108 T|My SVM features have very different numeric ranges. What problems does scaling address and what intervals are suggested?|Scaling reduces domination by large-range features and numerical difficulties. Scale linearly to [-1, 1] or [0, 1].
+s 109-112 F|Training values from -10 to 10 were mapped to -1 to 1. In the guide's example, where do test values from -11 to 8 map?|Use the same transformation, giving -1.1 to 0.8.
+s 118-120,135-137 M|Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?|RBF maps samples nonlinearly into a higher-dimensional space. With very many features the linear kernel may suffice.
+s 149-152 E|How does v-fold cross-validation produce one prediction per training instance?|Split the set into v equal subsets and hold out each in turn while training on the other v minus one. Each instance is tested once.
+s 161-164,183-185 M|How is the winning SVM grid-search pair selected, and why can the search run in parallel?|Choose the C and gamma pair with the highest cross-validation accuracy. The pairs can be evaluated independently.
+s 193-198 F|In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?|The coarse grid reached 77.5 percent and the finer search reached 77.6 percent.
+l 19-23 P|How do I insert a short mathematical expression into a line of LaTeX prose?|Enclose it in dollar signs.
+l 49-54 F|According to the quick guide, where should the image file go and what should I omit to keep it full-sized?|Put it beside the .tex file at compilation and omit the optional [width=.5in] setting.
+l 61-66 E|Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?|Use \mathbf for bold math, \mathbb for blackboard bold and \text for ordinary text.
+l 110-118,121-127 F|Which environments does the LaTeX guide use for unordered and ordered lists?|itemize for unordered lists and enumerate for ordered lists.
+a - U|What availability SLA does the architecture deck guarantee for the Kubernetes API server?|The deck describes the API server but gives no guaranteed availability percentage.
+c - U|What is the measured average runtime of the production database-backup CronJob over the last 30 days?|The manifest describes scheduling and limits without a 30-day runtime measurement.
+j - U|How many Databricks billing units were consumed by the example job with ID 478701692316314?|The example shows job settings without usage or billing totals.
+m - U|Which exact Docker Engine version was used to start Minikube in the monitoring lab?|The lab identifies the driver without specifying a Docker Engine release.
+w - U|What measured throughput in items per second did the Redis work queue achieve with 16 workers?|The walkthrough gives no 16-worker throughput benchmark.
+h - U|What p99 HTTP response latency was measured during the nginx HPA load test?|The autoscaling walkthrough gives no p99 response latency measurement.
+p - U|What percentage slowdown does Intel measure for five-level versus four-level paging on PostgreSQL?|The paging document gives no PostgreSQL performance comparison.
+n - U|What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?|The paper gives no measurement for that processor.
+s - U|What random seed did the guide use to partition the Statlog german data for cross-validation?|The grid-search example reports accuracy without a partitioning seed.
+l - U|Which exact TeX Live release does the quick guide require to compile its figure example?|The guide gives no required TeX Live release.

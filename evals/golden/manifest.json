@@ -1,0 +1,1047 @@
+{
+  "version": 1,
+  "files": {
+    "architecture": {
+      "path": "DATA/true_data/architecture.pptx",
+      "sha256": "f78717f305cf5e3998c01f54e4255781f1e8503515161f0c9c5ead152d26fa93",
+      "text_sha256": "dac9402744af0e449820e37c56880bcc2329d1b1b1f135359a9ad2320265af21",
+      "chars": 16429,
+      "lines": 461,
+      "tokens": 3503,
+      "replacement_chars": 0,
+      "units": [
+        {
+          "slide": 1,
+          "start": 0,
+          "end": 53,
+          "chars": 53
+        },
+        {
+          "slide": 2,
+          "start": 55,
+          "end": 332,
+          "chars": 277
+        },
+        {
+          "slide": 3,
+          "start": 334,
+          "end": 346,
+          "chars": 12
+        },
+        {
+          "slide": 4,
+          "start": 348,
+          "end": 711,
+          "chars": 363
+        },
+        {
+          "slide": 5,
+          "start": 713,
+          "end": 970,
+          "chars": 257
+        },
+        {
+          "slide": 6,
+          "start": 972,
+          "end": 995,
+          "chars": 23
+        },
+        {
+          "slide": 7,
+          "start": 997,
+          "end": 1481,
+          "chars": 484
+        },
+        {
+          "slide": 8,
+          "start": 1483,
+          "end": 1505,
+          "chars": 22
+        },
+        {
+          "slide": 9,
+          "start": 1507,
+          "end": 1524,
+          "chars": 17
+        },
+        {
+          "slide": 10,
+          "start": 1526,
+          "end": 1628,
+          "chars": 102
+        },
+        {
+          "slide": 11,
+          "start": 1630,
+          "end": 2103,
+          "chars": 473
+        },
+        {
+          "slide": 12,
+          "start": 2105,
+          "end": 2250,
+          "chars": 145
+        },
+        {
+          "slide": 13,
+          "start": 2252,
+          "end": 2606,
+          "chars": 354
+        },
+        {
+          "slide": 14,
+          "start": 2608,
+          "end": 2908,
+          "chars": 300
+        },
+        {
+          "slide": 15,
+          "start": 2910,
+          "end": 3195,
+          "chars": 285
+        },
+        {
+          "slide": 16,
+          "start": 3197,
+          "end": 3212,
+          "chars": 15
+        },
+        {
+          "slide": 17,
+          "start": 3214,
+          "end": 3274,
+          "chars": 60
+        },
+        {
+          "slide": 18,
+          "start": 3276,
+          "end": 3569,
+          "chars": 293
+        },
+        {
+          "slide": 19,
+          "start": 3571,
+          "end": 3772,
+          "chars": 201
+        },
+        {
+          "slide": 20,
+          "start": 3774,
+          "end": 4040,
+          "chars": 266
+        },
+        {
+          "slide": 21,
+          "start": 4042,
+          "end": 4395,
+          "chars": 353
+        },
+        {
+          "slide": 22,
+          "start": 4397,
+          "end": 4407,
+          "chars": 10
+        },
+        {
+          "slide": 23,
+          "start": 4409,
+          "end": 4638,
+          "chars": 229
+        },
+        {
+          "slide": 24,
+          "start": 4640,
+          "end": 5126,
+          "chars": 486
+        },
+        {
+          "slide": 25,
+          "start": 5128,
+          "end": 5434,
+          "chars": 306
+        },
+        {
+          "slide": 26,
+          "start": 5436,
+          "end": 5455,
+          "chars": 19
+        },
+        {
+          "slide": 27,
+          "start": 5457,
+          "end": 6148,
+          "chars": 691
+        },
+        {
+          "slide": 28,
+          "start": 6150,
+          "end": 6785,
+          "chars": 635
+        },
+        {
+          "slide": 29,
+          "start": 6787,
+          "end": 6943,
+          "chars": 156
+        },
+        {
+          "slide": 30,
+          "start": 6945,
+          "end": 7115,
+          "chars": 170
+        },
+        {
+          "slide": 31,
+          "start": 7117,
+          "end": 7708,
+          "chars": 591
+        },
+        {
+          "slide": 32,
+          "start": 7710,
+          "end": 7920,
+          "chars": 210
+        },
+        {
+          "slide": 33,
+          "start": 7922,
+          "end": 8296,
+          "chars": 374
+        },
+        {
+          "slide": 34,
+          "start": 8298,
+          "end": 8524,
+          "chars": 226
+        },
+        {
+          "slide": 35,
+          "start": 8526,
+          "end": 8647,
+          "chars": 121
+        },
+        {
+          "slide": 36,
+          "start": 8649,
+          "end": 8963,
+          "chars": 314
+        },
+        {
+          "slide": 37,
+          "start": 8965,
+          "end": 9158,
+          "chars": 193
+        },
+        {
+          "slide": 38,
+          "start": 9160,
+          "end": 9203,
+          "chars": 43
+        },
+        {
+          "slide": 39,
+          "start": 9205,
+          "end": 9642,
+          "chars": 437
+        },
+        {
+          "slide": 40,
+          "start": 9644,
+          "end": 10128,
+          "chars": 484
+        },
+        {
+          "slide": 41,
+          "start": 10130,
+          "end": 10378,
+          "chars": 248
+        },
+        {
+          "slide": 42,
+          "start": 10380,
+          "end": 11175,
+          "chars": 795
+        },
+        {
+          "slide": 43,
+          "start": 11177,
+          "end": 11184,
+          "chars": 7
+        },
+        {
+          "slide": 44,
+          "start": 11186,
+          "end": 11430,
+          "chars": 244
+        },
+        {
+          "slide": 45,
+          "start": 11432,
+          "end": 11664,
+          "chars": 232
+        },
+        {
+          "slide": 46,
+          "start": 11666,
+          "end": 11838,
+          "chars": 172
+        },
+        {
+          "slide": 47,
+          "start": 11840,
+          "end": 12222,
+          "chars": 382
+        },
+        {
+          "slide": 48,
+          "start": 12224,
+          "end": 12385,
+          "chars": 161
+        },
+        {
+          "slide": 49,
+          "start": 12387,
+          "end": 12978,
+          "chars": 591
+        },
+        {
+          "slide": 50,
+          "start": 12980,
+          "end": 13201,
+          "chars": 221
+        },
+        {
+          "slide": 51,
+          "start": 13203,
+          "end": 13343,
+          "chars": 140
+        },
+        {
+          "slide": 52,
+          "start": 13345,
+          "end": 13362,
+          "chars": 17
+        },
+        {
+          "slide": 53,
+          "start": 13364,
+          "end": 13381,
+          "chars": 17
+        },
+        {
+          "slide": 54,
+          "start": 13383,
+          "end": 13415,
+          "chars": 32
+        },
+        {
+          "slide": 55,
+          "start": 13415,
+          "end": 13415,
+          "chars": 0
+        },
+        {
+          "slide": 56,
+          "start": 13417,
+          "end": 13551,
+          "chars": 134
+        },
+        {
+          "slide": 57,
+          "start": 13553,
+          "end": 13992,
+          "chars": 439
+        },
+        {
+          "slide": 58,
+          "start": 13994,
+          "end": 14316,
+          "chars": 322
+        },
+        {
+          "slide": 59,
+          "start": 14318,
+          "end": 14666,
+          "chars": 348
+        },
+        {
+          "slide": 60,
+          "start": 14666,
+          "end": 14666,
+          "chars": 0
+        },
+        {
+          "slide": 61,
+          "start": 14668,
+          "end": 15016,
+          "chars": 348
+        },
+        {
+          "slide": 62,
+          "start": 15018,
+          "end": 15566,
+          "chars": 548
+        },
+        {
+          "slide": 63,
+          "start": 15568,
+          "end": 15977,
+          "chars": 409
+        },
+        {
+          "slide": 64,
+          "start": 15979,
+          "end": 16183,
+          "chars": 204
+        },
+        {
+          "slide": 65,
+          "start": 16185,
+          "end": 16417,
+          "chars": 232
+        },
+        {
+          "slide": 66,
+          "start": 16419,
+          "end": 16429,
+          "chars": 10
+        }
+      ]
+    },
+    "cronjobs": {
+      "path": "DATA/true_data/cronjobs.docx",
+      "sha256": "21a1ac5bbd78b29632c46d1f94a421367c9b7e7f06586373f017b334acb6b1a9",
+      "text_sha256": "7cd61fc5af2a83c2e362228483c46fd0011d8b22af1f7019ffbc80b1dd8545f8",
+      "chars": 37764,
+      "lines": 2895,
+      "tokens": 10967,
+      "replacement_chars": 0,
+      "units": []
+    },
+    "job_management": {
+      "path": "DATA/true_data/job_management.html",
+      "sha256": "c638a0bc3b424362d4429749c0cdb16a885597096eba408119d2b75c8f5076dd",
+      "text_sha256": "fc2f32e36cd941163785817a527859167dd02ebf7e7551959df5a25e9848706f",
+      "chars": 8951,
+      "lines": 260,
+      "tokens": 2344,
+      "replacement_chars": 0,
+      "units": []
+    },
+    "monitor_job": {
+      "path": "DATA/true_data/monitor_job.docx",
+      "sha256": "f801ecc0a9de373aada2c048226fddb724031024b985e1ba098146d124fccb39",
+      "text_sha256": "eb9f6db4048ffc5720dfc15504efbffcc66a84c25c6c9dd121efb431f586c9d9",
+      "chars": 15210,
+      "lines": 627,
+      "tokens": 3705,
+      "replacement_chars": 0,
+      "units": []
+    },
+    "parallel_work_queue": {
+      "path": "DATA/true_data/parallel_work_queue.txt",
+      "sha256": "1d2934392a49b132d5f3bb44eee179464f1ee1bb1ac91771a3af0ffd962bff5b",
+      "text_sha256": "1d2934392a49b132d5f3bb44eee179464f1ee1bb1ac91771a3af0ffd962bff5b",
+      "chars": 5132,
+      "lines": 152,
+      "tokens": 2294,
+      "replacement_chars": 0,
+      "units": []
+    },
+    "pods_autoscale": {
+      "path": "DATA/true_data/pods_autoscale.html",
+      "sha256": "06c1b5057bb8a1a76e853e9989c2b58ddeb9cf5dd90e8e49957043a9531885bd",
+      "text_sha256": "f62d5e328467f86541ba34d15ba2bf032fcd256d779a5dc28fcc371868ad2088",
+      "chars": 17731,
+      "lines": 510,
+      "tokens": 4414,
+      "replacement_chars": 0,
+      "units": []
+    },
+    "paging": {
+      "path": "DATA/noisy_data/5-Level Paging and 5-Level EPT - Intel - Revision 1.1 (May, 2017).pdf",
+      "sha256": "adb2a5e99912c005e416f5099add45e39772d36068539446584014725a623afa",
+      "text_sha256": "bb0cc6fb18076d2e965c34e54de8dcefefee3754a83c92522b49b66b798ad970",
+      "chars": 62695,
+      "lines": 971,
+      "tokens": 18832,
+      "replacement_chars": 0,
+      "units": [
+        {
+          "page": 1,
+          "start": 0,
+          "end": 92,
+          "chars": 92
+        },
+        {
+          "page": 2,
+          "start": 94,
+          "end": 2303,
+          "chars": 2209
+        },
+        {
+          "page": 3,
+          "start": 2305,
+          "end": 5885,
+          "chars": 3580
+        },
+        {
+          "page": 4,
+          "start": 5887,
+          "end": 6148,
+          "chars": 261
+        },
+        {
+          "page": 5,
+          "start": 6150,
+          "end": 6400,
+          "chars": 250
+        },
+        {
+          "page": 6,
+          "start": 6402,
+          "end": 6446,
+          "chars": 44
+        },
+        {
+          "page": 7,
+          "start": 6448,
+          "end": 6706,
+          "chars": 258
+        },
+        {
+          "page": 8,
+          "start": 6708,
+          "end": 6752,
+          "chars": 44
+        },
+        {
+          "page": 9,
+          "start": 6754,
+          "end": 9890,
+          "chars": 3136
+        },
+        {
+          "page": 10,
+          "start": 9892,
+          "end": 9937,
+          "chars": 45
+        },
+        {
+          "page": 11,
+          "start": 9939,
+          "end": 12804,
+          "chars": 2865
+        },
+        {
+          "page": 12,
+          "start": 12806,
+          "end": 14776,
+          "chars": 1970
+        },
+        {
+          "page": 13,
+          "start": 14778,
+          "end": 18149,
+          "chars": 3371
+        },
+        {
+          "page": 14,
+          "start": 18151,
+          "end": 20426,
+          "chars": 2275
+        },
+        {
+          "page": 15,
+          "start": 20428,
+          "end": 23364,
+          "chars": 2936
+        },
+        {
+          "page": 16,
+          "start": 23366,
+          "end": 26060,
+          "chars": 2694
+        },
+        {
+          "page": 17,
+          "start": 26062,
+          "end": 29090,
+          "chars": 3028
+        },
+        {
+          "page": 18,
+          "start": 29092,
+          "end": 31904,
+          "chars": 2812
+        },
+        {
+          "page": 19,
+          "start": 31906,
+          "end": 33844,
+          "chars": 1938
+        },
+        {
+          "page": 20,
+          "start": 33846,
+          "end": 36723,
+          "chars": 2877
+        },
+        {
+          "page": 21,
+          "start": 36725,
+          "end": 40320,
+          "chars": 3594
+        },
+        {
+          "page": 22,
+          "start": 40322,
+          "end": 43751,
+          "chars": 3429
+        },
+        {
+          "page": 23,
+          "start": 43753,
+          "end": 46666,
+          "chars": 2913
+        },
+        {
+          "page": 24,
+          "start": 46668,
+          "end": 48661,
+          "chars": 1993
+        },
+        {
+          "page": 25,
+          "start": 48663,
+          "end": 51091,
+          "chars": 2428
+        },
+        {
+          "page": 26,
+          "start": 51093,
+          "end": 52594,
+          "chars": 1501
+        },
+        {
+          "page": 27,
+          "start": 52596,
+          "end": 55390,
+          "chars": 2794
+        },
+        {
+          "page": 28,
+          "start": 55392,
+          "end": 58326,
+          "chars": 2934
+        },
+        {
+          "page": 29,
+          "start": 58328,
+          "end": 61282,
+          "chars": 2954
+        },
+        {
+          "page": 30,
+          "start": 61284,
+          "end": 61329,
+          "chars": 45
+        },
+        {
+          "page": 31,
+          "start": 61331,
+          "end": 62695,
+          "chars": 1364
+        }
+      ]
+    },
+    "numa": {
+      "path": "DATA/noisy_data/A NUMA API for Linux - Novell (2005).pdf",
+      "sha256": "1e3981699b093054a76b993651039d264009b472f79a3d98a3df16dd5eea9129",
+      "text_sha256": "86b1d4ace29139bc1ce2ef7861bb25e983a02e4c9d176f45540a366c0ffb2adb",
+      "chars": 38810,
+      "lines": 555,
+      "tokens": 10707,
+      "replacement_chars": 0,
+      "units": [
+        {
+          "page": 1,
+          "start": 0,
+          "end": 87,
+          "chars": 87
+        },
+        {
+          "page": 2,
+          "start": 89,
+          "end": 1886,
+          "chars": 1796
+        },
+        {
+          "page": 3,
+          "start": 1888,
+          "end": 4319,
+          "chars": 2431
+        },
+        {
+          "page": 4,
+          "start": 4321,
+          "end": 7701,
+          "chars": 3378
+        },
+        {
+          "page": 5,
+          "start": 7703,
+          "end": 9972,
+          "chars": 2269
+        },
+        {
+          "page": 6,
+          "start": 9974,
+          "end": 11864,
+          "chars": 1889
+        },
+        {
+          "page": 7,
+          "start": 11866,
+          "end": 13122,
+          "chars": 1256
+        },
+        {
+          "page": 8,
+          "start": 13124,
+          "end": 15000,
+          "chars": 1875
+        },
+        {
+          "page": 9,
+          "start": 15002,
+          "end": 16046,
+          "chars": 1044
+        },
+        {
+          "page": 10,
+          "start": 16048,
+          "end": 17315,
+          "chars": 1266
+        },
+        {
+          "page": 11,
+          "start": 17317,
+          "end": 19848,
+          "chars": 2531
+        },
+        {
+          "page": 12,
+          "start": 19850,
+          "end": 21673,
+          "chars": 1822
+        },
+        {
+          "page": 13,
+          "start": 21675,
+          "end": 22679,
+          "chars": 1004
+        },
+        {
+          "page": 14,
+          "start": 22681,
+          "end": 25198,
+          "chars": 2516
+        },
+        {
+          "page": 15,
+          "start": 25200,
+          "end": 27007,
+          "chars": 1807
+        },
+        {
+          "page": 16,
+          "start": 27009,
+          "end": 28383,
+          "chars": 1373
+        },
+        {
+          "page": 17,
+          "start": 28385,
+          "end": 29572,
+          "chars": 1187
+        },
+        {
+          "page": 18,
+          "start": 29574,
+          "end": 31260,
+          "chars": 1685
+        },
+        {
+          "page": 19,
+          "start": 31262,
+          "end": 31982,
+          "chars": 720
+        },
+        {
+          "page": 20,
+          "start": 31984,
+          "end": 34440,
+          "chars": 2455
+        },
+        {
+          "page": 21,
+          "start": 34442,
+          "end": 35338,
+          "chars": 896
+        },
+        {
+          "page": 22,
+          "start": 35340,
+          "end": 36360,
+          "chars": 1019
+        },
+        {
+          "page": 23,
+          "start": 36362,
+          "end": 38381,
+          "chars": 2019
+        },
+        {
+          "page": 24,
+          "start": 38383,
+          "end": 38810,
+          "chars": 426
+        }
+      ]
+    },
+    "database": {
+      "path": "DATA/noisy_data/A Brief Tutorial on Database Queries, Data Mining, and OLAP (hamel-197-manuscript-final).pdf",
+      "sha256": "8dd4b2b48cc3781143f4849b3c36c11a236bee7771ccd38bf30b6af2b63f42de",
+      "text_sha256": "a11642309f8ae3c626c02d16e831b886f887168ebd54dd73c89750950d7d02f0",
+      "chars": 18893,
+      "lines": 323,
+      "tokens": 3957,
+      "replacement_chars": 0,
+      "units": [
+        {
+          "page": 1,
+          "start": 0,
+          "end": 249,
+          "chars": 248
+        },
+        {
+          "page": 2,
+          "start": 251,
+          "end": 1564,
+          "chars": 1312
+        },
+        {
+          "page": 3,
+          "start": 1566,
+          "end": 3091,
+          "chars": 1524
+        },
+        {
+          "page": 4,
+          "start": 3093,
+          "end": 4385,
+          "chars": 1289
+        },
+        {
+          "page": 5,
+          "start": 4387,
+          "end": 6289,
+          "chars": 1901
+        },
+        {
+          "page": 6,
+          "start": 6291,
+          "end": 7913,
+          "chars": 1621
+        },
+        {
+          "page": 7,
+          "start": 7915,
+          "end": 8774,
+          "chars": 854
+        },
+        {
+          "page": 8,
+          "start": 8776,
+          "end": 10113,
+          "chars": 1332
+        },
+        {
+          "page": 9,
+          "start": 10115,
+          "end": 10799,
+          "chars": 675
+        },
+        {
+          "page": 10,
+          "start": 10801,
+          "end": 11869,
+          "chars": 1061
+        },
+        {
+          "page": 11,
+          "start": 11871,
+          "end": 13419,
+          "chars": 1547
+        },
+        {
+          "page": 12,
+          "start": 13421,
+          "end": 14956,
+          "chars": 1534
+        },
+        {
+          "page": 13,
+          "start": 14958,
+          "end": 16260,
+          "chars": 1301
+        },
+        {
+          "page": 14,
+          "start": 16262,
+          "end": 17613,
+          "chars": 1348
+        },
+        {
+          "page": 15,
+          "start": 17615,
+          "end": 18893,
+          "chars": 1277
+        }
+      ]
+    },
+    "svm": {
+      "path": "DATA/noisy_data/A Practical Guide to Support Vector Classification.pdf",
+      "sha256": "01456b09d31e14b8c2fcc9d7279c8016b271e94ebaea9c8440893ae0fee3b033",
+      "text_sha256": "2baf667075b995ad689d8039446358f9c0be24367db315af0d128e7173118596",
+      "chars": 23017,
+      "lines": 442,
+      "tokens": 6459,
+      "replacement_chars": 0,
+      "units": [
+        {
+          "page": 1,
+          "start": 0,
+          "end": 1974,
+          "chars": 1974
+        },
+        {
+          "page": 2,
+          "start": 1976,
+          "end": 3609,
+          "chars": 1633
+        },
+        {
+          "page": 3,
+          "start": 3611,
+          "end": 4941,
+          "chars": 1330
+        },
+        {
+          "page": 4,
+          "start": 4943,
+          "end": 7170,
+          "chars": 2227
+        },
+        {
+          "page": 5,
+          "start": 7172,
+          "end": 9822,
+          "chars": 2650
+        },
+        {
+          "page": 6,
+          "start": 9824,
+          "end": 10750,
+          "chars": 926
+        },
+        {
+          "page": 7,
+          "start": 10752,
+          "end": 10916,
+          "chars": 164
+        },
+        {
+          "page": 8,
+          "start": 10918,
+          "end": 13068,
+          "chars": 2150
+        },
+        {
+          "page": 9,
+          "start": 13070,
+          "end": 14280,
+          "chars": 1210
+        },
+        {
+          "page": 10,
+          "start": 14282,
+          "end": 15015,
+          "chars": 733
+        },
+        {
+          "page": 11,
+          "start": 15017,
+          "end": 16001,
+          "chars": 984
+        },
+        {
+          "page": 12,
+          "start": 16003,
+          "end": 17624,
+          "chars": 1621
+        },
+        {
+          "page": 13,
+          "start": 17626,
+          "end": 19216,
+          "chars": 1590
+        },
+        {
+          "page": 14,
+          "start": 19218,
+          "end": 21046,
+          "chars": 1828
+        },
+        {
+          "page": 15,
+          "start": 21048,
+          "end": 22777,
+          "chars": 1729
+        },
+        {
+          "page": 16,
+          "start": 22779,
+          "end": 23017,
+          "chars": 238
+        }
+      ]
+    },
+    "latex": {
+      "path": "DATA/noisy_data/A Quick Guide To LaTeX.pdf",
+      "sha256": "a7f4b42dc2d6a2f29f57e6df4a965e4f336b56ee3a427cdf167ca30b6d2ac573",
+      "text_sha256": "85eb8162526b11e3900d1da847e8aa047743e151bd3f6993f239a827273c92df",
+      "chars": 8315,
+      "lines": 343,
+      "tokens": 2636,
+      "replacement_chars": 0,
+      "units": [
+        {
+          "page": 1,
+          "start": 0,
+          "end": 4897,
+          "chars": 4897
+        },
+        {
+          "page": 2,
+          "start": 4899,
+          "end": 8315,
+          "chars": 3416
+        }
+      ]
+    }
+  },
+  "available_pdfs": 45,
+  "tokenizer_sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
+}

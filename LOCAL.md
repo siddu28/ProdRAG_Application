@@ -4,6 +4,18 @@ Open http://127.0.0.1:8501 while the servers are running. The Qdrant dashboard i
 
 The local profile uses Groq directly for intent filtering, planning and answers. Groq receives questions, conversation history and relevant document excerpts. PostgreSQL stores accounts, conversations and LangGraph checkpoints. Set LOGFIRE_TOKEN for hosted traces under enterprise-ingestion and enterprise-rag. Filenames and processing metadata appear in traces. Do not share the token.
 
+## Local question routing
+
+Common greetings, thanks and simple entertainment requests receive a fixed document-help message. Local rules and BGE similarity identify short social messages. Recognized memory commands use account data directly.
+
+“Have we previously discussed fixing pod issues?” searches the signed-in user's existing PostgreSQL transcripts, including cached questions and exchanges without a saved episode. Add “in this chat” or “in another chat” to narrow the search. “What did we discuss last time?” shows recent user messages from the latest other chat with eligible messages. Blocked requests, assistant guidance and history lookups are excluded.
+
+PostgreSQL compares English word stems across prior user messages. Local BGE embeddings rank up to 80 distinct candidates for a topic search. Up to five matches link to their original chats. History search uses no Groq calls and creates no extra vector collection. Turning off automatic memory saving leaves the transcript searchable. Deleting a conversation removes it from future transcript searches. Prior replies quoting it and separately saved memories remain until removed.
+
+Other inputs go through the Groq guard. A standalone document question skips planning. A follow-up uses the planner to resolve references. A multi-part question can generate up to three searches, with results reranked per search and combined into up to five unique excerpts. A planner response of `CONVERSATIONAL` cannot suppress search on these routes. Redis is checked for eligible standalone questions. Exact hits still run the guard, and semantic matches may also require an equivalence check.
+
+In Logfire, expand **Local intent router** to inspect the initial decision. The top-level question span records whether retrieval ran, the number of document chunks and recalled episodes, and the cache outcome. A cached answer may have chunks even when no new retrieval ran.
+
 ## Accounts and stored messages
 
 Choose Create account with a username and a password of at least 12 characters. The local browser uses a one-time login ticket, an HttpOnly SameSite=Strict cookie and a PostgreSQL session expiring after 24 hours. Refresh restores the selected chat from the chat UUID in the URL after ownership validation. Signing out revokes the session. Keep the local HTTP services bound to localhost on the default ports. Use the same hostname throughout. The sample library is shared. Uploads belong to the signed-in account.
@@ -16,7 +28,7 @@ Under public → Views, open `user_conversations` for chat counts and a JSON arr
 
 **Manage memories → Save memories automatically** defaults to on per account. Local English rules recognize clear introductions, work roles, preferences and reports of resolved problems. New document answers can become experiences when they have sources, a question of at least four words and at least 80 characters of answer text. The rules skip cache hits, responses already using episodes, and some uncertain, temporary or sensitive content. These filters are heuristics and may miss sensitive information. Automatic excerpts omit URL destinations. Use the toggle to stop future automatic saves. Review and forget existing memories separately. No general backfill runs.
 
-Try “I prefer Python examples.” and “We fixed the Redis timeout by restarting the worker.” Then start a new conversation and ask “What are my preferences?” and “What did we discuss last time?” The latter returns the latest saved episode from another chat, which may be older than the last conversation.
+Try “I prefer Python examples.” and “We fixed the Redis timeout by restarting the worker.” Then start a new conversation and ask “What are my preferences?” and “Have we discussed Redis before?”
 
 Each chat keeps its transcript in messages (text and JSONB) and LangGraph checkpoints. At the next turn, older exchanges outside a 1,400-token window roll into conversation_summaries (text, up to 350 tokens, with through_id marking the last summarized message). Budgets use the local BGE tokenizer. Groq generates summaries, with a local extractive fallback. Summaries can omit details.
 

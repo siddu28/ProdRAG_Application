@@ -18,11 +18,12 @@ from fastapi import FastAPI, Response, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from app.agents.graph import rag_agent
 if settings.LOCAL_RAG:
+    from app.agents import intent
     from app.guardrails.local import guard
     from app.ingestion.uploads import router, workspace_key
     from app.accounts import current_user, router as accounts
     from app.services import database
-    from app.services import chat_memory, automatic_memory
+    from app.services import chat_memory, automatic_memory, history_search
     from app.memories import router as memories
     from app.agents.graph import workflow
     from langgraph.checkpoint.postgres import PostgresSaver
@@ -195,6 +196,7 @@ def run_query(request, user, agent, revision, db):
     initial_state = {
         "messages": [{"role": "user", "content": q}],
         "current_query": q,
+        "search_queries": [],
         "workspace": workspace,
         "documents": [],
         "plan": ["Start"],
@@ -203,17 +205,33 @@ def run_query(request, user, agent, revision, db):
     config = {"configurable": {"thread_id": thread_id}}
 
     try:
-        # Gate 1: NeMo Guardrails — blocks off-topic / jailbreaks
         yield {"progress": "Checking your question"}
-        with logfire.span("Check guardrails"):
-            rail_fired, rail_response = guard(q, bool(revision)) if settings.LOCAL_RAG else guard(q)
+        mode = None
+        if db is not None:
+            with logfire.span("Local intent router") as span:
+                mode = intent.classify(q)
+                span.message = f"Local intent router · {mode}"
+                span.set_attribute("rag.intent", mode)
+            if mode == "help":
+                yield {"progress": "Using the document assistant introduction"}
+                return {"question": q, "answer": intent.HELP, "status": "Assistant guidance",
+                        "thought_process": ["Predefined reply", "Retrieval: Skipped"], "sources": []}
+        rail_fired = False
+        rail_status = "Blocked by guardrails."
+        if mode != "memory":
+            with logfire.span("Check guardrails"):
+                if settings.LOCAL_RAG:
+                    rail_status = guard(q, bool(revision))
+                    rail_fired, rail_response = bool(rail_status), intent.HELP
+                else:
+                    rail_fired, rail_response = guard(q)
         if rail_fired:
-            logfire.info(f"Request blocked by guardrails | thread={thread_id}")
+            logfire.info("Guardrail decision", outcome=rail_status)
             return {
                 "question": q,
                 "answer": rail_response,
-                "thought_process": ["Intent: Guardrails Fired", "Retrieval: Skipped"],
-                "status": "Blocked by guardrails.",
+                "thought_process": [rail_status, "Retrieval: Skipped"],
+                "status": rail_status,
                 "sources": [],
             }
 
@@ -222,11 +240,15 @@ def run_query(request, user, agent, revision, db):
         automatic = False
         captured = []
         if db is not None:
+            if mode == "memory" and (history_request := history_search.parse(q)):
+                yield {"progress": "Searching your saved conversation history"}
+                answer = history_search.recall(db, user, thread_id, history_request)
+                return {"question": q, "answer": answer, "status": "Conversation history",
+                        "thought_process": ["Search saved questions", history_request.scope], "sources": []}
             yield {"progress": "Loading conversation and account memory"}
             with logfire.span("Load account memory"):
                 version, items = chat_memory.load_profile(db, user)
                 scope = (user, thread_id, f"{revision}.{version}")
-                history = chat_memory.rolling_history(db, thread_id)
                 direct = chat_memory.handle_request(db, user, thread_id, items, q)
                 automatic = db.execute("SELECT auto_memory FROM users WHERE id=%s", (user,)).fetchone()["auto_memory"]
                 if automatic and not direct:
@@ -242,6 +264,12 @@ def run_query(request, user, agent, revision, db):
                                 direct = (f"I’ll remember your name as {body} across chats." if kind == "name"
                                           else "I’ve saved that for future chats. You can change it in Manage memories.",
                                           body if kind == "name" else None)
+                suggestion = chat_memory.suggest(q)
+                if mode == "memory" and not direct and not is_name_request(q):
+                    if any(m["body"].casefold() == q.strip().casefold() for m in items):
+                        direct = ("That is already in your saved memories.", None)
+                    else:
+                        direct = ("I’ll keep that in this conversation. You can save it in Manage memories.", None)
                 if direct:
                     answer, name = direct
                     if name:
@@ -250,11 +278,10 @@ def run_query(request, user, agent, revision, db):
                     initial_state.update(final_answer=answer, status="Account memory", plan=["Account memory"])
                     agent.update_state(config, initial_state, as_node="responder")
                     return {"question": q, "answer": answer, "status": "Account memory", "automatic": captured,
-                            "thought_process": ["Account memory"], "sources": []}
-                suggestion = chat_memory.suggest(q)
+                            "thought_process": ["Account memory"], "sources": [], "suggestion": suggestion}
                 personal = personal or bool(suggestion or chat_memory.RECALL.search(q))
 
-        if settings.CACHE_ENABLED and not personal and answer_cache.eligible(q):
+        if settings.CACHE_ENABLED and mode == "direct" and not personal and answer_cache.eligible(q):
             yield {"progress": "Checking the semantic cache"}
             try:
                 cached, kind, vector = answer_cache.lookup(scope, q)
@@ -292,10 +319,15 @@ def run_query(request, user, agent, revision, db):
         # Gate 3: LangGraph RAG pipeline
         episodes = []
         if db is not None:
-            facts, episodes = chat_memory.context(items, user, q)
-            prompt_memory.set(f"Saved account facts: {facts}\nSaved experiences: {episodes}\n"
-                              f"Current chat:\n{history}")
-        yield {"progress": "Planning the response"}
+            initial_state["search_mode"] = mode
+            if mode != "memory":
+                history = chat_memory.rolling_history(db, thread_id)
+                facts, episodes = chat_memory.context(items, user, q)
+                prompt_memory.set(f"Saved account facts: {facts}\nSaved experiences: {episodes}\n"
+                                  f"Current chat:\n{history}")
+        yield {"progress": {"direct": "Searching documents directly", "follow_up": "Rewriting your follow-up",
+                            "multi": "Planning a multi-part search", "memory": "Checking your name"}
+               .get(mode, "Planning the response")}
         final_output = {}
         for mode, value in agent.stream(
             initial_state, config=config, stream_mode=["custom", "values"]

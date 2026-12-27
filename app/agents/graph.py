@@ -17,6 +17,8 @@ workflow.add_node("responder", generate_node)
 
 
 def route_planner(state: AgentState):
+    if state.get("search_mode") in {"direct", "multi", "follow_up"}:
+        return "retriever"
     if state["current_query"] == "CONVERSATIONAL":
         return "responder"
     return "retriever"

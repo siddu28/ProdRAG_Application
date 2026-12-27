@@ -1,0 +1,3466 @@
+{
+  "version": 1,
+  "manifest_sha256": "efe43dc301233789623852088bad2e379e3df65dc6a9f3cf314133173fa9e559",
+  "rag_samples": [
+    {
+      "id": 1,
+      "domain": "architecture",
+      "split": "development",
+      "pilot": false,
+      "category": "factual",
+      "difficulty": "easy",
+      "answerable": true,
+      "question": "Which component persists Kubernetes cluster state, and what type of store does it provide?",
+      "reference": "etcd provides a highly available, strongly consistent key-value store.",
+      "evidence": [
+        {
+          "document": "architecture",
+          "lines": [
+            67,
+            69
+          ],
+          "start": 2105,
+          "end": 2250,
+          "slide": [
+            12
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "etcd\n\nEtcd acts as the cluster datastore; providing a strong, consistent and highly  available key-value store used for persisting cluster state."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 2,
+      "domain": "architecture",
+      "split": "development",
+      "pilot": true,
+      "category": "explanation",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "Why is the Kubernetes API server described as the cluster gatekeeper?",
+      "reference": "Clients use its REST interface. It handles authentication, authorization, request validation, mutation and admission control before access to the backing store.",
+      "evidence": [
+        {
+          "document": "architecture",
+          "lines": [
+            64,
+            65
+          ],
+          "start": 1646,
+          "end": 2103,
+          "slide": [
+            11
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "The apiserver provides a forward facing REST interface into the kubernetes  control plane and datastore. All clients, including nodes, users and other  applications interact with kubernetes strictly through the API Server.\nIt is the true core of Kubernetes acting as the gatekeeper to the cluster by  handling authentication and authorization, request validation, mutation, and  admission control in addition to being the front-end to the backing datastore."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 3,
+      "domain": "architecture",
+      "split": "development",
+      "pilot": false,
+      "category": "comparison",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",
+      "reference": "Masters run the control plane including the API server, scheduler and controller. Nodes run an agent and execute assigned workloads.",
+      "evidence": [
+        {
+          "document": "architecture",
+          "lines": [
+            46,
+            47
+          ],
+          "start": 1020,
+          "end": 1481,
+          "slide": [
+            7
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "Masters - Acts as the primary control plane for Kubernetes. Masters are  responsible at a minimum for running the API Server, scheduler, and cluster  controller. They commonly also manage storing cluster state, cloud-provider  specific components and other cluster essential services.\nNodes - Are the ‘workers’ of a Kubernetes cluster. They run a minimal agent  that manages the node itself, and are tasked with executing workloads as  designated by the master."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 4,
+      "domain": "architecture",
+      "split": "development",
+      "pilot": false,
+      "category": "troubleshooting",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?",
+      "reference": "The kube-scheduler evaluates those requirements and tries to place the workload on a matching resource.",
+      "evidence": [
+        {
+          "document": "architecture",
+          "lines": [
+            82,
+            84
+          ],
+          "start": 2910,
+          "end": 3195,
+          "slide": [
+            15
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "kube-scheduler\n\nKube-scheduler is a verbose policy-rich engine that evaluates workload  requirements and attempts to place it on a matching resource. These  requirements can include such things as general hardware reqs, affinity,  anti-affinity, and other custom resource requirements."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 5,
+      "domain": "architecture",
+      "split": "development",
+      "pilot": true,
+      "category": "boundary",
+      "difficulty": "hard",
+      "answerable": true,
+      "question": "The node agent reads YAML manifests. Which four input sources does the architecture presentation list?",
+      "reference": "Kubelet reads from a file path, an HTTP endpoint, an etcd watch or an HTTP server accepting manifests.",
+      "evidence": [
+        {
+          "document": "architecture",
+          "lines": [
+            95,
+            102
+          ],
+          "start": 3276,
+          "end": 3569,
+          "slide": [
+            18
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "kubelet\n\nActs as the node agent responsible for managing pod lifecycle on its host.  Kubelet understands YAML container manifests that it can read from several  sources:\n\nFile path\nHTTP Endpoint\nEtcd watch acting on any changes\nHTTP Server mode accepting container manifests over a simple API."
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 6,
+      "domain": "architecture",
+      "split": "test",
+      "pilot": false,
+      "category": "factual",
+      "difficulty": "easy",
+      "answerable": true,
+      "question": "Which kube-proxy mode is marked alpha in Kubernetes 1.8?",
+      "reference": "ipvs.",
+      "evidence": [
+        {
+          "document": "architecture",
+          "lines": [
+            104,
+            112
+          ],
+          "start": 3571,
+          "end": 3772,
+          "slide": [
+            19
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "kube-proxy\n\nManages the network rules on each node and performs connection  forwarding or load balancing for Kubernetes cluster services.\n\nAvailable Proxy Modes:\n\nUserspace\niptables\nipvs (alpha in 1.8)"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 7,
+      "domain": "architecture",
+      "split": "development",
+      "pilot": false,
+      "category": "paraphrase",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "How should I address a service by its full internal DNS name in the architecture example?",
+      "reference": "Use <service>.<namespace>.svc.cluster.local.",
+      "evidence": [
+        {
+          "document": "architecture",
+          "lines": [
+            126,
+            127
+          ],
+          "start": 4063,
+          "end": 4177,
+          "slide": [
+            21
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "Kube-dns - Provides cluster wide DNS Services. Services are resolvable to\n<service>.<namespace>.svc.cluster.local."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 8,
+      "domain": "architecture",
+      "split": "development",
+      "pilot": false,
+      "category": "explanation",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "Why can containers in one Kubernetes Pod communicate over localhost?",
+      "reference": "They share a network namespace and an IP address.",
+      "evidence": [
+        {
+          "document": "architecture",
+          "lines": [
+            142,
+            142
+          ],
+          "start": 4675,
+          "end": 4804,
+          "slide": [
+            24
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "Containers in a pod exist within the same network namespace and share an  IP; allowing for intrapod communication over localhost."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 9,
+      "domain": "architecture",
+      "split": "test",
+      "pilot": false,
+      "category": "paraphrase",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "I need one log forwarder on every matching node. Which Kubernetes workload fits?",
+      "reference": "A DaemonSet runs an instance of the supplied Pod on each matching node.",
+      "evidence": [
+        {
+          "document": "architecture",
+          "lines": [
+            237,
+            237
+          ],
+          "start": 8117,
+          "end": 8296,
+          "slide": [
+            33
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "DaemonSet - Ensures that all nodes matching certain criteria will run an instance of a  supplied Pod. Ideal for cluster wide services such as log forwarding, or health monitoring."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 10,
+      "domain": "cronjobs",
+      "split": "development",
+      "pilot": true,
+      "category": "comparison",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "How do OnFailure and Never differ when a container in a Kubernetes Job crashes?",
+      "reference": "OnFailure lets kubelet restart the container in the same Pod. Never marks the Pod failed and the Job controller creates a new one.",
+      "evidence": [
+        {
+          "document": "cronjobs",
+          "lines": [
+            23,
+            27
+          ],
+          "start": 1157,
+          "end": 1370
+        }
+      ],
+      "relevant_contexts": [
+        "OnFailure: Kubelet restarts the container within the same Pod if it crashes.\n\nNever: Entire Pod is marked as failed, Job controller creates a new Pod.\n\nAlways: Not allowed (would prevent Pod from ever completing)."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 11,
+      "domain": "cronjobs",
+      "split": "development",
+      "pilot": false,
+      "category": "troubleshooting",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "Why can't I edit a Job's Pod template after creating the Job?",
+      "reference": "The template is immutable by design to keep the Job consistent.",
+      "evidence": [
+        {
+          "document": "cronjobs",
+          "lines": [
+            29,
+            35
+          ],
+          "start": 1372,
+          "end": 1537
+        }
+      ],
+      "relevant_contexts": [
+        "2. API Group and Immutability\n\nBelongs to the batch/v1 API group (stable).\n\nPod template cannot be modified after Job creation.\n\nImmutable by design for consistency."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 12,
+      "domain": "cronjobs",
+      "split": "development",
+      "pilot": true,
+      "category": "comparison",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "What do completions and parallelism control in a Kubernetes Job?",
+      "reference": "Completions sets the required number of successful Pods. Parallelism caps the number running concurrently.",
+      "evidence": [
+        {
+          "document": "cronjobs",
+          "lines": [
+            105,
+            111
+          ],
+          "start": 2233,
+          "end": 2382
+        },
+        {
+          "document": "cronjobs",
+          "lines": [
+            113,
+            119
+          ],
+          "start": 2384,
+          "end": 2490
+        }
+      ],
+      "relevant_contexts": [
+        "Completions\n\nSpecifies the number of Pods that must successfully complete:\n\nspec:\n\ncompletions: 5  # Job completes after 5 successful Pod completions",
+        "Parallelism\n\nControls maximum concurrent Pods:\n\nspec:\n\nparallelism: 3  # Max 3 Pods running simultaneously"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 13,
+      "domain": "cronjobs",
+      "split": "development",
+      "pilot": false,
+      "category": "factual",
+      "difficulty": "easy",
+      "answerable": true,
+      "question": "When does the CronJob guide say @weekly and @monthly fire?",
+      "reference": "Weekly at midnight on Sunday and monthly at midnight on the first day.",
+      "evidence": [
+        {
+          "document": "cronjobs",
+          "lines": [
+            223,
+            231
+          ],
+          "start": 3846,
+          "end": 4092
+        }
+      ],
+      "relevant_contexts": [
+        "schedule: \"@hourly\"    # Every hour\n\nschedule: \"@daily\"     # Every day at midnight\n\nschedule: \"@weekly\"    # Every Sunday at midnight\n\nschedule: \"@monthly\"   # First day of each month at midnight\n\nschedule: \"@yearly\"    # January 1st at midnight"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 14,
+      "domain": "cronjobs",
+      "split": "test",
+      "pilot": false,
+      "category": "multi_hop",
+      "difficulty": "hard",
+      "answerable": true,
+      "question": "For the production database-backup CronJob, when does it run and how many successful and failed Jobs are retained?",
+      "reference": "It runs daily at 02:00 and keeps three successful and five failed Jobs.",
+      "evidence": [
+        {
+          "document": "cronjobs",
+          "lines": [
+            243,
+            249
+          ],
+          "start": 4192,
+          "end": 4283
+        },
+        {
+          "document": "cronjobs",
+          "lines": [
+            355,
+            363
+          ],
+          "start": 5221,
+          "end": 5381
+        }
+      ],
+      "relevant_contexts": [
+        "name: database-backup\n\nnamespace: production\n\nspec:\n\nschedule: \"0 2 * * *\"  # Daily at 2 AM",
+        "activeDeadlineSeconds: 3600  # 1 hour timeout\n\nsuccessfulJobsHistoryLimit: 3\n\nfailedJobsHistoryLimit: 5\n\nconcurrencyPolicy: Forbid\n\nstartingDeadlineSeconds: 300"
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 15,
+      "domain": "cronjobs",
+      "split": "test",
+      "pilot": false,
+      "category": "troubleshooting",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "Which settings in the database-backup manifest prevent overlap and specify the allowed delay for starting?",
+      "reference": "concurrencyPolicy is Forbid and startingDeadlineSeconds is 300.",
+      "evidence": [
+        {
+          "document": "cronjobs",
+          "lines": [
+            243,
+            249
+          ],
+          "start": 4192,
+          "end": 4283
+        },
+        {
+          "document": "cronjobs",
+          "lines": [
+            355,
+            363
+          ],
+          "start": 5221,
+          "end": 5381
+        }
+      ],
+      "relevant_contexts": [
+        "name: database-backup\n\nnamespace: production\n\nspec:\n\nschedule: \"0 2 * * *\"  # Daily at 2 AM",
+        "activeDeadlineSeconds: 3600  # 1 hour timeout\n\nsuccessfulJobsHistoryLimit: 3\n\nfailedJobsHistoryLimit: 5\n\nconcurrencyPolicy: Forbid\n\nstartingDeadlineSeconds: 300"
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 16,
+      "domain": "cronjobs",
+      "split": "test",
+      "pilot": false,
+      "category": "comparison",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "Compare the schedules of etl-customer-data and db-maintenance.",
+      "reference": "The ETL runs daily at 01:00. Database maintenance runs on Sundays at 03:00.",
+      "evidence": [
+        {
+          "document": "cronjobs",
+          "lines": [
+            377,
+            381
+          ],
+          "start": 5545,
+          "end": 5615
+        },
+        {
+          "document": "cronjobs",
+          "lines": [
+            443,
+            447
+          ],
+          "start": 6203,
+          "end": 6272
+        }
+      ],
+      "relevant_contexts": [
+        "name: etl-customer-data\n\nspec:\n\nschedule: \"0 1 * * *\"  # Daily at 1 AM",
+        "name: db-maintenance\n\nspec:\n\nschedule: \"0 3 * * 0\"  # Sundays at 3 AM"
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 17,
+      "domain": "cronjobs",
+      "split": "development",
+      "pilot": false,
+      "category": "factual",
+      "difficulty": "easy",
+      "answerable": true,
+      "question": "Which stable API group and version is used for the Kubernetes Job in the guide?",
+      "reference": "batch/v1.",
+      "evidence": [
+        {
+          "document": "cronjobs",
+          "lines": [
+            31,
+            33
+          ],
+          "start": 1403,
+          "end": 1499
+        }
+      ],
+      "relevant_contexts": [
+        "Belongs to the batch/v1 API group (stable).\n\nPod template cannot be modified after Job creation."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 18,
+      "domain": "cronjobs",
+      "split": "development",
+      "pilot": false,
+      "category": "troubleshooting",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "Why is Always an invalid restart policy for a Job Pod?",
+      "reference": "It would prevent the Pod from ever completing.",
+      "evidence": [
+        {
+          "document": "cronjobs",
+          "lines": [
+            23,
+            27
+          ],
+          "start": 1157,
+          "end": 1370
+        }
+      ],
+      "relevant_contexts": [
+        "OnFailure: Kubelet restarts the container within the same Pod if it crashes.\n\nNever: Entire Pod is marked as failed, Job controller creates a new Pod.\n\nAlways: Not allowed (would prevent Pod from ever completing)."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 19,
+      "domain": "job_management",
+      "split": "development",
+      "pilot": true,
+      "category": "boundary",
+      "difficulty": "hard",
+      "answerable": true,
+      "question": "Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?",
+      "reference": "The Databricks CLI, Databricks SDKs and Databricks REST API.",
+      "evidence": [
+        {
+          "document": "job_management",
+          "lines": [
+            15,
+            20
+          ],
+          "start": 767,
+          "end": 1527
+        }
+      ],
+      "relevant_contexts": [
+        "Databricks CLI\nAccess Databricks functionality using the Databricks command-line interface (CLI), which wraps the REST API. Use the CLI for one-off tasks such as experimentation, shell scripting, and invoking the REST API directly.\nDatabricks SDKs\nDevelop applications and create custom Databricks workflows using a Databricks SDK, available for Python, Java, Go, or R. Instead of sending REST API calls directly using curl or Postman, you can use an SDK to interact with Databricks.\nDatabricks REST API\nIf none of the above options work for your specific use case, you can use the Databricks REST API directly. Use the REST API directly for use cases such as automating processes where an SDK in your preferred programming language is not currently available."
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 20,
+      "domain": "job_management",
+      "split": "development",
+      "pilot": false,
+      "category": "comparison",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",
+      "reference": "Use the CLI for one-off tasks or shell scripts and an SDK to build applications or custom workflows.",
+      "evidence": [
+        {
+          "document": "job_management",
+          "lines": [
+            15,
+            18
+          ],
+          "start": 767,
+          "end": 1250
+        }
+      ],
+      "relevant_contexts": [
+        "Databricks CLI\nAccess Databricks functionality using the Databricks command-line interface (CLI), which wraps the REST API. Use the CLI for one-off tasks such as experimentation, shell scripting, and invoking the REST API directly.\nDatabricks SDKs\nDevelop applications and create custom Databricks workflows using a Databricks SDK, available for Python, Java, Go, or R. Instead of sending REST API calls directly using curl or Postman, you can use an SDK to interact with Databricks."
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 21,
+      "domain": "job_management",
+      "split": "development",
+      "pilot": false,
+      "category": "troubleshooting",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?",
+      "reference": "Use the Databricks REST API directly.",
+      "evidence": [
+        {
+          "document": "job_management",
+          "lines": [
+            17,
+            20
+          ],
+          "start": 999,
+          "end": 1527
+        }
+      ],
+      "relevant_contexts": [
+        "Databricks SDKs\nDevelop applications and create custom Databricks workflows using a Databricks SDK, available for Python, Java, Go, or R. Instead of sending REST API calls directly using curl or Postman, you can use an SDK to interact with Databricks.\nDatabricks REST API\nIf none of the above options work for your specific use case, you can use the Databricks REST API directly. Use the REST API directly for use cases such as automating processes where an SDK in your preferred programming language is not currently available."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 22,
+      "domain": "job_management",
+      "split": "development",
+      "pilot": false,
+      "category": "factual",
+      "difficulty": "easy",
+      "answerable": true,
+      "question": "Which four SDK languages are listed in the Databricks tools comparison?",
+      "reference": "Python, Java, Go and R.",
+      "evidence": [
+        {
+          "document": "job_management",
+          "lines": [
+            17,
+            18
+          ],
+          "start": 999,
+          "end": 1250
+        }
+      ],
+      "relevant_contexts": [
+        "Databricks SDKs\nDevelop applications and create custom Databricks workflows using a Databricks SDK, available for Python, Java, Go, or R. Instead of sending REST API calls directly using curl or Postman, you can use an SDK to interact with Databricks."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 23,
+      "domain": "job_management",
+      "split": "development",
+      "pilot": true,
+      "category": "factual",
+      "difficulty": "easy",
+      "answerable": true,
+      "question": "What command prints details for a single Databricks job, and in what format?",
+      "reference": "databricks jobs get <job-id> returns JSON.",
+      "evidence": [
+        {
+          "document": "job_management",
+          "lines": [
+            46,
+            51
+          ],
+          "start": 2316,
+          "end": 2543
+        }
+      ],
+      "relevant_contexts": [
+        "Example: Retrieve a job using the CLI\nTo print information about an individual job in a workspace, run the following command:\ndatabricks jobs get <job-id>\n# Example\ndatabricks jobs get 478701692316314\nThis command returns JSON:"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 24,
+      "domain": "job_management",
+      "split": "development",
+      "pilot": false,
+      "category": "explanation",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "How do I request help for the Databricks jobs group, a command and a nested subcommand?",
+      "reference": "Use databricks jobs -h, databricks jobs <command-name> -h and databricks jobs <command-name> <subcommand-name> -h.",
+      "evidence": [
+        {
+          "document": "job_management",
+          "lines": [
+            43,
+            45
+          ],
+          "start": 2211,
+          "end": 2315
+        }
+      ],
+      "relevant_contexts": [
+        "databricks jobs -h\ndatabricks jobs <command-name> -h\ndatabricks jobs <command-name> <subcommand-name> -h"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 25,
+      "domain": "job_management",
+      "split": "development",
+      "pilot": false,
+      "category": "multi_hop",
+      "difficulty": "hard",
+      "answerable": true,
+      "question": "How can I create a Databricks job from a JSON file and later remove it from the CLI?",
+      "reference": "Run databricks jobs create --json @<file-path> and later databricks jobs delete <job-id>.",
+      "evidence": [
+        {
+          "document": "job_management",
+          "lines": [
+            99,
+            101
+          ],
+          "start": 3704,
+          "end": 3816
+        },
+        {
+          "document": "job_management",
+          "lines": [
+            238,
+            241
+          ],
+          "start": 8343,
+          "end": 8509
+        }
+      ],
+      "relevant_contexts": [
+        "<file-path>\nwith the path and name of the file that you just created.\ndatabricks jobs create --json @<file-path>",
+        "Clean up\nTo delete any jobs you just created, run\ndatabricks jobs delete <job-id>\nfrom the Databricks CLI or delete the job directly from the Databricks workspace UI."
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 26,
+      "domain": "job_management",
+      "split": "test",
+      "pilot": false,
+      "category": "comparison",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "How does databricks jobs run-now differ from jobs submit?",
+      "reference": "run-now starts a previously created job. submit takes a definition and runs it once without saving the job or listing it in the UI.",
+      "evidence": [
+        {
+          "document": "job_management",
+          "lines": [
+            106,
+            110
+          ],
+          "start": 4025,
+          "end": 4143
+        },
+        {
+          "document": "job_management",
+          "lines": [
+            111,
+            118
+          ],
+          "start": 4144,
+          "end": 4389
+        }
+      ],
+      "relevant_contexts": [
+        "Trigger with\nrun-now\n. The\ndatabricks jobs run-now\nCLI command triggers a run for a job that you have already created.",
+        "Trigger with\nsubmit\n. The\ndatabricks jobs submit\nCLI command takes a job definition and triggers a run for the job.\nWith\nsubmit\n, the job is not saved, and isn't visible in the UI. It runs once, and when it is done, it no longer exists as a job."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 27,
+      "domain": "job_management",
+      "split": "test",
+      "pilot": false,
+      "category": "troubleshooting",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "I submitted a Databricks job definition and cannot find that job in the UI. Why?",
+      "reference": "A jobs submit run is temporary. It does not save a job in the UI and the job ceases to exist after the run.",
+      "evidence": [
+        {
+          "document": "job_management",
+          "lines": [
+            111,
+            118
+          ],
+          "start": 4144,
+          "end": 4389
+        }
+      ],
+      "relevant_contexts": [
+        "Trigger with\nsubmit\n. The\ndatabricks jobs submit\nCLI command takes a job definition and triggers a run for the job.\nWith\nsubmit\n, the job is not saved, and isn't visible in the UI. It runs once, and when it is done, it no longer exists as a job."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 28,
+      "domain": "monitor_job",
+      "split": "development",
+      "pilot": true,
+      "category": "factual",
+      "difficulty": "easy",
+      "answerable": true,
+      "question": "How does the monitoring lab start Minikube with Docker?",
+      "reference": "minikube start --driver=docker.",
+      "evidence": [
+        {
+          "document": "monitor_job",
+          "lines": [
+            25,
+            29
+          ],
+          "start": 1151,
+          "end": 1264
+        }
+      ],
+      "relevant_contexts": [
+        "Starting Minikube\n\nNow let's start Minikube to create a local Kubernetes cluster:\n\nminikube start --driver=docker"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 29,
+      "domain": "monitor_job",
+      "split": "development",
+      "pilot": false,
+      "category": "boundary",
+      "difficulty": "hard",
+      "answerable": true,
+      "question": "After Minikube starts, how can I verify node readiness and inspect the core system Pods?",
+      "reference": "Run kubectl get nodes and look for Ready, then run kubectl get pods -n kube-system.",
+      "evidence": [
+        {
+          "document": "monitor_job",
+          "lines": [
+            39,
+            47
+          ],
+          "start": 1595,
+          "end": 1850
+        },
+        {
+          "document": "monitor_job",
+          "lines": [
+            49,
+            51
+          ],
+          "start": 1852,
+          "end": 1945
+        }
+      ],
+      "relevant_contexts": [
+        "Let's verify that our Kubernetes cluster is running correctly by checking the node status:\n\nkubectl get nodes\n\nYou should see output similar to this:\n\nNAME       STATUS   ROLES           AGE     VERSION\n\nminikube   Ready    control-plane   1m      v1.26.3",
+        "Also, check that the core Kubernetes components are running:\n\nkubectl get pods -n kube-system"
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 30,
+      "domain": "monitor_job",
+      "split": "development",
+      "pilot": false,
+      "category": "explanation",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "What does the hello-job container execute and which image does it use?",
+      "reference": "It uses busybox:1.28, prints Hello, Kubernetes! and sleeps for five seconds.",
+      "evidence": [
+        {
+          "document": "monitor_job",
+          "lines": [
+            95,
+            105
+          ],
+          "start": 3019,
+          "end": 3293
+        }
+      ],
+      "relevant_contexts": [
+        "command: [\"sh\", \"-c\", 'echo \"Hello, Kubernetes!\" && sleep 5']\n\nrestartPolicy: Never\n\nbackoffLimit: 4\n\nThis configuration defines a job named hello-job that:\n\nUses the busybox:1.28 container image\n\nRuns a command that prints \"Hello, Kubernetes!\" and then sleeps for 5 seconds"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 31,
+      "domain": "monitor_job",
+      "split": "development",
+      "pilot": false,
+      "category": "troubleshooting",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",
+      "reference": "Run kubectl get jobs. The Job may still be running or may have failed. Wait a few seconds and check again.",
+      "evidence": [
+        {
+          "document": "monitor_job",
+          "lines": [
+            129,
+            133
+          ],
+          "start": 4053,
+          "end": 4214
+        },
+        {
+          "document": "monitor_job",
+          "lines": [
+            143,
+            151
+          ],
+          "start": 4360,
+          "end": 4660
+        }
+      ],
+      "relevant_contexts": [
+        "Checking Job Status with kubectl\n\nThe primary tool for monitoring Kubernetes resources is kubectl. Let's use it to check the status of our job:\n\nkubectl get jobs",
+        "NAME: The name of the job\n\nCOMPLETIONS: The number of completed pods / desired completions\n\nDURATION: How long the job took to run\n\nAGE: How long since the job was created\n\nIf your job shows 0/1 under COMPLETIONS, it might still be running or has failed. Wait a few seconds and run the command again."
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 32,
+      "domain": "monitor_job",
+      "split": "development",
+      "pilot": false,
+      "category": "comparison",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "How should I interpret DURATION compared with AGE in the Jobs listing?",
+      "reference": "DURATION measures how long the Job took to run. AGE measures time since creation.",
+      "evidence": [
+        {
+          "document": "monitor_job",
+          "lines": [
+            143,
+            149
+          ],
+          "start": 4360,
+          "end": 4531
+        }
+      ],
+      "relevant_contexts": [
+        "NAME: The name of the job\n\nCOMPLETIONS: The number of completed pods / desired completions\n\nDURATION: How long the job took to run\n\nAGE: How long since the job was created"
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 33,
+      "domain": "monitor_job",
+      "split": "test",
+      "pilot": false,
+      "category": "paraphrase",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "I need a more detailed report on hello-job than the Jobs list provides. What should I run?",
+      "reference": "kubectl describe job hello-job.",
+      "evidence": [
+        {
+          "document": "monitor_job",
+          "lines": [
+            153,
+            157
+          ],
+          "start": 4662,
+          "end": 4799
+        }
+      ],
+      "relevant_contexts": [
+        "Getting Detailed Job Information\n\nTo get more detailed information about a job, use the describe command:\n\nkubectl describe job hello-job"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 34,
+      "domain": "monitor_job",
+      "split": "development",
+      "pilot": true,
+      "category": "troubleshooting",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "How do I identify an errored Pod belonging to failed-job and read its logs?",
+      "reference": "Use kubectl get pods -l job-name=failed-job, pick a Pod in Error and run kubectl logs <failed-pod-name>.",
+      "evidence": [
+        {
+          "document": "monitor_job",
+          "lines": [
+            351,
+            357
+          ],
+          "start": 8885,
+          "end": 9112
+        }
+      ],
+      "relevant_contexts": [
+        "Now let's examine what went wrong by checking the logs of the failed pods:\n\nkubectl get pods -l job-name=failed-job\n\nYou'll see several pods, all in the Error state. Choose one and view its logs:\n\nkubectl logs <failed-pod-name>"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 35,
+      "domain": "monitor_job",
+      "split": "development",
+      "pilot": false,
+      "category": "paraphrase",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "How can I watch a long-running Pod's output as it arrives?",
+      "reference": "Use kubectl logs -f <pod-name>.",
+      "evidence": [
+        {
+          "document": "monitor_job",
+          "lines": [
+            365,
+            371
+          ],
+          "start": 9284,
+          "end": 9528
+        }
+      ],
+      "relevant_contexts": [
+        "Following Logs in Real-Time\n\nIf you want to follow the logs of a running job in real-time, you can use the -f flag:\n\nkubectl logs -f <pod-name>\n\nThis is particularly useful for longer-running jobs where you want to see the output as it happens."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 36,
+      "domain": "monitor_job",
+      "split": "development",
+      "pilot": false,
+      "category": "multi_hop",
+      "difficulty": "hard",
+      "answerable": true,
+      "question": "When hello-job fails, does kubelet restart the same container, and what is the retry limit?",
+      "reference": "Its Never policy means the controller creates a replacement Pod instead of restarting the container in place. Its backoffLimit is 4.",
+      "evidence": [
+        {
+          "document": "monitor_job",
+          "lines": [
+            97,
+            109
+          ],
+          "start": 3082,
+          "end": 3441
+        },
+        {
+          "document": "cronjobs",
+          "lines": [
+            23,
+            25
+          ],
+          "start": 1157,
+          "end": 1307
+        }
+      ],
+      "relevant_contexts": [
+        "restartPolicy: Never\n\nbackoffLimit: 4\n\nThis configuration defines a job named hello-job that:\n\nUses the busybox:1.28 container image\n\nRuns a command that prints \"Hello, Kubernetes!\" and then sleeps for 5 seconds\n\nHas a restart policy of Never, meaning it won't restart after completion\n\nHas a backoffLimit of 4, meaning it will retry up to 4 times if it fails",
+        "OnFailure: Kubelet restarts the container within the same Pod if it crashes.\n\nNever: Entire Pod is marked as failed, Job controller creates a new Pod."
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 37,
+      "domain": "parallel_work_queue",
+      "split": "development",
+      "pilot": false,
+      "category": "factual",
+      "difficulty": "easy",
+      "answerable": true,
+      "question": "Which prerequisites does the parallel work queue tutorial list?",
+      "reference": "A Kubernetes cluster, configured kubectl and access to an image registry.",
+      "evidence": [
+        {
+          "document": "parallel_work_queue",
+          "lines": [
+            18,
+            22
+          ],
+          "start": 783,
+          "end": 988
+        }
+      ],
+      "relevant_contexts": [
+        "You need to have a Kubernetes cluster, and the kubectl command-line tool must\nbe configured.\n\nYou will need a container image registry (like Docker Hub) where you can upload \nimages to run in your cluster."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 38,
+      "domain": "parallel_work_queue",
+      "split": "development",
+      "pilot": true,
+      "category": "troubleshooting",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "Which manifests start Redis and expose it for the work queue example?",
+      "reference": "Apply redis-pod.yaml and redis-service.yaml from https://k8s.io/examples/application/job/redis/ with kubectl apply -f.",
+      "evidence": [
+        {
+          "document": "parallel_work_queue",
+          "lines": [
+            27,
+            34
+          ],
+          "start": 1166,
+          "end": 1528
+        }
+      ],
+      "relevant_contexts": [
+        "STEP 1: STARTING REDIS\n--------------------------------------------------------------------------------\nFor this example, you will start a single instance of Redis.\n\nRun the following commands:\n\n    kubectl apply -f https://k8s.io/examples/application/job/redis/redis-pod.yaml\n    kubectl apply -f https://k8s.io/examples/application/job/redis/redis-service.yaml"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 39,
+      "domain": "parallel_work_queue",
+      "split": "development",
+      "pilot": false,
+      "category": "multi_hop",
+      "difficulty": "hard",
+      "answerable": true,
+      "question": "From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",
+      "reference": "Run redis-cli -h redis, then rpush job2 \"apple\" and lrange job2 0 -1.",
+      "evidence": [
+        {
+          "document": "parallel_work_queue",
+          "lines": [
+            39,
+            45
+          ],
+          "start": 1729,
+          "end": 1956
+        },
+        {
+          "document": "parallel_work_queue",
+          "lines": [
+            48,
+            59
+          ],
+          "start": 1993,
+          "end": 2239
+        }
+      ],
+      "relevant_contexts": [
+        "Start a temporary interactive pod for running the Redis CLI:\n\n    kubectl run -i --tty temp --image redis --command \"/bin/sh\"\n\nOnce the prompt appears, connect to Redis and fill the queue (named \"job2\"):\n\n    redis-cli -h redis",
+        "rpush job2 \"apple\"\n    rpush job2 \"banana\"\n    rpush job2 \"cherry\"\n    rpush job2 \"date\"\n    rpush job2 \"fig\"\n    rpush job2 \"grape\"\n    rpush job2 \"lemon\"\n    rpush job2 \"melon\"\n    rpush job2 \"orange\"\n\n    # Check the list:\n    lrange job2 0 -1"
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 40,
+      "domain": "parallel_work_queue",
+      "split": "test",
+      "pilot": false,
+      "category": "boundary",
+      "difficulty": "hard",
+      "answerable": true,
+      "question": "If Kube-DNS is unavailable, where can the Python queue worker get the Redis host?",
+      "reference": "Import os and read REDIS_SERVICE_HOST with os.getenv instead of relying on the redis hostname.",
+      "evidence": [
+        {
+          "document": "parallel_work_queue",
+          "lines": [
+            72,
+            77
+          ],
+          "start": 2600,
+          "end": 2790
+        }
+      ],
+      "relevant_contexts": [
+        "host=\"redis\"\n    # Uncomment next two lines if you do not have Kube-DNS working.\n    # import os\n    # host = os.getenv(\"REDIS_SERVICE_HOST\")\n\n    q = rediswq.RedisWQ(name=\"job2\", host=host)"
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 41,
+      "domain": "parallel_work_queue",
+      "split": "test",
+      "pilot": false,
+      "category": "explanation",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "How does the Python worker lease items and signal that processing is finished?",
+      "reference": "It calls q.lease with lease_secs=10, block=True and timeout=2, processes the item and calls q.complete(item).",
+      "evidence": [
+        {
+          "document": "parallel_work_queue",
+          "lines": [
+            80,
+            88
+          ],
+          "start": 2907,
+          "end": 3232
+        }
+      ],
+      "relevant_contexts": [
+        "while not q.empty():\n      item = q.lease(lease_secs=10, block=True, timeout=2) \n      if item is not None:\n        itemstr = item.decode(\"utf-8\")\n        print(\"Working on \" + itemstr)\n        time.sleep(10) # Put your actual work here instead of sleep.\n        q.complete(item)\n      else:\n        print(\"Waiting for work\")"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 42,
+      "domain": "parallel_work_queue",
+      "split": "test",
+      "pilot": false,
+      "category": "explanation",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "Which Docker operations build and publish the job-wq-2 worker image?",
+      "reference": "Build with docker build -t job-wq-2 ., tag it as <username>/job-wq-2 and push that tag to the registry.",
+      "evidence": [
+        {
+          "document": "parallel_work_queue",
+          "lines": [
+            92,
+            99
+          ],
+          "start": 3269,
+          "end": 3494
+        }
+      ],
+      "relevant_contexts": [
+        "Build the image (requires Docker):\n\n    docker build -t job-wq-2 .\n\nPush the image to your registry (replace <username> with your Hub username):\n\n    docker tag job-wq-2 <username>/job-wq-2\n    docker push <username>/job-wq-2"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 43,
+      "domain": "parallel_work_queue",
+      "split": "development",
+      "pilot": true,
+      "category": "multi_hop",
+      "difficulty": "hard",
+      "answerable": true,
+      "question": "How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",
+      "reference": "Up to two Pods work concurrently. Each processes multiple items and exits successfully when the queue is empty.",
+      "evidence": [
+        {
+          "document": "parallel_work_queue",
+          "lines": [
+            110,
+            112
+          ],
+          "start": 3851,
+          "end": 3896
+        },
+        {
+          "document": "parallel_work_queue",
+          "lines": [
+            122,
+            124
+          ],
+          "start": 4093,
+          "end": 4253
+        },
+        {
+          "document": "cronjobs",
+          "lines": [
+            113,
+            119
+          ],
+          "start": 2384,
+          "end": 2490
+        }
+      ],
+      "relevant_contexts": [
+        "name: job-wq-2\n    spec:\n      parallelism: 2",
+        "Note on Parallelism:\nIn this example, each pod works on several items from the queue and then exits. \nWorkers signal the queue is empty by exiting with success.",
+        "Parallelism\n\nControls maximum concurrent Pods:\n\nspec:\n\nparallelism: 3  # Max 3 Pods running simultaneously"
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 44,
+      "domain": "parallel_work_queue",
+      "split": "test",
+      "pilot": false,
+      "category": "factual",
+      "difficulty": "easy",
+      "answerable": true,
+      "question": "What command waits up to five minutes for job-wq-2 to complete?",
+      "reference": "kubectl wait --for=condition=complete --timeout=300s job/job-wq-2.",
+      "evidence": [
+        {
+          "document": "parallel_work_queue",
+          "lines": [
+            135,
+            143
+          ],
+          "start": 4511,
+          "end": 4720
+        }
+      ],
+      "relevant_contexts": [
+        "kubectl describe jobs/job-wq-2\n\nWait for the Job to succeed:\n\n    kubectl wait --for=condition=complete --timeout=300s job/job-wq-2\n\nCheck logs to see the work being done:\n\n    kubectl logs pods/job-wq-2-xxxxx"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 45,
+      "domain": "parallel_work_queue",
+      "split": "development",
+      "pilot": false,
+      "category": "paraphrase",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",
+      "reference": "Run the workers with a ReplicaSet.",
+      "evidence": [
+        {
+          "document": "parallel_work_queue",
+          "lines": [
+            148,
+            151
+          ],
+          "start": 4897,
+          "end": 5099
+        }
+      ],
+      "relevant_contexts": [
+        "If you have a continuous stream of background processing work to run, consider \nrunning your background workers with a ReplicaSet instead.\n\nConsider using a background processing library such as Resque:"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 46,
+      "domain": "pods_autoscale",
+      "split": "development",
+      "pilot": true,
+      "category": "comparison",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "What is the difference between Kubernetes HPA and VPA?",
+      "reference": "HPA adjusts the number of Pods as metrics change. VPA modifies CPU and memory requests and limits for existing Pods.",
+      "evidence": [
+        {
+          "document": "pods_autoscale",
+          "lines": [
+            55,
+            59
+          ],
+          "start": 3256,
+          "end": 3622
+        },
+        {
+          "document": "pods_autoscale",
+          "lines": [
+            228,
+            230
+          ],
+          "start": 6866,
+          "end": 7064
+        }
+      ],
+      "relevant_contexts": [
+        "HPA continuously monitors the specified metrics (e.g., CPU usage, memory usage, custom metrics).\nEvaluating Thresholds:\nIt compares the current metric values against predefined thresholds.\nScaling Pods:\nIf the metric values exceed the thresholds, HPA increases the number of pods. Conversely, if the values drop below the thresholds, it decreases the number of pods.",
+        "What is VPA?\nVertical Pod Autoscaling (VPA)\nadjusts the CPU and memory resource requests and limits for your pods. Instead of adding more pods, VPA modifies the resources allocated to existing pods."
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 47,
+      "domain": "pods_autoscale",
+      "split": "development",
+      "pilot": false,
+      "category": "factual",
+      "difficulty": "easy",
+      "answerable": true,
+      "question": "What kubectl command installs the latest Metrics Server components in the autoscaling guide?",
+      "reference": "kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml",
+      "evidence": [
+        {
+          "document": "pods_autoscale",
+          "lines": [
+            25,
+            27
+          ],
+          "start": 1542,
+          "end": 1767
+        }
+      ],
+      "relevant_contexts": [
+        "kubectl apply\nto download and apply the Components manifest directly from the latest release of the Metrics Server:\n$ kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 48,
+      "domain": "pods_autoscale",
+      "split": "development",
+      "pilot": false,
+      "category": "troubleshooting",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?",
+      "reference": "Check kubectl top nodes and kubectl top pods --all-namespaces for CPU and memory usage.",
+      "evidence": [
+        {
+          "document": "pods_autoscale",
+          "lines": [
+            32,
+            35
+          ],
+          "start": 2067,
+          "end": 2212
+        },
+        {
+          "document": "pods_autoscale",
+          "lines": [
+            37,
+            40
+          ],
+          "start": 2216,
+          "end": 2491
+        }
+      ],
+      "relevant_contexts": [
+        "kube-system\nnamespace:\nkubectl get pods -n kube-system | grep metrics-server\nYou should see pods related to the Metrics Server running and ready.",
+        "Confirm Metrics Collection:\nOnce the Metrics Server is up and running, you can confirm that it’s collecting metrics by querying the API. For example, you can retrieve the CPU and memory usage metrics for nodes and pods:\n$ kubectl top nodes\n$ kubectl top pods --all-namespaces"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 49,
+      "domain": "pods_autoscale",
+      "split": "development",
+      "pilot": false,
+      "category": "explanation",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "How does HPA respond when observed metrics move above or below configured thresholds?",
+      "reference": "It monitors metrics such as CPU, memory or custom metrics, adding Pods above thresholds and reducing the count below them.",
+      "evidence": [
+        {
+          "document": "pods_autoscale",
+          "lines": [
+            53,
+            59
+          ],
+          "start": 3219,
+          "end": 3622
+        }
+      ],
+      "relevant_contexts": [
+        "HPA operates by:\nMonitoring Metrics:\nHPA continuously monitors the specified metrics (e.g., CPU usage, memory usage, custom metrics).\nEvaluating Thresholds:\nIt compares the current metric values against predefined thresholds.\nScaling Pods:\nIf the metric values exceed the thresholds, HPA increases the number of pods. Conversely, if the values drop below the thresholds, it decreases the number of pods."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 50,
+      "domain": "pods_autoscale",
+      "split": "development",
+      "pilot": true,
+      "category": "factual",
+      "difficulty": "easy",
+      "answerable": true,
+      "question": "What replica range and CPU utilization target does the hpa-deploy example specify?",
+      "reference": "One to ten replicas with a 50 percent CPU utilization target.",
+      "evidence": [
+        {
+          "document": "pods_autoscale",
+          "lines": [
+            130,
+            140
+          ],
+          "start": 4892,
+          "end": 5051
+        }
+      ],
+      "relevant_contexts": [
+        "kind: Deployment\nname: hpa-deploy\nminReplicas: 1\nmaxReplicas: 10\nmetrics:\n- type: Resource\nresource:\nname: cpu\ntarget:\ntype: Utilization\naverageUtilization: 50"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 51,
+      "domain": "pods_autoscale",
+      "split": "development",
+      "pilot": false,
+      "category": "boundary",
+      "difficulty": "hard",
+      "answerable": true,
+      "question": "What steps does VPA take from monitoring usage to applying changes?",
+      "reference": "It observes CPU and memory usage, recommends adjustments and can apply changes, typically requiring a Pod restart.",
+      "evidence": [
+        {
+          "document": "pods_autoscale",
+          "lines": [
+            232,
+            238
+          ],
+          "start": 7084,
+          "end": 7417
+        }
+      ],
+      "relevant_contexts": [
+        "VPA operates by:\nMonitoring Resource Usage:\nVPA continuously monitors the CPU and memory usage of the pods.\nRecommending Resources:\nBased on the usage patterns, VPA recommends resource adjustments.\nApplying Changes:\nThe VPA can automatically apply the recommended changes to the pod specifications, typically requiring a pod restart."
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 52,
+      "domain": "pods_autoscale",
+      "split": "test",
+      "pilot": false,
+      "category": "explanation",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "What resource bounds does the example VPA policy give for CPU and memory?",
+      "reference": "CPU ranges from 100m to 200m and memory from 50Mi to 500Mi.",
+      "evidence": [
+        {
+          "document": "pods_autoscale",
+          "lines": [
+            337,
+            344
+          ],
+          "start": 10974,
+          "end": 11156
+        }
+      ],
+      "relevant_contexts": [
+        "minAllowed:\ncpu: 100m\nmemory: 50Mi\nmaxAllowed:\ncpu: 200m\n#maximum vpa will be allocating this many cpus even if demand is higher.\nmemory: 500Mi\ncontrolledResources: [\"cpu\", \"memory\"]"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 53,
+      "domain": "pods_autoscale",
+      "split": "test",
+      "pilot": false,
+      "category": "comparison",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "How do VPA Off and Initial modes differ?",
+      "reference": "Off provides recommendations only. Initial assigns requests at Pod creation and leaves them unchanged afterward.",
+      "evidence": [
+        {
+          "document": "pods_autoscale",
+          "lines": [
+            345,
+            349
+          ],
+          "start": 11157,
+          "end": 11422
+        }
+      ],
+      "relevant_contexts": [
+        "There are multiple valid options for updateMode in VPA. They are:\nOff\n— VPA will only provide the recommendations, and it will not automatically change resource requirements.\nInitial\n— VPA only assigns resource requests on pod creation and never changes them later."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 54,
+      "domain": "pods_autoscale",
+      "split": "test",
+      "pilot": false,
+      "category": "troubleshooting",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "In which VPA mode are existing Pods evicted and recreated to update requests, while new Pods get requests at creation?",
+      "reference": "Recreate.",
+      "evidence": [
+        {
+          "document": "pods_autoscale",
+          "lines": [
+            345,
+            351
+          ],
+          "start": 11157,
+          "end": 11551
+        }
+      ],
+      "relevant_contexts": [
+        "There are multiple valid options for updateMode in VPA. They are:\nOff\n— VPA will only provide the recommendations, and it will not automatically change resource requirements.\nInitial\n— VPA only assigns resource requests on pod creation and never changes them later.\nRecreate\n— VPA assigns resource requests on pod creation time and updates them on existing pods by evicting and recreating them."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 55,
+      "domain": "paging",
+      "split": "development",
+      "pilot": true,
+      "category": "factual",
+      "difficulty": "easy",
+      "answerable": true,
+      "question": "Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?",
+      "reference": "In CPUID.80000008H EAX, bits 15:8 report linear width and bits 7:0 report physical width.",
+      "evidence": [
+        {
+          "document": "paging",
+          "lines": [
+            168,
+            175
+          ],
+          "start": 13021,
+          "end": 13633,
+          "page": [
+            12
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "IA-32e paging does not use all 64 linear-address bits because processors limit the size \nof linear addresses. This limit is enumerated by the CPUID instruction. Specifically, \nCPUID.80000008H:EAX[bits 15:8] enumerates the number of linear-address bits (the \nmaximum linear-address width) supported by the processor. Existing processors \nenumerate this value as 48.\nNote: Processors also limit the size of physical addresses and enumerate the limit using \nCPUID. CPUID.80000008H:EAX[bits 7:0] enumerates the number of physical-address \nbits supported by the processor, the maximum physical-address width. Existing"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 56,
+      "domain": "paging",
+      "split": "development",
+      "pilot": false,
+      "category": "explanation",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "How does the four-level IA-32e page walk select entries for a 4-KByte page?",
+      "reference": "It starts from the physical root address in CR3 and consumes bits 47:12 in nine-bit groups, one group per level.",
+      "evidence": [
+        {
+          "document": "paging",
+          "lines": [
+            222,
+            226
+          ],
+          "start": 14824,
+          "end": 15217,
+          "page": [
+            13
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "The processor performs IA-32e paging by traversing a 4-level hierarchy of paging \nstructures whose root structure resides at the physical address in control register \nCR3. Each paging structure is 4-KBytes in size and comprises 512 8-byte entries. The \nprocessor uses the upper 36 bits of a linear address (bits 47:12), 9 bits at a time, to \nselect paging-structure entries from the hierarchy."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 57,
+      "domain": "paging",
+      "split": "development",
+      "pilot": false,
+      "category": "paraphrase",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "If the four-level translation stops one or two levels early, what larger page sizes can result?",
+      "reference": "2-MByte or 1-GByte pages.",
+      "evidence": [
+        {
+          "document": "paging",
+          "lines": [
+            227,
+            229
+          ],
+          "start": 15218,
+          "end": 15477,
+          "page": [
+            13
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "Note: Figure 1-1 illustrates the translation of a linear address to a 4-KByte page. The paging \nprocess can be configured so that the translation of some linear addresses stops one or \ntwo levels earlier, translating instead to 2-MByte pages or 1-GByte pages."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 58,
+      "domain": "paging",
+      "split": "development",
+      "pilot": true,
+      "category": "multi_hop",
+      "difficulty": "hard",
+      "answerable": true,
+      "question": "What does the fifth paging level use the extra nine address bits for, and which bits are they?",
+      "reference": "Linear address bits 56:48 select a PML5 entry. They supply bits 11:3 of the entry address.",
+      "evidence": [
+        {
+          "document": "paging",
+          "lines": [
+            303,
+            305
+          ],
+          "start": 20724,
+          "end": 20990,
+          "page": [
+            15
+          ]
+        },
+        {
+          "document": "paging",
+          "lines": [
+            409,
+            415
+          ],
+          "start": 28041,
+          "end": 28407,
+          "page": [
+            17
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "paging structures. Because the process is otherwise unmodified, 5-level paging extends \nthe processor’s linear-address width to 57 bits. (The additional 9 bits are used to select \nan entry from the fifth level of the hierarchy.) For clarity, the paging mode formerly",
+        "• Translation begins by identifying a 4-KByte naturally aligned PML5 table. It is \nlocated at the physical address specified in bits 51:12 of CR3. A PML5 table \ncomprises 512 64-bit entries (PML5Es). A PML5E is selected using the physical \naddress defined as follows.\n— Bits 51:12 are from CR3.\n— Bits 11:3 are bits 56:48 of the linear address.\n— Bits 2:0 are all 0."
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 59,
+      "domain": "paging",
+      "split": "test",
+      "pilot": false,
+      "category": "explanation",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "When does CR4.LA57 select five-level paging, and what effect does it have outside IA-32e mode?",
+      "reference": "Inside IA-32e mode a set LA57 selects five levels and a clear bit selects four. Outside that mode LA57 has no effect on paging.",
+      "evidence": [
+        {
+          "document": "paging",
+          "lines": [
+            356,
+            358
+          ],
+          "start": 24459,
+          "end": 24671,
+          "page": [
+            16
+          ]
+        },
+        {
+          "document": "paging",
+          "lines": [
+            363,
+            364
+          ],
+          "start": 24928,
+          "end": 25057,
+          "page": [
+            16
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "CR4.LA57[bit 12].1 A logical processor in IA-32e mode (IA32_EFER.LMA = 1) uses 5-\nlevel paging if CR4.LA57 = 1. Outside of IA-32e mode (IA32_EFER.LMA = 0), the value \nof CR4.LA57 does not affect paging operation.",
+        "• If IA32_EFER.LMA = 1 and CR4.LA57 = 0, 4-level paging is used.\n• If IA32_EFER.LMA = 1 and CR4.LA57 = 1, 5-level paging is used."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 60,
+      "domain": "paging",
+      "split": "test",
+      "pilot": false,
+      "category": "troubleshooting",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "Why would a MOV CR that toggles LA57 while IA-32e is active fault?",
+      "reference": "Software may change LA57 only outside IA-32e mode. Changing it inside that mode causes a general-protection exception.",
+      "evidence": [
+        {
+          "document": "paging",
+          "lines": [
+            372,
+            374
+          ],
+          "start": 25397,
+          "end": 25596,
+          "page": [
+            16
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "The processor allows software to modify CR4.LA57 only outside of IA-32e mode. In \nIA-32e mode, an attempt to modify CR4.LA57 using the MOV CR instruction causes a \ngeneral-protection exception (#GP)."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 61,
+      "domain": "paging",
+      "split": "test",
+      "pilot": false,
+      "category": "factual",
+      "difficulty": "easy",
+      "answerable": true,
+      "question": "What makes an address 57-bit canonical, and are 48-bit canonical addresses included?",
+      "reference": "Bits 63:56 must all agree. Every 48-bit canonical address also qualifies.",
+      "evidence": [
+        {
+          "document": "paging",
+          "lines": [
+            391,
+            392
+          ],
+          "start": 26702,
+          "end": 26858,
+          "page": [
+            17
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "Similarly, an address is 57-bit canonical if bits 63:56 of the address are identical. Any \nlinear address is that 48-bit canonical is also 57-bit canonical."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 62,
+      "domain": "paging",
+      "split": "development",
+      "pilot": false,
+      "category": "factual",
+      "difficulty": "easy",
+      "answerable": true,
+      "question": "How large a linear address space can five-level paging access at one time according to Intel?",
+      "reference": "Up to 128 PBytes using 57-bit linear addresses.",
+      "evidence": [
+        {
+          "document": "paging",
+          "lines": [
+            402,
+            404
+          ],
+          "start": 27489,
+          "end": 27730,
+          "page": [
+            17
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "memory paging structures. Because 5-level paging increases the linear-address width \nto 57 bits (from the 48 bits supported by 4-level paging), 5-level paging allows up to \n128 PBytes of linear-address space to be accessed at any given time."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 63,
+      "domain": "numa",
+      "split": "development",
+      "pilot": false,
+      "category": "explanation",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "Why can access to coherent remote memory on a NUMA machine still take longer?",
+      "reference": "Remote access passes through the interconnect, adding latency compared with the local memory bus.",
+      "evidence": [
+        {
+          "document": "numa",
+          "lines": [
+            88,
+            92
+          ],
+          "start": 6270,
+          "end": 6754,
+          "page": [
+            4
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "In a NUMA system, each CPU can access local and remote memory. Local memory is located in the same node as\nthe CPU and provides very low memory access latency. Remote memory is located in a different node and must be\naccessed through the interconnect. From the software point of view, this remote memory can be used in the same\nway as local memory; it is fully cache coherent. Accessing it takes longer because the interconnect adds more\nlatency than the local memory bus of the node."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 64,
+      "domain": "numa",
+      "split": "development",
+      "pilot": true,
+      "category": "boundary",
+      "difficulty": "hard",
+      "answerable": true,
+      "question": "How can interleaving help a large streaming memory access on a NUMA system?",
+      "reference": "Consecutive pages come from different nodes, allowing their memory controllers to contribute bandwidth in parallel.",
+      "evidence": [
+        {
+          "document": "numa",
+          "lines": [
+            134,
+            141
+          ],
+          "start": 10202,
+          "end": 10989,
+          "page": [
+            6
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "Using node local memory has the best latency. To get more bandwidth, the memory controllers of multiple nodes\ncan be used in parallel. This is similar to how RAID can improve disk I/O performance by spreading I/O operations\nover multiple hard disks. NUMA API can use the MMU (Memory Management Unit) in the CPU to interleave blocks of\nmemory from different memory controllers. This means that each consecutive page1 in such a mapping comes from\na different node. \nWhen an application does a large streaming memory access to such an interleaved area, the bandwidth of the\nmemory controllers of multiple nodes is combined. How well this works depends on the NUMA architecture, in\nparticular on the performance of the interconnect and the latency difference between local and remote memory."
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 65,
+      "domain": "numa",
+      "split": "development",
+      "pilot": false,
+      "category": "troubleshooting",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?",
+      "reference": "Disable node interleaving in the BIOS or firmware to use NUMA policy.",
+      "evidence": [
+        {
+          "document": "numa",
+          "lines": [
+            143,
+            147
+          ],
+          "start": 11067,
+          "end": 11623,
+          "page": [
+            6
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "Some NUMA systems, like AMD Opteron, can be configured by firmware to interleave all memory across all nodes\non a page basis. This is called node interleaving. Node interleaving is similar to the interleaving mode offered by\nthe NUMA API, but they differ in important ways. Node interleaving applies to all memory. NUMA API interleaving\ncan be configured for each process or thread individually. If node interleaving is enabled by firmware, the NUMA\npolicy is disabled. To use NUMA policy, node interleaving always must be disabled in the BIOS or firmware."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 66,
+      "domain": "numa",
+      "split": "test",
+      "pilot": false,
+      "category": "paraphrase",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "If I can modify an application, which higher-level Linux NUMA interface is recommended, and what can an administrator use if I cannot?",
+      "reference": "Use libnuma in the application or numactl to set policy without modifying it.",
+      "evidence": [
+        {
+          "document": "numa",
+          "lines": [
+            155,
+            161
+          ],
+          "start": 11925,
+          "end": 12630,
+          "page": [
+            7
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "NUMA policy is provided by the combined effort of several subsystems. The kernel manages the memory policy for\nprocesses or specific memory mappings. This kernel can be controlled by three new system calls. There is a user\nspace shared library called libnuma that can be called from applications. libnuma is the recommended API for\nNUMA policy in programs. It offers a more user-friendly and abstracted interface than using the system calls\ndirectly. This paper only describes this higher level interface. When the application should not be modified, the\nadministrator can set some policy using the numactl command line utility. This is less flexible than controlling\npolicy from the application directly."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 67,
+      "domain": "numa",
+      "split": "test",
+      "pilot": false,
+      "category": "boundary",
+      "difficulty": "hard",
+      "answerable": true,
+      "question": "Which NUMA utility collects allocation statistics, and which demonstrates policy effects?",
+      "reference": "numastat collects statistics and numademo demonstrates policies.",
+      "evidence": [
+        {
+          "document": "numa",
+          "lines": [
+            162,
+            165
+          ],
+          "start": 12631,
+          "end": 12992,
+          "page": [
+            7
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "The user libraries and applications are included in the numactl RPM, part of SUSE LINUX Enterprise Server 92. In\naddition, the package has some utility programs like numastat to collect statistics about the memory allocation\nand numademo to show the effect of different policies on the system. The package also contains man pages for all\nfunctions and programs."
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 68,
+      "domain": "numa",
+      "split": "development",
+      "pilot": false,
+      "category": "comparison",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?",
+      "reference": "Bind fails when the specified nodes cannot supply memory. Preferred can fall back to other nodes.",
+      "evidence": [
+        {
+          "document": "numa",
+          "lines": [
+            174,
+            181
+          ],
+          "start": 13312,
+          "end": 13941,
+          "page": [
+            8
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "default Allocate on the local node (the node the thread is running on)\nbind Allocate on a specific set of nodes \ninterleave Interleave memory allocations on a set of nodes \npreferred Try to allocate on a node first\nThe difference between bind and preferred is that bind fails when the memory cannot be allocated on the\nspecified nodes; whereas, preferred falls back to other nodes. Using bind can lead to earlier memory shortages\nand delays due to swapping. In libnuma, preferred and bind are combined and can be changed per thread with the\nnuma_set_strict libnuma function. The default is the more flexible preferred allocation."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 69,
+      "domain": "numa",
+      "split": "test",
+      "pilot": false,
+      "category": "multi_hop",
+      "difficulty": "hard",
+      "answerable": true,
+      "question": "A child inherits a NUMA process policy at fork. If a region also has a policy, which wins and how long does a shared-memory region policy last?",
+      "reference": "The child inherits the process policy, but the region policy has higher priority. For shared memory it persists until the segment or file is deleted.",
+      "evidence": [
+        {
+          "document": "numa",
+          "lines": [
+            182,
+            185
+          ],
+          "start": 13942,
+          "end": 14377,
+          "page": [
+            8
+          ]
+        },
+        {
+          "document": "numa",
+          "lines": [
+            186,
+            190
+          ],
+          "start": 14380,
+          "end": 14915,
+          "page": [
+            8
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "Policies can be set per process (process policy) or per memory region. Children inherit the process policy of the\nparent on fork. The process policy is applied to all memory allocations made in the context of the process.This\nincludes internal kernel allocations made in system calls and the file cache. Interrupts always allocate on the\ncurrent node. The process policy always applies when a page of memory is allocated by the kernel.",
+        "Policies set per memory region, also called VMA policies3, allow a process to set a policy for a block of memory in\nits address space. Memory region policies have a higher priority than the process policy. The main advantage of\nmemory region policies is that they can be set up before an allocation happens. Currently they are only supported\nfor anonymous process memory, SYSV shared memory, shmem and tmpfs mappings, and hugetlbfs files. The region\npolicy for shared memory persists until the shared memory segment or file is deleted."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 70,
+      "domain": "numa",
+      "split": "development",
+      "pilot": false,
+      "category": "explanation",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",
+      "reference": "The CPU binding selects all CPUs of node 0 by node number. Allocations are restricted to nodes 0 and 1.",
+      "evidence": [
+        {
+          "document": "numa",
+          "lines": [
+            198,
+            200
+          ],
+          "start": 15280,
+          "end": 15505,
+          "page": [
+            9
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "numactl --cpubind=0 --membind=0,1 program \nRun the program on the CPUs of node 0 and only allocate memory from node 0 or 1. cpubind uses node numbers,\nnot CPU numbers. On a system with multiple CPUs per node, this can differ."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 71,
+      "domain": "database",
+      "split": "development",
+      "pilot": false,
+      "category": "factual",
+      "difficulty": "easy",
+      "answerable": true,
+      "question": "Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?",
+      "reference": "Star and snowflake schemas.",
+      "evidence": [
+        {
+          "document": "database",
+          "lines": [
+            45,
+            47
+          ],
+          "start": 2217,
+          "end": 2462,
+          "page": [
+            3
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "extensions to enable decision tree classifiers (Sattler & Dunemann, 2001). OLAP cube \ndefinition is routinely accomplished via the data definition language (DDL) facilities of \nSQL by specifying either a star or snowflake schema (Kimball, 1996)."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 72,
+      "domain": "database",
+      "split": "test",
+      "pilot": false,
+      "category": "boundary",
+      "difficulty": "hard",
+      "answerable": true,
+      "question": "How are the attributes and members of a mathematical relation represented in a database table?",
+      "reference": "Columns represent attributes and records represent members of the relation.",
+      "evidence": [
+        {
+          "document": "database",
+          "lines": [
+            57,
+            60
+          ],
+          "start": 2907,
+          "end": 3185,
+          "page": [
+            3,
+            4
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "model a database table is a representation of a mathematical relation, that is, a set of \nitems that share certain characteristics or attributes. Here, each table column represents an \n\nattribute of the relation and each record in the table represents a member of this relation."
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 73,
+      "domain": "database",
+      "split": "development",
+      "pilot": false,
+      "category": "boundary",
+      "difficulty": "hard",
+      "answerable": true,
+      "question": "What table and strict spending cutoff appear in the store owner's sample customer query?",
+      "reference": "CUSTOMER_TABLE is filtered on TOTAL_SPENT greater than $100.",
+      "evidence": [
+        {
+          "document": "database",
+          "lines": [
+            72,
+            76
+          ],
+          "start": 3848,
+          "end": 4136,
+          "page": [
+            4
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "consider the fact that the store owner might be interested in finding out which customers \nspent more than $100 at the store.  The following query returns all the customers from the \nabove customer table that spent more than $100: \n \nSELECT * FROM CUSTOMER_TABLE WHERE TOTAL_SPENT > $100;"
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 74,
+      "domain": "database",
+      "split": "development",
+      "pilot": true,
+      "category": "troubleshooting",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?",
+      "reference": "It produces models that summarize underlying records into understandable, actionable information.",
+      "evidence": [
+        {
+          "document": "database",
+          "lines": [
+            97,
+            100
+          ],
+          "start": 5111,
+          "end": 5421,
+          "page": [
+            5
+          ]
+        },
+        {
+          "document": "database",
+          "lines": [
+            101,
+            106
+          ],
+          "start": 5423,
+          "end": 5937,
+          "page": [
+            5
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "database will most likely produce a result set containing a very large number of \ncustomers and not much can be learned from this query except for the fact that a large \nnumber of customers spent more than $100 at the store. Our innate analytical capabilities \nare quickly overwhelmed by large volumes of data.",
+        "This is where differences between querying a database and mining a database \nsurface.  In contrast to a query which simply returns the data that fulfills certain \nconstraints, data mining constructs models of the data in question.  The models can be \nviewed as high level summaries of the underlying data and are in most cases more useful \nthan the raw data, since in a business sense they usually represent understandable and \nactionable items (Berry & Linoff, 2004).  Depending on the questions of interest, data"
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 75,
+      "domain": "database",
+      "split": "development",
+      "pilot": false,
+      "category": "paraphrase",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?",
+      "reference": "Association rules for market basket analysis.",
+      "evidence": [
+        {
+          "document": "database",
+          "lines": [
+            106,
+            108
+          ],
+          "start": 5851,
+          "end": 6117,
+          "page": [
+            5
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "actionable items (Berry & Linoff, 2004).  Depending on the questions of interest, data \nmining models can take on very different forms. They include decision trees and decision \nrules for classification tasks, association rules for market basket analysis, as well as"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 76,
+      "domain": "database",
+      "split": "test",
+      "pilot": false,
+      "category": "multi_hop",
+      "difficulty": "hard",
+      "answerable": true,
+      "question": "Why can SQL for quarterly sales totals be slow on normalized tables, and how do cubes make exploration faster?",
+      "reference": "Computing aggregates can require complex joins and repeated full scans. Cube segments hold precomputed query results that can be inspected interactively.",
+      "evidence": [
+        {
+          "document": "database",
+          "lines": [
+            155,
+            164
+          ],
+          "start": 8778,
+          "end": 9434,
+          "page": [
+            8
+          ]
+        },
+        {
+          "document": "database",
+          "lines": [
+            189,
+            193
+          ],
+          "start": 10801,
+          "end": 11231,
+          "page": [
+            10
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "From a user perspective it might be interesting to ask some of the following \nquestions:  \n• How much did sales unit A earn in January?   \n• How much did sales unit B earn in February?   \n• What was their combined sales amount for the first quarter?   \nEven though it is possible to extract this information with standard SQL queries from our \ndatabase, the normalized nature of the database makes the formulation of the appropriate \nSQL queries very difficult.  Furthermore, the query process is likely to be slow due to the \nfact that it must perform complex joins and multiple scans of entire database tables in \norder to compute the desired aggregates.",
+        "Data cubes can be seen as a compact representation of pre-computed query resultsi. \nEssentially, each segment in a data cube represents a pre-computed query result to a \nparticular query within a given star schema. The efficiency of cube querying allows the \nuser to interactively move from one segment in the cube to another enabling the \ninspection of query results in real time.  Cube querying also allows the user to group and"
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 77,
+      "domain": "database",
+      "split": "test",
+      "pilot": false,
+      "category": "factual",
+      "difficulty": "easy",
+      "answerable": true,
+      "question": "Match the cube operations of grouping, ungrouping and projecting segments to their OLAP names.",
+      "reference": "Grouping is roll-up, ungrouping is drill-down and projection onto dimensions is slice-and-dice.",
+      "evidence": [
+        {
+          "document": "database",
+          "lines": [
+            193,
+            196
+          ],
+          "start": 11141,
+          "end": 11493,
+          "page": [
+            10
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "inspection of query results in real time.  Cube querying also allows the user to group and \nungroup segments, as well as project segments onto given dimensions. This corresponds \nto such OLAP operations as roll-ups, drill-downs, and slice-and-dice, respectively (Gray, \nBosworth, Layman, & Pirahesh, 1997).  These specialized operations in turn provide"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 78,
+      "domain": "database",
+      "split": "development",
+      "pilot": false,
+      "category": "explanation",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "Why does the author decline to classify OLAP itself as data mining?",
+      "reference": "OLAP evaluates pre-aggregated query results in real time. Data mining builds models and returns actionable rules.",
+      "evidence": [
+        {
+          "document": "database",
+          "lines": [
+            214,
+            220
+          ],
+          "start": 12124,
+          "end": 12733,
+          "page": [
+            11
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "Is OLAP data mining?  As we have seen, OLAP is enabled by a change to the data \ndefinition of a relational database in such a way that it allows for the pre-computation of \ncertain query results.  OLAP itself is a way to look at these pre-aggregated query results \nin real time.  However, OLAP itself is still simply a way to evaluate queries which is \ndifferent from building models of the data as in data mining.  Therefore, from a technical \npoint of view we cannot consider OLAP to be data mining.  Where data mining tools \nmodel data and return actionable rules, OLAP allows users to compare and contrast"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 79,
+      "domain": "svm",
+      "split": "development",
+      "pilot": false,
+      "category": "paraphrase",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "In the SVM beginner workflow, what follows scaling through the final test?",
+      "reference": "Consider an RBF kernel, select C and gamma by cross-validation, train on the full training set with the selected values, then test.",
+      "evidence": [
+        {
+          "document": "svm",
+          "lines": [
+            79,
+            85
+          ],
+          "start": 3782,
+          "end": 4103,
+          "page": [
+            3
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "We propose that beginners try the following procedure ﬁrst:\n• Transform data to the format of an SVM package\n• Conduct simple scaling on the data\n• Consider the RBF kernel K(x, y) = e−γ‖x−y‖2\n• Use cross-validation to ﬁnd the best parameter C and γ\n• Use the best parameter C and γ to train the whole training set5\n• Test"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 80,
+      "domain": "svm",
+      "split": "development",
+      "pilot": true,
+      "category": "boundary",
+      "difficulty": "hard",
+      "answerable": true,
+      "question": "How should I turn a three-valued color category into inputs accepted by the SVM guide?",
+      "reference": "Represent it with three numeric indicators. Set one to 1 and the others to 0.",
+      "evidence": [
+        {
+          "document": "svm",
+          "lines": [
+            89,
+            93
+          ],
+          "start": 4212,
+          "end": 4626,
+          "page": [
+            3
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "SVM requires that each data instance is represented as a vector of real numbers.\nHence, if there are categorical attributes, we ﬁrst have to convert them into numeric\ndata. We recommend using m numbers to represent an m-category attribute. Only\none of the m numbers is one, and others are zero. For example, a three-category\nattribute such as {red, green, blue} can be represented as (0,0,1), (0,1,0), and (1,0,0)."
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 81,
+      "domain": "svm",
+      "split": "test",
+      "pilot": false,
+      "category": "troubleshooting",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "My SVM features have very different numeric ranges. What problems does scaling address and what intervals are suggested?",
+      "reference": "Scaling reduces domination by large-range features and numerical difficulties. Scale linearly to [-1, 1] or [0, 1].",
+      "evidence": [
+        {
+          "document": "svm",
+          "lines": [
+            103,
+            108
+          ],
+          "start": 5121,
+          "end": 5594,
+          "page": [
+            4
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "ply to SVM. The main advantage of scaling is to avoid attributes in greater numeric\nranges dominating those in smaller numeric ranges. Another advantage is to avoid\nnumerical diﬃculties during the calculation. Because kernel values usually depend on\nthe inner products of feature vectors, e.g. the linear kernel and the polynomial ker-\nnel, large attribute values might cause numerical problems. We recommend linearly\nscaling each attribute to the range [−1, +1] or [0, 1]."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 82,
+      "domain": "svm",
+      "split": "test",
+      "pilot": false,
+      "category": "factual",
+      "difficulty": "easy",
+      "answerable": true,
+      "question": "Training values from -10 to 10 were mapped to -1 to 1. In the guide's example, where do test values from -11 to 8 map?",
+      "reference": "Use the same transformation, giving -1.1 to 0.8.",
+      "evidence": [
+        {
+          "document": "svm",
+          "lines": [
+            109,
+            112
+          ],
+          "start": 5595,
+          "end": 5931,
+          "page": [
+            4
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "Of course we have to use the same method to scale both training and testing\ndata. For example, suppose that we scaled the ﬁrst attribute of training data from\n[−10, +10] to [−1, +1]. If the ﬁrst attribute of testing data lies in the range [−11, +8],\nwe must scale the testing data to [−1.1, +0.8]. See Appendix B for some real examples."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 83,
+      "domain": "svm",
+      "split": "development",
+      "pilot": false,
+      "category": "multi_hop",
+      "difficulty": "hard",
+      "answerable": true,
+      "question": "Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",
+      "reference": "RBF maps samples nonlinearly into a higher-dimensional space. With very many features the linear kernel may suffice.",
+      "evidence": [
+        {
+          "document": "svm",
+          "lines": [
+            118,
+            120
+          ],
+          "start": 6132,
+          "end": 6390,
+          "page": [
+            4
+          ]
+        },
+        {
+          "document": "svm",
+          "lines": [
+            135,
+            137
+          ],
+          "start": 7219,
+          "end": 7410,
+          "page": [
+            5
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "In general, the RBF kernel is a reasonable ﬁrst choice. This kernel nonlinearly maps\nsamples into a higher dimensional space so it, unlike the linear kernel, can handle the\ncase when the relation between class labels and attributes is nonlinear. Furthermore,",
+        "There are some situations where the RBF kernel is not suitable. In particular,\nwhen the number of features is very large, one may just use the linear kernel. We\ndiscuss details in Appendix C."
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 84,
+      "domain": "svm",
+      "split": "development",
+      "pilot": false,
+      "category": "explanation",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "How does v-fold cross-validation produce one prediction per training instance?",
+      "reference": "Split the set into v equal subsets and hold out each in turn while training on the other v minus one. Each instance is tested once.",
+      "evidence": [
+        {
+          "document": "svm",
+          "lines": [
+            149,
+            152
+          ],
+          "start": 8243,
+          "end": 8579,
+          "page": [
+            5
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "In v-fold cross-validation, we ﬁrst divide the training set into v subsets of equal\nsize. Sequentially one subset is tested using the classiﬁer trained on the remaining\nv− 1 subsets. Thus, each instance of the whole training set is predicted once so the\ncross-validation accuracy is the percentage of data which are correctly classiﬁed."
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 85,
+      "domain": "svm",
+      "split": "development",
+      "pilot": false,
+      "category": "multi_hop",
+      "difficulty": "hard",
+      "answerable": true,
+      "question": "How is the winning SVM grid-search pair selected, and why can the search run in parallel?",
+      "reference": "Choose the C and gamma pair with the highest cross-validation accuracy. The pairs can be evaluated independently.",
+      "evidence": [
+        {
+          "document": "svm",
+          "lines": [
+            161,
+            164
+          ],
+          "start": 9230,
+          "end": 9547,
+          "page": [
+            5
+          ]
+        },
+        {
+          "document": "svm",
+          "lines": [
+            183,
+            185
+          ],
+          "start": 10458,
+          "end": 10671,
+          "page": [
+            6
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "We recommend a “grid-search” on C and γ using cross-validation. Various pairs\nof (C,γ) values are tried and the one with the best cross-validation accuracy is\npicked. We found that trying exponentially growing sequences of C and γ is a\npractical method to identify good parameters (for example, C = 2−5, 2−3,..., 215,",
+        "parameters. Furthermore, the grid-search can be easily parallelized because each\n(C,γ) is independent. Many of advanced methods are iterative processes, e.g. walking\nalong a path, which can be hard to parallelize."
+      ],
+      "baseline_single_chunk_covers_evidence": false,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 86,
+      "domain": "svm",
+      "split": "development",
+      "pilot": false,
+      "category": "factual",
+      "difficulty": "easy",
+      "answerable": true,
+      "question": "In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",
+      "reference": "The coarse grid reached 77.5 percent and the finer search reached 77.6 percent.",
+      "evidence": [
+        {
+          "document": "svm",
+          "lines": [
+            193,
+            198
+          ],
+          "start": 10918,
+          "end": 11424,
+          "page": [
+            8
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "using a coarse grid ﬁrst. After identifying a “better” region on the grid, a ﬁner grid\nsearch on that region can be conducted. To illustrate this, we do an experiment on\nthe problem german from the Statlog collection (Michie et al., 1994). After scaling\nthis set, we ﬁrst use a coarse grid (Figure 2) and ﬁnd that the best (C,γ) is (23, 2−5)\nwith the cross-validation rate 77.5%. Next we conduct a ﬁner grid search on the\nneighborhood of (23, 2−5) (Figure 3) and obtain a better cross-validation rate 77.6%"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 87,
+      "domain": "latex",
+      "split": "development",
+      "pilot": true,
+      "category": "paraphrase",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "How do I insert a short mathematical expression into a line of LaTeX prose?",
+      "reference": "Enclose it in dollar signs.",
+      "evidence": [
+        {
+          "document": "latex",
+          "lines": [
+            19,
+            23
+          ],
+          "start": 912,
+          "end": 1154,
+          "page": [
+            1
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "Inline mathematical expressions\nInline expressions occur in the middle of a sentence. To\nproduce an inline expression, place the math expression\nbetween dollar signs ($). For example, typing\n$90^{\\circ}$ is the same as $\\frac{\\pi}{2}$ radians"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 88,
+      "domain": "latex",
+      "split": "test",
+      "pilot": false,
+      "category": "factual",
+      "difficulty": "easy",
+      "answerable": true,
+      "question": "According to the quick guide, where should the image file go and what should I omit to keep it full-sized?",
+      "reference": "Put it beside the .tex file at compilation and omit the optional [width=.5in] setting.",
+      "evidence": [
+        {
+          "document": "latex",
+          "lines": [
+            49,
+            54
+          ],
+          "start": 1890,
+          "end": 2156,
+          "page": [
+            1
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "You can put images (pdf, png, jpg, or gif) in your document.\nThey need to be in the same location as your .tex ﬁle when\nyou compile the document. Omit [width=.5in] if you want\nthe image to be full-sized.\n\\begin{figure}[ht]\n\\includegraphics[width=.5in]{imagename.jpg}"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 89,
+      "domain": "latex",
+      "split": "development",
+      "pilot": false,
+      "category": "explanation",
+      "difficulty": "medium",
+      "answerable": true,
+      "question": "Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",
+      "reference": "Use \\mathbf for bold math, \\mathbb for blackboard bold and \\text for ordinary text.",
+      "evidence": [
+        {
+          "document": "latex",
+          "lines": [
+            61,
+            66
+          ],
+          "start": 2346,
+          "end": 2684,
+          "page": [
+            1
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "Your math can contain boldface, R (\\mathbf{R}), or\nblackboard bold, R (\\mathbb{R}). You may want to used these\nto express the sets of real numbers (R or R), integers (Z or Z),\nrational numbers (Q or Q), and natural numbers (N or N).\nTo have text appear in a math expression use \\text.\n(0,1]=\\{x\\in\\mathbb{R}:x>0\\text{ and }x\\le 1\\} yields"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 90,
+      "domain": "latex",
+      "split": "development",
+      "pilot": false,
+      "category": "factual",
+      "difficulty": "easy",
+      "answerable": true,
+      "question": "Which environments does the LaTeX guide use for unordered and ordered lists?",
+      "reference": "itemize for unordered lists and enumerate for ordered lists.",
+      "evidence": [
+        {
+          "document": "latex",
+          "lines": [
+            110,
+            118
+          ],
+          "start": 3891,
+          "end": 4035,
+          "page": [
+            1
+          ]
+        },
+        {
+          "document": "latex",
+          "lines": [
+            121,
+            127
+          ],
+          "start": 4056,
+          "end": 4130,
+          "page": [
+            1
+          ]
+        }
+      ],
+      "relevant_contexts": [
+        "You can produce ordered and unordered lists.\ndescription command output\nunordered list\n\\begin{itemize}\n\\item\nThing 1\n\\item\nThing 2\n\\end{itemize}",
+        "ordered list\n\\begin{enumerate}\n\\item\nThing 1\n\\item\nThing 2\n\\end{enumerate}"
+      ],
+      "baseline_single_chunk_covers_evidence": true,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 91,
+      "domain": "architecture",
+      "split": "development",
+      "pilot": true,
+      "category": "unanswerable",
+      "difficulty": "hard",
+      "answerable": false,
+      "question": "What availability SLA does the architecture deck guarantee for the Kubernetes API server?",
+      "reference": "The deck describes the API server but gives no guaranteed availability percentage.",
+      "evidence": [],
+      "relevant_contexts": [],
+      "baseline_single_chunk_covers_evidence": null,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 92,
+      "domain": "cronjobs",
+      "split": "test",
+      "pilot": false,
+      "category": "unanswerable",
+      "difficulty": "hard",
+      "answerable": false,
+      "question": "What is the measured average runtime of the production database-backup CronJob over the last 30 days?",
+      "reference": "The manifest describes scheduling and limits without a 30-day runtime measurement.",
+      "evidence": [],
+      "relevant_contexts": [],
+      "baseline_single_chunk_covers_evidence": null,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 93,
+      "domain": "job_management",
+      "split": "development",
+      "pilot": false,
+      "category": "unanswerable",
+      "difficulty": "hard",
+      "answerable": false,
+      "question": "How many Databricks billing units were consumed by the example job with ID 478701692316314?",
+      "reference": "The example shows job settings without usage or billing totals.",
+      "evidence": [],
+      "relevant_contexts": [],
+      "baseline_single_chunk_covers_evidence": null,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 94,
+      "domain": "monitor_job",
+      "split": "development",
+      "pilot": false,
+      "category": "unanswerable",
+      "difficulty": "hard",
+      "answerable": false,
+      "question": "Which exact Docker Engine version was used to start Minikube in the monitoring lab?",
+      "reference": "The lab identifies the driver without specifying a Docker Engine release.",
+      "evidence": [],
+      "relevant_contexts": [],
+      "baseline_single_chunk_covers_evidence": null,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 95,
+      "domain": "parallel_work_queue",
+      "split": "development",
+      "pilot": true,
+      "category": "unanswerable",
+      "difficulty": "hard",
+      "answerable": false,
+      "question": "What measured throughput in items per second did the Redis work queue achieve with 16 workers?",
+      "reference": "The walkthrough gives no 16-worker throughput benchmark.",
+      "evidence": [],
+      "relevant_contexts": [],
+      "baseline_single_chunk_covers_evidence": null,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 96,
+      "domain": "pods_autoscale",
+      "split": "test",
+      "pilot": false,
+      "category": "unanswerable",
+      "difficulty": "hard",
+      "answerable": false,
+      "question": "What p99 HTTP response latency was measured during the nginx HPA load test?",
+      "reference": "The autoscaling walkthrough gives no p99 response latency measurement.",
+      "evidence": [],
+      "relevant_contexts": [],
+      "baseline_single_chunk_covers_evidence": null,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 97,
+      "domain": "paging",
+      "split": "test",
+      "pilot": false,
+      "category": "unanswerable",
+      "difficulty": "hard",
+      "answerable": false,
+      "question": "What percentage slowdown does Intel measure for five-level versus four-level paging on PostgreSQL?",
+      "reference": "The paging document gives no PostgreSQL performance comparison.",
+      "evidence": [],
+      "relevant_contexts": [],
+      "baseline_single_chunk_covers_evidence": null,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 98,
+      "domain": "numa",
+      "split": "development",
+      "pilot": false,
+      "category": "unanswerable",
+      "difficulty": "hard",
+      "answerable": false,
+      "question": "What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?",
+      "reference": "The paper gives no measurement for that processor.",
+      "evidence": [],
+      "relevant_contexts": [],
+      "baseline_single_chunk_covers_evidence": null,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 99,
+      "domain": "svm",
+      "split": "development",
+      "pilot": false,
+      "category": "unanswerable",
+      "difficulty": "hard",
+      "answerable": false,
+      "question": "What random seed did the guide use to partition the Statlog german data for cross-validation?",
+      "reference": "The grid-search example reports accuracy without a partitioning seed.",
+      "evidence": [],
+      "relevant_contexts": [],
+      "baseline_single_chunk_covers_evidence": null,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    },
+    {
+      "id": 100,
+      "domain": "latex",
+      "split": "development",
+      "pilot": false,
+      "category": "unanswerable",
+      "difficulty": "hard",
+      "answerable": false,
+      "question": "Which exact TeX Live release does the quick guide require to compile its figure example?",
+      "reference": "The guide gives no required TeX Live release.",
+      "evidence": [],
+      "relevant_contexts": [],
+      "baseline_single_chunk_covers_evidence": null,
+      "expected_tools": [
+        "retrieve_documents"
+      ],
+      "actual_response": "",
+      "actual_contexts": [],
+      "actual_tools_called": []
+    }
+  ]
+}

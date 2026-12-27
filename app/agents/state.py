@@ -13,6 +13,8 @@ class AgentState(TypedDict):
     workspace: str
     conversation_name: str | None
     current_query: str
+    search_mode: str
+    search_queries: List[str]
     documents: List[str]
     plan: List[str]
     status: str

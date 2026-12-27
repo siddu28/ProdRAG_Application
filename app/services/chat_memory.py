@@ -68,6 +68,8 @@ def rolling_history(db, thread):
                        SELECT id,role,content FROM history
                        WHERE (CASE WHEN role='user' THEN next_status ELSE status END)
                              IS DISTINCT FROM 'Blocked by guardrails.'
+                         AND coalesce(CASE WHEN role='user' THEN next_status ELSE status END, '')
+                             NOT IN ('Assistant guidance', 'Conversation history')
                        ORDER BY id""", (thread, previous["through_id"])).fetchall()
     lines = [f"{r['role']}: {r['content']}" for r in rows]
     total, cut = 0, len(rows)
@@ -229,12 +231,6 @@ def handle_request(db, user, thread, items, question):
     if automatic_memory.ASK_PREFERENCES.fullmatch(q):
         prefs = [m["body"] for m in items if m["kind"] == "preference"]
         return ("\n".join("- " + p for p in prefs) or "You have no saved preferences yet."), None
-    if automatic_memory.ASK_LAST.fullmatch(q):
-        episode = next((m for m in items if m["kind"] == "episode" and
-                        str(m["source_thread"]) != str(thread)), None)
-        if episode:
-            return "The latest saved experience from another chat was:\n\n" + episode["body"], None
-        return "I have no saved experiences from other chats yet.", None
     if re.fullmatch(r"(?:what do you (?:know|remember) about me|show my (?:saved )?memories)[.?!]*", q, re.I):
         details = [f"- {m['kind'].title()}: {m['body']}" for m in items if m["kind"] != "episode"]
         return ("\n".join(details) or "You have no saved account facts yet."), None

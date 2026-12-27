@@ -1,0 +1,4 @@
+*.json text eol=lf
+*.jsonl text eol=lf
+*.psv text eol=lf
+*.xlsx binary

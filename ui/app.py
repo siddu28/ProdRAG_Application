@@ -265,8 +265,8 @@ def render_content(message):
     if "seconds" in message:
         cache = message.get("cache")
         label = f"{cache.title()} cache hit" if cache else ("Knowledge base" if sources else "Conversation")
-        if message.get("status") == "Account memory":
-            label = "Account memory"
+        if message.get("status") in {"Account memory", "Assistant guidance", "Blocked by guardrails.", "Conversation history"}:
+            label = message["status"]
         if message.get("episode_count"):
             label += f" · {message['episode_count']} saved experiences"
         calls = "model call" if message["calls"] == 1 else "model calls"

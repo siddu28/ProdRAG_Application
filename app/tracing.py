@@ -33,12 +33,15 @@ def describe_question(span, result):
         route = f"{result.get('cache', 'answer').title()} cache hit"
     elif "Context Retrieved" in (result.get("thought_process") or []):
         route = f"Embedding → Qdrant → Reranking → {count} chunks" if count else "Qdrant · no matches"
-    elif status == "Account memory":
-        route = "Account memory"
+    elif status in {"Account memory", "Assistant guidance", "Conversation history"}:
+        route = status
     else:
         route = "Conversation memory"
     span.message = f"RAG question · {route} · {result['seconds']:.2f}s"
     span.set_attributes({"rag.route": route, "rag.chunks": count, "rag.steps": result["steps"],
+                         "rag.episodes": result.get("episode_count", 0),
+                         "rag.cache": result.get("cache") or "not served",
+                         "rag.retrieval": "Context Retrieved" in (result.get("thought_process") or []),
                          "rag.model_calls": result["calls"], "rag.tokens": result["tokens"]})
 
 

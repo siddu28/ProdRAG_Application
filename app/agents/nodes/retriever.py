@@ -1,3 +1,5 @@
+from itertools import zip_longest
+
 import logfire
 from langgraph.config import get_stream_writer
 from app.agents.state import AgentState
@@ -8,12 +10,29 @@ def retrieve_node(state: AgentState):
     """
     Performs vector search and semantic reranking for technical queries.
     """
-    query = state["current_query"]
-    
-    
-    # Standard Retrieval Logic
-    with logfire.span("Knowledge Retrieval"):
-        progress = get_stream_writer()
+    queries = state.get("search_queries") or [state["current_query"]]
+    progress = get_stream_writer()
+    with logfire.span("Knowledge Retrieval", searches=len(queries)):
+        ranked = []
+        for index, query in enumerate(queries, 1):
+            if len(queries) > 1:
+                progress(f"Searching part {index} of {len(queries)}")
+            ranked.append(search_and_rank(query, state, progress))
+        # Interleave by rank so one part cannot crowd out all the other evidence.
+        combined = dict.fromkeys(doc for row in zip_longest(*ranked) for doc in row if doc)
+        formatted_docs = [f"CONTENT: {doc}" for doc in list(combined)[:5]]
+        if formatted_docs:
+            progress(f"Selected {len(formatted_docs)} chunks for the answer")
+
+    return {
+        "documents": formatted_docs,
+        "status": "Finished document search.",
+        "plan": state["plan"] + ["Context Retrieved"]
+    }
+
+
+def search_and_rank(query, state, progress):
+    with logfire.span("Search and rank"):
         raw_results = search_enterprise_knowledge(query, limit=15, progress=progress, workspace=state.get("workspace"))
         if raw_results:
             progress(f"Found {len(raw_results)} chunks. Ranking by relevance")
@@ -28,13 +47,4 @@ def retrieve_node(state: AgentState):
             span.message = f"Semantic Reranking · {len(doc_contents)} candidates → {len(reranked_contents)} chunks"
             span.set_attribute("selected", len(reranked_contents))
             logfire.info(f"Reranking complete. Kept {len(reranked_contents)} chunks.")
-            if reranked_contents:
-                progress(f"Selected {len(reranked_contents)} chunks for the answer")
-            
-        formatted_docs = [f"CONTENT: {doc}" for doc in reranked_contents]
-    
-    return {
-        "documents": formatted_docs,
-        "status": f"Found technical context.",
-        "plan": state["plan"] + ["Context Retrieved"]
-    }
+            return reranked_contents
