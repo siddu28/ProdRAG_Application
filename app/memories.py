@@ -1,0 +1,77 @@
+from uuid import UUID
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+
+from app.accounts import current_user
+from app.agents.name_memory import declared_name
+from app.services import database, chat_memory as memory
+from app.services.retrieval.qdrant_service import client
+
+router = APIRouter(prefix="/memories")
+
+
+class Fact(BaseModel):
+    kind: Literal["name", "fact", "preference"]
+    body: str = Field(min_length=1, max_length=500, pattern=r"\S")
+
+
+def normalized(fact):
+    if fact.kind == "name":
+        name = declared_name("My name is " + fact.body)
+        if not name:
+            raise HTTPException(422, "Enter a name only.")
+        return name
+    return fact.body.strip()
+
+
+@router.get("")
+def get_all(user=Depends(current_user)):
+    with database.pool.connection() as db, db.transaction():
+        return memory.load_profile(db, user)[1]
+
+
+@router.post("")
+def create(fact: Fact, user=Depends(current_user)):
+    with database.pool.connection() as db, db.transaction():
+        return {"id": memory.save(db, user, fact.kind, normalized(fact))}
+
+
+@router.post("/episodes/{message_id}")
+def save_episode(message_id: int, user=Depends(current_user)):
+    with database.pool.connection() as db, db.transaction():
+        row = db.execute("""SELECT m.conversation_id, m.content, (SELECT content FROM messages
+                WHERE conversation_id=m.conversation_id AND id<m.id AND role='user'
+                ORDER BY id DESC LIMIT 1) AS question
+                FROM messages m JOIN conversations c ON c.id=m.conversation_id
+                WHERE m.id=%s AND c.user_id=%s AND m.role='assistant'""", (message_id, user)).fetchone()
+        if not row or not row["question"]:
+            raise HTTPException(404, "Answer not found.")
+        text = f"Question: {row['question'][:600]}\nAnswer: {row['content'][:2400]}"
+        return {"id": memory.save(db, user, "episode", text, row["conversation_id"])}
+
+
+@router.put("/{item}")
+def edit(item: UUID, fact: Fact, user=Depends(current_user)):
+    with database.pool.connection() as db, db.transaction():
+        updated = db.execute("""UPDATE user_memories SET body=%s, updated_at=clock_timestamp()
+                              WHERE user_id=%s AND id=%s AND kind=%s""",
+                             (normalized(fact), user, item, fact.kind))
+        if not updated.rowcount:
+            raise HTTPException(404, "Memory not found.")
+        memory.changed(db, user)
+        return {"id": item}
+
+
+@router.delete("/{item}")
+def forget(item: UUID, user=Depends(current_user)):
+    with database.pool.connection() as db, db.transaction():
+        row = db.execute("DELETE FROM user_memories WHERE id=%s AND user_id=%s RETURNING kind",
+                         (item, user)).fetchone()
+        if not row:
+            raise HTTPException(404, "Memory not found.")
+        if row["kind"] == "episode":
+            client.delete(memory.EPISODES, points_selector=[str(item)])
+        memory.changed(db, user)
+        return {"deleted": True}

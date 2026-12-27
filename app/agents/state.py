@@ -1,5 +1,9 @@
 from typing import TypedDict, List, Annotated
 import operator
+from contextvars import ContextVar
+
+# Supply account data for one invocation only, outside checkpoint serialization.
+prompt_memory = ContextVar("prompt_memory", default=None)
 
 
 class AgentState(TypedDict):
@@ -17,6 +21,8 @@ class AgentState(TypedDict):
 
 def recent_history(state, budget=5000):
     """Limit prompt size independently of the complete PostgreSQL transcript."""
+    if prompt_memory.get() is not None:
+        return prompt_memory.get()
     parts = []
     for message in reversed(state["messages"][:-1]):
         line = f"{message['role'].title()}: {message['content']}\n"

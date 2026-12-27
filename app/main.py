@@ -5,10 +5,11 @@ import anyio
 import logfire
 from opentelemetry import trace
 from app.agents.name_memory import is_name_request
+from app.agents.state import prompt_memory
 import os
 import json
 from app.config import settings
-from app.tracing import configure, usage
+from app.tracing import configure, usage, skip_http_trace, describe_question
 
 configure("enterprise-rag")
 
@@ -20,6 +21,8 @@ if settings.LOCAL_RAG:
     from app.ingestion.uploads import router, workspace_key
     from app.accounts import current_user, router as accounts
     from app.services import database
+    from app.services import chat_memory
+    from app.memories import router as memories
     from app.agents.graph import workflow
     from langgraph.checkpoint.postgres import PostgresSaver
     from app.services import answer_cache
@@ -33,12 +36,13 @@ from pydantic import BaseModel, Field
 from typing import Optional
 
 
-app = FastAPI(title="Enterprise Agentic RAG API")
+app = FastAPI(title="Enterprise Agentic RAG API", telemetry={"exclude": skip_http_trace})
 
 
 if settings.LOCAL_RAG:
     app.include_router(router)
     app.include_router(accounts)
+    app.include_router(memories)
 
 
 @app.on_event("startup")
@@ -123,31 +127,44 @@ async def stream_query(request: QueryRequest, user=Depends(authorized_thread)):
 
 
 def execute(request, send, user):
+    with logfire.span("RAG question", _tags=["rag"]) as span:
+        result = execute_turn(request, send, user)
+        describe_question(span, result)
+        return result
+
+
+def execute_turn(request, send, user):
     if not settings.LOCAL_RAG:
         return run_turn(request, send, user, rag_agent, "")
     revision = database.revision(user)
     with database.turn(user, request.thread_id) as db:
         # Persist LangGraph checkpoints and the readable transcript atomically.
         agent = workflow.compile(checkpointer=PostgresSaver(db))
-        result = run_turn(request, send, user, agent, revision)
+        context_token = prompt_memory.set(None)
+        try:
+            result = run_turn(request, send, user, agent, revision, db)
+        finally:
+            prompt_memory.reset(context_token)
         if result["status"] == "error":
             from psycopg import Rollback
             raise Rollback()
-        database.record(db, request.thread_id, request.q, result)
+        with logfire.span("Save conversation to PostgreSQL"):
+            database.record(db, request.thread_id, request.q, result)
     pending = result.pop("_cache_write", None)
     if pending:
-        answer_cache.save(*pending)
+        with logfire.span("Store answer in Redis"):
+            answer_cache.save(*pending)
     return result
 
 
-def run_turn(request, send, user, agent, revision):
+def run_turn(request, send, user, agent, revision, db=None):
     started = perf_counter()
     steps = []
     stats = {"calls": 0, "tokens": 0}
     token = usage.set(stats)
     try:
         with logfire.span("Answer question", model=settings.LOCAL_GROQ_MODEL if settings.LOCAL_RAG else "gateway"):
-            events = run_query(request, user, agent, revision)
+            events = run_query(request, user, agent, revision, db)
             while True:
                 try:
                     event = next(events)
@@ -167,7 +184,7 @@ def run_turn(request, send, user, agent, revision):
         usage.reset(token)
 
 
-def run_query(request, user, agent, revision):
+def run_query(request, user, agent, revision, db):
     q = request.q
     thread_id = request.thread_id
     workspace = workspace_key(user) if settings.LOCAL_RAG else ""
@@ -199,7 +216,28 @@ def run_query(request, user, agent, revision):
                 "sources": [],
             }
 
-        if settings.CACHE_ENABLED and not is_name_request(q) and answer_cache.eligible(q):
+        personal = is_name_request(q)
+        suggestion = None
+        if db is not None:
+            yield {"progress": "Loading conversation and account memory"}
+            with logfire.span("Load account memory"):
+                version, items = chat_memory.load_profile(db, user)
+                scope = (user, thread_id, f"{revision}.{version}")
+                history = chat_memory.rolling_history(db, thread_id)
+                direct = chat_memory.handle_request(db, user, thread_id, items, q)
+                if direct:
+                    answer, name = direct
+                    if name:
+                        initial_state["conversation_name"] = name
+                    initial_state["messages"].append({"role": "assistant", "content": answer})
+                    initial_state.update(final_answer=answer, status="Account memory", plan=["Account memory"])
+                    agent.update_state(config, initial_state, as_node="responder")
+                    return {"question": q, "answer": answer, "status": "Account memory",
+                            "thought_process": ["Account memory"], "sources": []}
+                suggestion = chat_memory.suggest(q)
+                personal = personal or bool(suggestion or chat_memory.RECALL.search(q))
+
+        if settings.CACHE_ENABLED and not personal and answer_cache.eligible(q):
             yield {"progress": "Checking the semantic cache"}
             try:
                 cached, kind, vector = answer_cache.lookup(scope, q)
@@ -235,6 +273,11 @@ def run_query(request, user, agent, revision):
                 logfire.warning(f"Cache check failed (non-fatal): {e}")
 
         # Gate 3: LangGraph RAG pipeline
+        episodes = []
+        if db is not None:
+            facts, episodes = chat_memory.context(items, user, q)
+            prompt_memory.set(f"Saved account facts: {facts}\nSaved experiences: {episodes}\n"
+                              f"Current chat:\n{history}")
         yield {"progress": "Planning the response"}
         final_output = {}
         for mode, value in agent.stream(
@@ -262,6 +305,8 @@ def run_query(request, user, agent, revision):
         return {
             "question": q,
             "answer": answer,
+            "suggestion": suggestion,
+            "episode_count": len(episodes),
             **pending,
             "thought_process": final_output.get("plan"),
             "status": final_output.get("status"),

@@ -12,6 +12,36 @@ def configure(service):
 usage = ContextVar("usage", default=None)
 
 
+def skip_http_trace(scope):
+    """Avoid duplicate HTTP spans for traced pipelines and Streamlit history reads."""
+    path = scope.get("path", "").rstrip("/")
+    if scope.get("method") == "GET":
+        return path in {"/conversations", "/memories"} or path.startswith("/conversations/")
+    return scope.get("method") == "POST" and path in {"/query", "/query/stream", "/documents"}
+
+
+def describe_question(span, result):
+    # Use only structured routing data. Keep user text out of trace titles.
+    count = len(result["sources"])
+    status = result["status"]
+    if status == "error":
+        route = "Error"
+        span.set_level("error")
+    elif status == "Blocked by guardrails.":
+        route = "Guardrails blocked request"
+    elif result.get("cache") or status == "Served from cache.":
+        route = f"{result.get('cache', 'answer').title()} cache hit"
+    elif "Context Retrieved" in (result.get("thought_process") or []):
+        route = f"Embedding → Qdrant → Reranking → {count} chunks" if count else "Qdrant · no matches"
+    elif status == "Account memory":
+        route = "Account memory"
+    else:
+        route = "Conversation memory"
+    span.message = f"RAG question · {route} · {result['seconds']:.2f}s"
+    span.set_attributes({"rag.route": route, "rag.chunks": count, "rag.steps": result["steps"],
+                         "rag.model_calls": result["calls"], "rag.tokens": result["tokens"]})
+
+
 def invoke(model, prompt, stage):
     with logfire.span("Model completion", stage=stage) as span:
         result = model.invoke(prompt)

@@ -40,6 +40,23 @@ CREATE TABLE IF NOT EXISTS messages (
     created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS messages_history ON messages(conversation_id, id);
+CREATE TABLE IF NOT EXISTS browser_tickets (
+    digest text PRIMARY KEY, session_hash text REFERENCES sessions ON DELETE CASCADE NOT NULL,
+    expires_at timestamptz NOT NULL DEFAULT now()+interval '60 seconds'
+);
+CREATE TABLE IF NOT EXISTS user_memories (
+    id uuid PRIMARY KEY, user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+    kind text NOT NULL CHECK(kind IN ('name','preference','fact','episode')),
+    body text NOT NULL, source_thread uuid REFERENCES conversations ON DELETE SET NULL,
+    updated_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS one_profile_name ON user_memories(user_id) WHERE kind='name';
+CREATE INDEX IF NOT EXISTS memories_owner ON user_memories(user_id, updated_at DESC);
+CREATE TABLE IF NOT EXISTS conversation_summaries (
+    conversation_id uuid PRIMARY KEY REFERENCES conversations ON DELETE CASCADE,
+    through_id bigint NOT NULL, summary text NOT NULL, updated_at timestamptz DEFAULT now()
+);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS memory_version bigint NOT NULL DEFAULT 0;
 CREATE TABLE IF NOT EXISTS documents (
     user_id uuid REFERENCES users ON DELETE CASCADE NOT NULL, filename text NOT NULL,
     chunks int NOT NULL, revision uuid NOT NULL, updated_at timestamptz NOT NULL DEFAULT now(),

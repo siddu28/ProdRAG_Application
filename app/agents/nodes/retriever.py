@@ -23,8 +23,10 @@ def retrieve_node(state: AgentState):
         
         doc_contents = [f"{doc['source']}\n{doc['content']}" for doc in raw_results]
         
-        with logfire.span("Semantic Reranking"):
+        with logfire.span("Semantic Reranking", candidates=len(doc_contents)) as span:
             reranked_contents = rerank_documents(query, doc_contents, top_n=5)
+            span.message = f"Semantic Reranking · {len(doc_contents)} candidates → {len(reranked_contents)} chunks"
+            span.set_attribute("selected", len(reranked_contents))
             logfire.info(f"Reranking complete. Kept {len(reranked_contents)} chunks.")
             if reranked_contents:
                 progress(f"Selected {len(reranked_contents)} chunks for the answer")

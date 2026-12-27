@@ -30,7 +30,7 @@ def planner_node(state: AgentState):
     "{user_message}"
     
     Task:
-    1. For greetings, personal introductions, requests to remember a preference or questions answered from this conversation, respond with 'CONVERSATIONAL'.
+    1. For greetings, personal introductions, requests to remember a preference or questions answered from conversation history, saved facts or past episodes, respond with 'CONVERSATIONAL'.
     2. For all other questions, output one standalone search query. Preserve names and identifiers exactly. Include relevant context for follow-ups.
     
     Output ONLY 'CONVERSATIONAL' or the search query.

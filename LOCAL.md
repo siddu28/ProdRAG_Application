@@ -6,7 +6,19 @@ The local profile uses Groq directly for intent filtering, planning and answers.
 
 ## Accounts and stored messages
 
-Choose Create account with a username and a password of at least 12 characters. Sign back in after browser refresh. Bearer sessions expire after 24 hours. Signing out revokes the current token. The sample library is shared. Uploads belong to the signed-in account. Earlier anonymous conversations are not imported. Keep these development services on localhost.
+Choose Create account with a username and a password of at least 12 characters. The local browser uses a one-time login ticket, an HttpOnly SameSite=Strict cookie and a PostgreSQL session expiring after 24 hours. Refresh restores the selected chat from the chat UUID in the URL after ownership validation. Signing out revokes the session. Keep the local HTTP services bound to localhost on the default ports. Use the same hostname throughout. The sample library is shared. Uploads belong to the signed-in account.
+
+### Short-term and long-term memory
+
+Each chat keeps its transcript in messages (text and JSONB) and LangGraph checkpoints. At the next turn, older exchanges outside a 1,400-token window roll into conversation_summaries (text, up to 350 tokens, with through_id marking the last summarized message). Budgets use the local BGE tokenizer. Groq generates summaries, with a local extractive fallback. Summaries can omit details.
+
+Explicit requests such as “Remember that I prefer short Python examples” save a fact for the signed-in account. Other supported introductions and preferences offer a Save to memory button. On first access, a prior explicit name request is imported once. Use Manage memories to review, change or forget facts. Save as experience captures up to 600 characters of the question and 2,400 of the answer. The full saved text lives in PostgreSQL user_memories. Qdrant rag_memory_episodes holds a 384-dimensional BGE vector with a hashed owner tag and the same UUID. Retrieval uses up to two matches. Account facts and selected experiences may be sent to Groq as context. Deleting a conversation keeps saved memories. Forgetting a memory keeps original chat records.
+
+```sql
+SELECT kind, body, updated_at FROM user_memories WHERE user_id = (SELECT id FROM users WHERE username = 'siddu');
+SELECT conversation_id, through_id, summary FROM conversation_summaries
+WHERE conversation_id IN (SELECT id FROM conversations WHERE user_id = (SELECT id FROM users WHERE username = 'siddu'));
+```
 
 Open a conversation and enable **View stored messages** to inspect your records. Deleting a chat removes its transcript and checkpoints. Uploaded documents remain available. API clients need a bearer token from POST /auth/login. Create a thread with POST /conversations and use its id as thread_id when calling /query or /query/stream.
 
@@ -30,7 +42,7 @@ For pgAdmin or DBeaver connect to 127.0.0.1 on port 55432 with database enterpri
 
 Redis Stack on 127.0.0.1 port 6379 caches eligible answers for 15 minutes. Matches are scoped by account, conversation, model and uploaded document revision. Semantic hits use BGE cosine similarity of at least 0.93 followed by a Groq equivalence check. Guardrails run first. Redis outages fall back to normal retrieval. Set USE_SEMANTIC_CACHE=false to disable it.
 
-The complete transcript stays in PostgreSQL. The prompt includes up to 5,000 characters of recent history for the selected conversation. On a Groq rate limit the local client temporarily falls back from GPT-OSS 20B to GPT-OSS 120B on the same account. The local chat profile does not run the separate RAGAS evaluation suite.
+Editing account memories changes the cache version and invalidates stored answers. On a Groq rate limit the local client temporarily falls back from GPT-OSS 20B to GPT-OSS 120B on the same account. The local chat profile does not run the separate RAGAS evaluation suite.
 
 ## Restart after shutdown
 

@@ -25,12 +25,16 @@ def headers():
     return {"Authorization": "Bearer " + state.token} if local else {}
 
 
-def api(path, method="get"):
+def api(path, method="get", data=None):
     try:
-        r = requests.request(method, base_url + path, headers=headers(), timeout=20)
+        r = requests.request(method, base_url + path, headers=headers(), json=data, timeout=40)
         if r.status_code == 401:
             state.clear()
+            state.checked_cookie = True
             st.rerun()
+        if r.status_code == 422:
+            st.error("Check your memory entry. Use a plain name or up to 500 characters of text.")
+            st.stop()
         r.raise_for_status()
         return r.json()
     except requests.RequestException:
@@ -61,9 +65,21 @@ def sign_in():
             response = requests.post(f"{base_url}/auth/{action}",
                                      json={"username": username.strip(), "password": password}, timeout=15)
             if response.ok:
-                state.token = response.json()["token"]
-                state.username = response.json()["username"]
-                st.rerun()
+                ticket = requests.post(base_url + "/auth/ticket", timeout=10, headers={
+                    "Authorization": "Bearer " + response.json()["token"]})
+                ticket.raise_for_status()
+                # The only dynamic script input is a server-generated one-time code.
+                code = ticket.json()["ticket"]
+                st.info("Opening your workspace...")
+                st.html(f"""<script>
+                fetch("http://" + location.hostname + ":8000/auth/browser", {{
+                    method: "POST", credentials: "include",
+                    body: new URLSearchParams({{ticket: {json.dumps(code)}}})
+                }}).then(r => {{
+                    if (!r.ok) throw Error();
+                    location.reload();
+                }}).catch(() => alert("Unable to restore sign-in. Please retry."));
+                </script>""", unsafe_allow_javascript=True)
             elif response.status_code == 409:
                 st.error("Username already taken.")
             elif creating:
@@ -83,17 +99,24 @@ def new_chat():
 
 
 if local:
+    if not state.get("checked_cookie"):
+        state.checked_cookie = True
+        state.token = st.context.cookies.get("rag_session")
     if not state.get("token"):
         sign_in()
         st.stop()
     library = api("/conversations")
+    state.username = library["username"]
     titles = {c["id"]: c["title"] for c in library["chats"]}
     state.files = {d["filename"]: d["chunks"] for d in library["files"]}
     if not titles:
         new_chat()
         titles[state.thread] = "New chat"
     if state.get("thread") not in titles:
-        state.thread = next(iter(titles))
+        requested = st.query_params.get("chat")
+        state.thread = requested if requested in titles else next(iter(titles))
+    if st.query_params.get("chat") != state.thread:
+        st.query_params["chat"] = state.thread
 else:
     if "chats" not in state:
         state.chats = {}
@@ -130,12 +153,42 @@ def process_documents(files):
                 st.error("Could not index the file. Check the backend and retry.")
 
 
+def manage_memories():
+    st.subheader("Manage memories")
+    st.caption("Saved across your chats. Forgetting an item removes it from account memory. "
+               "Original conversations keep their own history.")
+    with st.form("add_memory", clear_on_submit=True):
+        kind = st.selectbox("Type", ["name", "preference", "fact"])
+        body = st.text_input("What should I remember?", max_chars=500)
+        if st.form_submit_button("Save memory") and body.strip():
+            api("/memories", "post", {"kind": kind, "body": body})
+            st.rerun()
+    for item in memories:
+        key = item["id"]
+        with st.container(border=True):
+            st.caption(item["kind"].title())
+            if item["kind"] == "episode":
+                st.text(item["body"])
+            else:
+                value = st.text_area("Saved text", item["body"], key="value-" + key,
+                                     max_chars=500, label_visibility="collapsed")
+                if st.button("Update", key="update-" + key, disabled=value == item["body"] or not value.strip()):
+                    api("/memories/" + key, "put", {"kind": item["kind"], "body": value})
+                    st.rerun()
+            if st.button("Forget", key="forget-" + key):
+                api("/memories/" + key, "delete")
+                st.rerun()
+
+
+memories = api("/memories") if local else []
 with st.sidebar:
     if local:
         st.text(state.username)
         if st.button("Sign out", icon=":material/logout:", width="stretch"):
             api("/auth/logout", "post")
             state.clear()
+            state.checked_cookie = True
+            st.query_params.clear()
             st.rerun()
         st.divider()
     st.subheader("Conversations")
@@ -151,6 +204,7 @@ with st.sidebar:
         delete_chat()
         st.rerun()
     inspect_history = local and st.toggle("View stored messages", key="inspect_history")
+    show_memories = local and st.toggle("Manage memories")
     if local:
         st.divider()
         st.subheader("Knowledge Base")
@@ -164,6 +218,9 @@ with st.sidebar:
         st.caption("Groq receives questions and relevant passages. Logfire records processing stages and file metadata.")
 
 
+if show_memories:
+    manage_memories()
+    st.stop()
 messages = api(f"/conversations/{state.thread}") if local else state.chats[state.thread]
 if inspect_history:
     st.subheader("PostgreSQL history")
@@ -193,6 +250,10 @@ def render_content(message):
     if "seconds" in message:
         cache = message.get("cache")
         label = f"{cache.title()} cache hit" if cache else ("Knowledge base" if sources else "Conversation")
+        if message.get("status") == "Account memory":
+            label = "Account memory"
+        if message.get("episode_count"):
+            label += f" · {message['episode_count']} saved experiences"
         calls = "model call" if message["calls"] == 1 else "model calls"
         st.caption(f"{message['seconds']:.2f} s  ·  {message['calls']} {calls}  ·  "
                    f"{message['tokens']:,} tokens  ·  {label}")
@@ -218,6 +279,18 @@ def render_content(message):
                 st.text(header)
                 if body:
                     st.code(body, language=None, wrap_lines=True)
+    if local and message["role"] == "assistant" and "id" in message:
+        suggestion = message.get("suggestion")
+        if suggestion and not any(m["body"] == suggestion["body"] for m in memories):
+            st.caption("Remember across chats? " + suggestion["body"])
+            if st.button("Save to memory", key=f"approve-{message['id']}"):
+                api("/memories", "post", suggestion)
+                st.rerun()
+        if sources and not cache:
+            if st.button("Save as experience", key=f"episode-{message['id']}",
+                         help="Remember this question and answer for related future chats."):
+                api(f"/memories/episodes/{message['id']}", "post")
+                st.toast("Saved under Manage memories.")
 
 
 def request_answer(prompt, status):

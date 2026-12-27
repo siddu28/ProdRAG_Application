@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Form, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from langgraph.checkpoint.postgres import PostgresSaver
 from pydantic import BaseModel, Field, SecretStr
@@ -40,9 +40,44 @@ def current_user(auth: HTTPAuthorizationCredentials | None = Depends(bearer)):
 def issue(db, user):
     token = secrets.token_urlsafe(32)
     db.execute("DELETE FROM sessions WHERE expires_at<=now()")
-    db.execute("INSERT INTO sessions VALUES(%s,%s,now()+interval '24 hours')",
+    db.execute("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(%s,%s,now()+interval '24 hours')",
                (digest(token), user["id"]))
     return {"token": token, "username": user["username"]}
+
+
+@router.post("/auth/ticket")
+def browser_ticket(auth: HTTPAuthorizationCredentials = Depends(bearer), user=Depends(current_user)):
+    ticket = secrets.token_urlsafe(32)
+    with database.pool.connection() as db, db.transaction():
+        db.execute("DELETE FROM browser_tickets WHERE expires_at<=now() OR session_hash=%s",
+                   (digest(auth.credentials),))
+        db.execute("INSERT INTO browser_tickets(digest,session_hash) VALUES(%s,%s)",
+                   (digest(ticket), digest(auth.credentials)))
+    return {"ticket": ticket}
+
+
+@router.post("/auth/browser")
+def browser_login(request: Request, ticket: str = Form(...)):
+    # Only the local Streamlit page can redeem this single-use code.
+    origin = request.headers.get("origin")
+    if origin not in {"http://127.0.0.1:8501", "http://localhost:8501"}:
+        raise HTTPException(403)
+    token = secrets.token_urlsafe(32)
+    with database.pool.connection() as db, db.transaction():
+        row = db.execute("""DELETE FROM browser_tickets WHERE digest=%s AND expires_at>now()
+                          RETURNING session_hash""", (digest(ticket),)).fetchone()
+        if not row:
+            raise HTTPException(401)
+        changed = db.execute("""UPDATE sessions SET token_hash=%s
+                              WHERE token_hash=%s AND expires_at>now()""",
+                             (digest(token), row["session_hash"]))
+        if not changed.rowcount:
+            raise HTTPException(401)
+    response = Response(status_code=204, headers={"Access-Control-Allow-Origin": origin,
+                        "Access-Control-Allow-Credentials": "true", "Cache-Control": "no-store"})
+    response.set_cookie("rag_session", token, httponly=True, samesite="strict",
+                        path="/_stcore/stream", max_age=86400)
+    return response
 
 
 @router.post("/auth/register", status_code=201)
@@ -85,7 +120,8 @@ def conversations(user=Depends(current_user)):
                            (user,)).fetchall()
         files = db.execute("SELECT filename,chunks FROM documents WHERE user_id=%s ORDER BY filename",
                            (user,)).fetchall()
-        return {"chats": chats, "files": files}
+        username = db.execute("SELECT username FROM users WHERE id=%s", (user,)).fetchone()["username"]
+        return {"chats": chats, "files": files, "username": username}
 
 
 @router.post("/conversations")
@@ -97,7 +133,7 @@ def create(user=Depends(current_user)):
 def messages(thread: UUID, user=Depends(current_user)):
     with database.pool.connection() as db:
         database.owned(db, user, thread)
-        rows = db.execute("""SELECT role,content,metadata,created_at FROM messages
+        rows = db.execute("""SELECT id,role,content,metadata,created_at FROM messages
                            WHERE conversation_id=%s ORDER BY id""", (thread,)).fetchall()
         return [{**row.pop("metadata"), **row} for row in rows]
 
