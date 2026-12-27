@@ -1,0 +1,25 @@
+name: enterprise-rag
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: enterprise-rag-postgres
+    ports: ["127.0.0.1:55432:5432"]
+    environment:
+      POSTGRES_DB: enterprise_rag
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: ${RAG_PG_PASSWORD:?missing local password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "rag", "-d", "enterprise_rag"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  redis:
+    image: redis/redis-stack:latest
+    container_name: enterprise-rag-redis
+    ports: ["127.0.0.1:6379:6379"]
+    environment:
+      REDIS_ARGS: "--requirepass ${RAG_REDIS_PASSWORD:?missing local password} --maxmemory 128mb --maxmemory-policy volatile-lru"
+volumes:
+  pgdata:

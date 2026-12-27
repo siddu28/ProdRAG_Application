@@ -15,6 +15,7 @@ usage = ContextVar("usage", default=None)
 def invoke(model, prompt, stage):
     with logfire.span("Model completion", stage=stage) as span:
         result = model.invoke(prompt)
+        span.set_attribute("gen_ai.response.model", result.response_metadata.get("model_name", "unknown"))
         counts = result.usage_metadata or {}
         total = counts.get("total_tokens", 0)
         span.set_attribute("gen_ai.usage.input_tokens", counts.get("input_tokens", 0))

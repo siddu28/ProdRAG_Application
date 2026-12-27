@@ -12,3 +12,15 @@ class AgentState(TypedDict):
     plan: List[str]
     status: str
     final_answer: str
+
+
+def recent_history(state, budget=5000):
+    """Limit prompt size independently of the complete PostgreSQL transcript."""
+    parts = []
+    for message in reversed(state["messages"][:-1]):
+        line = f"{message['role'].title()}: {message['content']}\n"
+        parts.append(line[:budget])
+        budget -= len(line)
+        if budget <= 0:
+            break
+    return "".join(reversed(parts))

@@ -1,6 +1,7 @@
 import logfire
 from langgraph.config import get_stream_writer
-from app.agents.state import AgentState
+from app.agents.state import AgentState, recent_history
+from app.agents.name_memory import is_name_request, name_reply
 from app.config import settings
 from app.tracing import invoke
 from app.gateway import get_langchain_llm
@@ -20,17 +21,24 @@ def generate_node(state: AgentState):
     query = state["current_query"]
     get_stream_writer()("Writing your answer")
 
-    history_str = ""
-    for msg in state["messages"][:-1]:
-        role = "User" if msg["role"] == "user" else "Assistant"
-        history_str += f"{role}: {msg['content']}\n"
+    history_str = recent_history(state)
 
     user_msg = state["messages"][-1]["content"] if state["messages"] else ""
 
     if query == "CONVERSATIONAL":
+        if is_name_request(user_msg):
+            with logfire.span("Conversation name memory"):
+                answer = name_reply(state["messages"])
+                return {
+                    "final_answer": answer,
+                    "status": "Answered from conversation memory.",
+                    "messages": [{"role": "assistant", "content": answer}],
+                }
         logfire.info("Generating conversational response using memory.")
         prompt = f"""
         You are a friendly and helpful Enterprise AI Assistant.
+        This app saves this conversation and can resume it later. Only claim recall of
+        information in this conversation. Do not promise recall across separate chats.
         Answer the user's latest message using the CONVERSATION HISTORY below.
 
         CONVERSATION HISTORY:

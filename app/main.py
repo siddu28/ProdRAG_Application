@@ -1,10 +1,10 @@
 import asyncio
-import hashlib
-from pathlib import Path
 from time import perf_counter
 from uuid import UUID
 import anyio
 import logfire
+from opentelemetry import trace
+from app.agents.name_memory import is_name_request
 import os
 import json
 from app.config import settings
@@ -12,50 +12,70 @@ from app.tracing import configure, usage
 
 configure("enterprise-rag")
 
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, Response, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from app.agents.graph import rag_agent
 if settings.LOCAL_RAG:
     from app.guardrails.local import guard
-    from app.ingestion.uploads import router, workspace_key, revisions
+    from app.ingestion.uploads import router, workspace_key
+    from app.accounts import current_user, router as accounts
+    from app.services import database
+    from app.agents.graph import workflow
+    from langgraph.checkpoint.postgres import PostgresSaver
     from app.services import answer_cache
 else:
     from app.guardrails.rails import initialize_rails, guard
 
-from pydantic import BaseModel
+    def current_user():
+        return None
+
+from pydantic import BaseModel, Field
 from typing import Optional
 
 
 app = FastAPI(title="Enterprise Agentic RAG API")
 
 
-def conversation_id(session, thread):
-    if not session:
-        return thread
-    return hashlib.sha256(f"{session}/{thread}".encode()).hexdigest()
-
-
 if settings.LOCAL_RAG:
     app.include_router(router)
-
-    @app.delete("/conversations/{session}/{thread}")
-    def delete_conversation(session: UUID, thread: UUID):
-        key = conversation_id(session, thread)
-        rag_agent.checkpointer.delete_thread(key)
-        answer_cache.invalidate(workspace_key(session), key)
-        return {"deleted": True}
+    app.include_router(accounts)
 
 
 @app.on_event("startup")
 def startup_event():
-    if not settings.LOCAL_RAG:
+    if settings.LOCAL_RAG:
+        database.start()
+        rag_agent.checkpointer.setup()
+        if settings.CACHE_ENABLED:
+            try:
+                answer_cache.ensure_index()
+            except Exception:
+                logfire.warning("Redis unavailable at startup")
+    else:
         initialize_rails()
 
 
+@app.on_event("shutdown")
+def shutdown():
+    if settings.LOCAL_RAG:
+        database.pool.close()
+
+
 class QueryRequest(BaseModel):
-    q: str
-    session: UUID | None = None
+    q: str = Field(min_length=1, max_length=16000, pattern=r"\S")
     thread_id: Optional[str] = "default_user"
+
+
+def authorized_thread(request: QueryRequest, user=Depends(current_user)):
+    if settings.LOCAL_RAG:
+        try:
+            thread = UUID(request.thread_id or "")
+        except ValueError:
+            raise HTTPException(422, "Create a conversation first.") from None
+        with database.pool.connection() as db:
+            database.owned(db, user, thread)
+        request.thread_id = str(thread)
+    return user
 
 
 @app.get("/")
@@ -73,12 +93,12 @@ def get_graph_image():
 
 
 @app.post("/query")
-def query(request: QueryRequest):
-    return execute(request, lambda event: None)
+def query(request: QueryRequest, user=Depends(authorized_thread)):
+    return execute(request, lambda event: None, user)
 
 
 @app.post("/query/stream")
-async def stream_query(request: QueryRequest):
+async def stream_query(request: QueryRequest, user=Depends(authorized_thread)):
     # Keep a complete query on one worker so spans share the same trace context.
     async def lines():
         queue = asyncio.Queue()
@@ -89,7 +109,7 @@ async def stream_query(request: QueryRequest):
 
         def worker():
             try:
-                send({"result": execute(request, send)})
+                send({"result": execute(request, send, user)})
             finally:
                 send(None)
 
@@ -102,14 +122,32 @@ async def stream_query(request: QueryRequest):
                              headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
 
-def execute(request, send):
+def execute(request, send, user):
+    if not settings.LOCAL_RAG:
+        return run_turn(request, send, user, rag_agent, "")
+    revision = database.revision(user)
+    with database.turn(user, request.thread_id) as db:
+        # Persist LangGraph checkpoints and the readable transcript atomically.
+        agent = workflow.compile(checkpointer=PostgresSaver(db))
+        result = run_turn(request, send, user, agent, revision)
+        if result["status"] == "error":
+            from psycopg import Rollback
+            raise Rollback()
+        database.record(db, request.thread_id, request.q, result)
+    pending = result.pop("_cache_write", None)
+    if pending:
+        answer_cache.save(*pending)
+    return result
+
+
+def run_turn(request, send, user, agent, revision):
     started = perf_counter()
     steps = []
     stats = {"calls": 0, "tokens": 0}
     token = usage.set(stats)
     try:
         with logfire.span("Answer question", model=settings.LOCAL_GROQ_MODEL if settings.LOCAL_RAG else "gateway"):
-            events = run_query(request)
+            events = run_query(request, user, agent, revision)
             while True:
                 try:
                     event = next(events)
@@ -119,6 +157,9 @@ def execute(request, send):
                 steps.append(event["progress"])
                 send(event)
             result.update(steps=steps, seconds=round(perf_counter() - started, 2), **stats)
+            context = trace.get_current_span().get_span_context()
+            if context.is_valid:
+                result["trace_id"] = trace.format_trace_id(context.trace_id)
             logfire.info("Answer complete", status=result["status"], chunks=len(result["sources"]),
                          seconds=result["seconds"], model_calls=stats["calls"], total_tokens=stats["tokens"])
             return result
@@ -126,14 +167,11 @@ def execute(request, send):
         usage.reset(token)
 
 
-def run_query(request: QueryRequest):
+def run_query(request, user, agent, revision):
     q = request.q
-    thread_id = conversation_id(request.session, request.thread_id)
-    workspace = workspace_key(request.session) if settings.LOCAL_RAG else ""
-    revision = revisions.get(workspace, "") if settings.LOCAL_RAG else ""
-    if workspace and not revision and (Path("storage/processed/uploads") / workspace).is_dir():
-        revision = "existing"
-    scope = (workspace, thread_id, revision)
+    thread_id = request.thread_id
+    workspace = workspace_key(user) if settings.LOCAL_RAG else ""
+    scope = (user, thread_id, revision)
     vector = None
 
     initial_state = {
@@ -161,12 +199,12 @@ def run_query(request: QueryRequest):
                 "sources": [],
             }
 
-        if settings.CACHE_ENABLED and request.thread_id not in (None, "default_user") and answer_cache.eligible(q):
+        if settings.CACHE_ENABLED and not is_name_request(q) and answer_cache.eligible(q):
             yield {"progress": "Checking the semantic cache"}
             try:
                 cached, kind, vector = answer_cache.lookup(scope, q)
-            except Exception:
-                logfire.warning("Semantic cache unavailable")
+            except Exception as exc:
+                logfire.warning("Semantic cache unavailable", kind=type(exc).__name__)
                 cached, kind = None, "unavailable"
             logfire.info("Cache decision", outcome=kind)
             if cached:
@@ -174,7 +212,7 @@ def run_query(request: QueryRequest):
                 initial_state.update(documents=cached.sources, final_answer=cached.answer,
                                      plan=["Cache hit"], status="Served from cache.")
                 initial_state["messages"].append({"role": "assistant", "content": cached.answer})
-                rag_agent.update_state(config, initial_state, as_node="responder")
+                agent.update_state(config, initial_state, as_node="responder")
                 return {"question": q, "answer": cached.answer, "cache": kind,
                         "thought_process": ["Cache hit"], "status": "Served from cache.",
                         "sources": cached.sources}
@@ -199,7 +237,7 @@ def run_query(request: QueryRequest):
         # Gate 3: LangGraph RAG pipeline
         yield {"progress": "Planning the response"}
         final_output = {}
-        for mode, value in rag_agent.stream(
+        for mode, value in agent.stream(
             initial_state, config=config, stream_mode=["custom", "values"]
         ):
             if mode == "custom":
@@ -209,8 +247,9 @@ def run_query(request: QueryRequest):
 
         answer = final_output.get("final_answer", "")
 
+        pending = {}
         if vector is not None and answer and final_output.get("documents"):
-            answer_cache.save(scope, q, vector, answer, final_output["documents"])
+            pending["_cache_write"] = (scope, q, vector, answer, final_output["documents"])
 
         # Store successful answer in semantic cache for future hits
         if not settings.LOCAL_RAG and os.getenv("USE_SEMANTIC_CACHE", "false").lower() == "true" and answer:
@@ -223,6 +262,7 @@ def run_query(request: QueryRequest):
         return {
             "question": q,
             "answer": answer,
+            **pending,
             "thought_process": final_output.get("plan"),
             "status": final_output.get("status"),
             "sources": final_output.get("documents", []),

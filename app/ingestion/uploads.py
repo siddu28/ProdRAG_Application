@@ -2,10 +2,11 @@ import hashlib
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
-from uuid import UUID, uuid4
+from app.accounts import current_user
+from app.services import database
 from zipfile import ZipFile
 
-from fastapi import APIRouter, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, UploadFile
 import logfire
 
 from app.ingestion.processor import process_file
@@ -14,15 +15,14 @@ from app.services import answer_cache
 router = APIRouter()
 MAX_BYTES = 10 * 1024 * 1024
 EXTENSIONS = {".txt", ".md", ".csv", ".pdf", ".docx", ".pptx", ".html", ".htm"}
-revisions = {}
 
 
 def workspace_key(value):
     return hashlib.sha256(str(value).encode()).hexdigest()[:24] if value else ""
 
 
-@router.post("/documents/{session}")
-def upload(session: UUID, file: UploadFile):
+@router.post("/documents")
+def upload(file: UploadFile, user=Depends(current_user)):
     name = file.filename or ""
     ext = Path(name).suffix.lower()
     if (not name or len(name) > 110 or re.search(r'[<>:"/\\|?*\x00-\x1f]', name)
@@ -33,7 +33,7 @@ def upload(session: UUID, file: UploadFile):
         raise HTTPException(413, "Maximum file size is 10 MB.")
     if not content:
         raise HTTPException(422, "The file is empty.")
-    workspace = workspace_key(session)
+    workspace = workspace_key(user)
     digest = hashlib.sha256(content).hexdigest()[:16]
     folder = f"uploads/{workspace}/{digest}"
     root = Path("storage/processed/uploads") / workspace
@@ -57,6 +57,6 @@ def upload(session: UUID, file: UploadFile):
             raise HTTPException(422, "Could not parse or index the document. Check the format and Qdrant.") from error
         if not count:
             raise HTTPException(422, "No readable text found. Scanned PDFs require OCR.")
-        revisions[workspace] = uuid4().hex
-        answer_cache.invalidate(workspace)
+        database.uploaded(user, name, count)
+        answer_cache.invalidate(user)
         return {"name": name, "chunks": count}

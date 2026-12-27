@@ -7,6 +7,7 @@ load_dotenv()
 class Settings:
     LOCAL_RAG = os.getenv("LOCAL_RAG", "false").lower() == "true"
     if LOCAL_RAG:
+        load_dotenv("storage/services.env")
         os.environ.update(LOCAL_MODE="true", LANGSMITH_TRACING="false")
     CACHE_ENABLED = LOCAL_RAG and os.getenv("USE_SEMANTIC_CACHE", "true").lower() == "true"
     LOCAL_GROQ_MODEL = os.getenv("LOCAL_GROQ_MODEL", "openai/gpt-oss-20b")

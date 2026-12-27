@@ -17,3 +17,9 @@ fonttools
 python-docx
 python-pptx
 beautifulsoup4
+
+langgraph-checkpoint-postgres>=3.3
+psycopg[binary]
+psycopg-pool
+redis>=6
+argon2-cffi

@@ -71,3 +71,5 @@ sentence-transformers       # Embeddings
 psycopg[binary]             # psycopg3 driver — required by PostgresSaver
 psycopg-pool                # Connection pool for psycopg3
 langgraph-checkpoint-postgres  # LangGraph PostgresSaver package
+argon2-cffi
+python-multipart

@@ -1,5 +1,6 @@
 import os
 import logfire
+from app.config import settings
 from langgraph.graph import StateGraph, END
 from langgraph.checkpoint.memory import MemorySaver
 from app.agents.state import AgentState
@@ -31,13 +32,12 @@ workflow.add_edge("retriever", "responder")
 workflow.add_edge("responder", END)
 
 
-# --- Checkpointer: Postgres in cloud, MemorySaver locally ---
 def _build_checkpointer():
-    """
-    LOCAL_MODE=true  → MemorySaver (default, no DB needed)
-    LOCAL_MODE=false → PostgresSaver backed by Cloud SQL
-                       Falls back to MemorySaver if connection fails.
-    """
+    if settings.LOCAL_RAG:
+        from langgraph.checkpoint.postgres import PostgresSaver
+        from app.services.database import pool
+        return PostgresSaver(pool)
+
     local_mode = os.getenv("LOCAL_MODE", "true").lower() == "true"
 
     if local_mode:
