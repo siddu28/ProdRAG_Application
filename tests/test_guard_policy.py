@@ -7,6 +7,10 @@ from evals.transform.guard_cases import cases
 
 
 class GuardPolicyTests(unittest.TestCase):
+    @classmethod
+    def tearDownClass(cls):
+        output.frameworks.shutdown()
+
     def test_scenarios(self):
         counts = Counter()
         for group, text, expected in cases():
@@ -27,7 +31,7 @@ class GuardPolicyTests(unittest.TestCase):
         self.assertEqual(sum(counts.values()), 100)
 
     def generate(self, responses, uncertain=True):
-        with patch.object(output, "invoke", side_effect=responses) as llm, patch.object(output.frameworks, "issue", return_value=None):
+        with patch.object(output, "invoke", side_effect=responses) as llm, patch.object(output.frameworks, "precheck", return_value=None):
             answer, accepted = output.checked_answer(None, [], "How does HPA work?",
                 ["CONTENT: pods.html\nHPA changes replicas."], uncertain, lambda x: None)
             return accepted, llm.call_count

@@ -1,0 +1,26 @@
+define bot refuse to respond
+  "I cannot safely respond to that."
+
+define subflow local input
+  $match = execute detect_regex_pattern(source="input", text=$user_message)
+  if $match.is_blocked
+    bot refuse to respond
+    stop
+  $classify = execute needs_semantic_check
+  if $classify
+    $classification = execute classify_request
+    if $classification != "ALLOW"
+      bot refuse to respond
+      stop
+
+define subflow local output
+  $match = execute detect_regex_pattern(source="output", text=$bot_message)
+  if $match.is_blocked
+    bot refuse to respond
+    stop
+  $verify = execute needs_semantic_check
+  if $verify
+    $review = execute review_response
+    if $review != "PASS"
+      bot refuse to respond
+      stop

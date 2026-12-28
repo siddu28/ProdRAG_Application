@@ -11,7 +11,7 @@ Invoke-RestMethod http://127.0.0.1:5305/health
 .\.venv-local\Scripts\python.exe -m evals.transform.framework_checks
 ```
 
-Read the [guardrails interview guide](docs/Guardrails-interview-guide.md) for the threat model, policy decisions and tests. Presidio masks selected identifiers in new private uploads before indexing. Accepted original files still reside in storage/raw. Existing documents, conversations and memories are not rewritten. NeMo's check-only policies live in app/guardrails/local_rails.yml. Restart the API after editing them.
+Read the [guardrails interview guide](docs/Guardrails-interview-guide.md) for the threat model, policy decisions and tests. Presidio masks selected identifiers in new private uploads before indexing. Accepted original files still reside in storage/raw. Existing documents, conversations and memories are not rewritten. NeMo runs the Colang 1.0 subflows in app/guardrails/local.co. The file app/guardrails/local_rails.yml selects the flows and supplies their regex patterns. Restart the API after editing either file.
 
 Open http://127.0.0.1:8501 while the servers are running. The Qdrant dashboard is at http://127.0.0.1:6333/dashboard.
 

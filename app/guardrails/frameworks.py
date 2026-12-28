@@ -1,5 +1,9 @@
 """Local privacy and policy boundaries. Never send scan text through a proxy."""
 from contextlib import ExitStack
+from contextvars import ContextVar
+from dataclasses import dataclass
+from collections.abc import Callable
+import asyncio
 import logging
 from pathlib import Path
 from threading import Lock
@@ -21,15 +25,63 @@ class Unavailable(RuntimeError):
     """No unverified content may proceed when a required check fails."""
 
 
+@dataclass
+class _Request:
+    output: bool
+    check: Callable[[], str] | None
+    verdict: str | None = None
+    error: Exception | None = None
+
+
+# The engine is shared, but prompt data and model actions belong to one call.
+_request = ContextVar("colang_request")
+
+
+async def needs_semantic_check():
+    return _request.get().check is not None
+
+
+async def _semantic(output):
+    current = _request.get()
+    if current.output != output or current.check is None or current.verdict is not None:
+        current.error = Unavailable("Unexpected Colang action")
+        return "BLOCK"
+    try:
+        # Keep synchronous Groq calls off the shared NeMo event loop.
+        verdict = await asyncio.to_thread(current.check)
+        valid = ("PASS", "MISSING", "REVISE") if output else ("ALLOW", "BLOCK", "SOCIAL")
+        current.verdict = verdict if verdict in valid else "BLOCK"
+    except Exception as exc:
+        # NeMo can convert action exceptions into a bot message. Preserve the
+        # original error (including rate limits) for the API transaction.
+        current.error = exc
+        return "BLOCK"
+    return current.verdict
+
+
+async def classify_request():
+    return await _semantic(False)
+
+
+async def review_response():
+    return await _semantic(True)
+
+
 def startup():
     global _runtime
     with _lock:
         if _runtime is not None:
             return
+        # Colang INFO events include the full messages and retrieved passages.
+        # Trace policy decisions via the data-free application spans instead.
+        logging.getLogger("nemoguardrails").setLevel(logging.WARNING)
         from nemoguardrails import Guardrails, RailsConfig
-        logging.getLogger("nemoguardrails.guardrails.iorails").setLevel(logging.WARNING)
-        config = RailsConfig.from_content(yaml_content=Path(__file__).with_name("local_rails.yml").read_text("utf8"))
-        engine = Guardrails(config, require_iorails=True)
+        config = RailsConfig.from_content(
+            yaml_content=Path(__file__).with_name("local_rails.yml").read_text("utf8"),
+            colang_content=Path(__file__).with_name("local.co").read_text("utf8"))
+        engine = Guardrails(config, use_iorails=False)
+        for action in (needs_semantic_check, classify_request, review_response):
+            engine.register_action(action, name=action.__name__)
         with ExitStack() as stack:
             portal = stack.enter_context(start_blocking_portal())
             portal.call(engine.startup)
@@ -49,20 +101,42 @@ def normalize(text):
     return "".join(c for c in unicodedata.normalize("NFKC", text) if unicodedata.category(c) != "Cf")
 
 
-def nemo_blocks(text, output=False):
+async def _run(engine, messages, direction, current):
+    token = _request.set(current)
+    try:
+        return await engine.check_async(messages, [direction])
+    finally:
+        _request.reset(token)
+        # NeMo 0.25 caches Colang 1.0 events implicitly. These checks are
+        # stateless. Only LangGraph owns the conversation.
+        engine.rails_engine.events_history_cache.clear()
+
+
+def colang(text, *, output=False, check=None):
+    """Return None on approval, otherwise the reason for refusing this draft."""
     from nemoguardrails.rails.llm.options import RailType, RailStatus
     text = " ".join(normalize(text).split())
     messages = [{"role": "user", "content": "Document question" if output else text}]
     if output:
         messages.append({"role": "assistant", "content": text})
+    current = _Request(output, check)
     try:
         startup()
         portal, engine = _runtime
         direction = RailType.OUTPUT if output else RailType.INPUT
-        decision = portal.call(engine.check_async, messages, [direction])
-        return decision.status != RailStatus.PASSED
+        decision = portal.call(_run, engine, messages, direction, current)
     except Exception:
         raise Unavailable("NeMo policy check unavailable") from None
+    if current.error is not None:
+        raise current.error
+    allowed = "PASS" if output else "ALLOW"
+    if decision.status == RailStatus.PASSED and (check is None or current.verdict == allowed):
+        return None
+    return current.verdict if current.verdict in {"MISSING", "REVISE", "SOCIAL"} else "instruction"
+
+
+def nemo_blocks(text, output=False):
+    return colang(text, output=output) is not None
 
 
 def redact(texts):
@@ -86,17 +160,26 @@ def redact(texts):
             raise Unavailable("Presidio privacy check unavailable") from None
 
 
-def issue(text, *, output=False):
+def precheck(text):
     reason = policy.issue(text)
     if reason:
         return reason
     clean = normalize(text)
     if redact([clean])[0] != clean:
         return "sensitive"
+    return None
+
+
+def rail_issue(text, *, output=False, check=None):
     with logfire.span("NeMo output rails" if output else "NeMo input rails") as span:
-        blocked = nemo_blocks(clean, output)
-        span.set_attribute("blocked", blocked)
-        return "instruction" if blocked else None
+        reason = colang(text, output=output, check=check)
+        span.set_attributes({"blocked": bool(reason), "flow": "local output" if output else "local input",
+                             "decision": reason or "passed"})
+        return reason
+
+
+def issue(text, *, output=False, check=None):
+    return precheck(text) or rail_issue(text, output=output, check=check)
 
 
 def passages(rows):

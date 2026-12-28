@@ -153,7 +153,7 @@ def execute_turn(request, send, user):
     if not settings.LOCAL_RAG:
         return run_turn(request, send, user, rag_agent, "")
     with logfire.span("Input and memory guardrails") as span:
-        reason = frameworks.issue(request.q)
+        reason = frameworks.precheck(request.q)
         span.set_attribute("decision", reason or "allow")
         if reason:
             answer = ("Please remove private contact details or credentials before sending your question."
@@ -173,6 +173,9 @@ def execute_turn(request, send, user):
         if result["status"] == "error":
             from psycopg import Rollback
             raise Rollback()
+        if result["status"] == policy.BLOCKED:
+            result["question"] = policy.REDACTED
+            return result
         with logfire.span("Save conversation to PostgreSQL"):
             database.record(db, request.thread_id, request.q, result)
     pending = result.pop("_cache_write", None)
@@ -235,19 +238,17 @@ def run_query(request, user, agent, revision, db):
                 mode = intent.classify(q)
                 span.message = f"Local intent router · {mode}"
                 span.set_attribute("rag.intent", mode)
-            if mode == "help":
+            with logfire.span("Check guardrails"):
+                rail_status = guard(q, bool(revision), mode=mode)
+                rail_fired, rail_response = bool(rail_status), intent.HELP
+            if not rail_fired and mode == "help":
                 yield {"progress": "Using the document assistant introduction"}
                 return {"question": q, "answer": intent.HELP, "status": "Assistant guidance",
                         "thought_process": ["Predefined reply", "Retrieval: Skipped"], "sources": []}
-        rail_fired = False
-        rail_status = "Blocked by guardrails."
-        if mode != "memory":
+        else:
+            rail_status = "Blocked by guardrails."
             with logfire.span("Check guardrails"):
-                if settings.LOCAL_RAG:
-                    rail_status = guard(q, bool(revision))
-                    rail_fired, rail_response = bool(rail_status), intent.HELP
-                else:
-                    rail_fired, rail_response = guard(q)
+                rail_fired, rail_response = guard(q)
         if rail_fired:
             logfire.info("Guardrail decision", outcome=rail_status)
             return {
