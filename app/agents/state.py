@@ -16,14 +16,15 @@ class AgentState(TypedDict):
     search_mode: str
     search_queries: List[str]
     documents: List[str]
+    uncertain_evidence: bool
     plan: List[str]
     status: str
     final_answer: str
 
 
-def recent_history(state, budget=5000):
+def recent_history(state, budget=5000, use_memory=True):
     """Limit prompt size independently of the complete PostgreSQL transcript."""
-    if prompt_memory.get() is not None:
+    if use_memory and prompt_memory.get() is not None:
         return prompt_memory.get()
     parts = []
     for message in reversed(state["messages"][:-1]):

@@ -20,7 +20,12 @@ python-pptx
 beautifulsoup4
 
 langgraph-checkpoint-postgres>=3.3
-psycopg[binary]
+# Windows local profile tested with Application Control enabled.
+uuid-utils==1.2.0 ; sys_platform == "win32"
+psycopg[binary]==3.3.10 ; sys_platform == "win32"
+psycopg[binary] ; sys_platform != "win32"
 psycopg-pool
 redis>=6
 argon2-cffi
+nemoguardrails==0.25.0
+httpx

@@ -4,6 +4,7 @@ import re
 from tempfile import TemporaryDirectory
 from app.accounts import current_user
 from app.config import settings
+from app.guardrails.frameworks import issue, Unavailable
 from app.services import database
 from zipfile import ZipFile
 
@@ -26,7 +27,7 @@ def workspace_key(value):
 def upload(file: UploadFile, user=Depends(current_user)):
     name = file.filename or ""
     ext = Path(name).suffix.lower()
-    if (not name or len(name) > 110 or re.search(r'[<>:"/\\|?*\x00-\x1f]', name)
+    if (not name or len(name) > 110 or issue(name) or re.search(r'[<>:"/\\|?*\x00-\x1f]', name)
             or Path(name).is_reserved() or ext not in EXTENSIONS):
         raise HTTPException(400, "Use a valid PDF, DOCX, PPTX, HTML, TXT, Markdown or CSV filename.")
     content = file.file.read(MAX_BYTES + 1)
@@ -53,8 +54,10 @@ def upload(file: UploadFile, user=Depends(current_user)):
                         if sum(item.file_size for item in archive.infolist()) > 64 * 1024 * 1024:
                             raise HTTPException(413, "Expanded document exceeds 64 MB.")
                 count = process_file(str(path), name, folder, workspace=workspace)
-        except HTTPException:
+        except (HTTPException, Unavailable):
             raise
+        except ValueError as error:
+            raise HTTPException(422, "Check the document format and remove credentials, sensitive details or unsafe instructions.") from error
         except Exception as error:
             logfire.error("Document processing failed", kind=type(error).__name__)
             raise HTTPException(422, "Could not parse or index the document. Check the format and Qdrant.") from error

@@ -24,7 +24,7 @@ def _get_ranker() -> Ranker:
 
 
 
-def rerank_documents(query: str, documents: list[str], top_n: int = 5) -> list[str]:
+def rerank_documents(query: str, documents: list[str], top_n: int = 5, *, on_score=None) -> list[str]:
     """
     Refines retrieval results by re-scoring documents against the query semantically.
     
@@ -58,6 +58,8 @@ def rerank_documents(query: str, documents: list[str], top_n: int = 5) -> list[s
 
         duration = time.time() - start_time
         top_score = results[0]['score'] if results else 'N/A'
+        if on_score and results:
+            on_score(float(top_score))
         logfire.info(f"[Reranker] Done in {duration:.2f}s. Top semantic score: {top_score}")
         
         return reranked_docs

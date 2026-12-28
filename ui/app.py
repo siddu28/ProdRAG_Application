@@ -349,6 +349,8 @@ if prompt := st.chat_input("Ask about your documentation..."):
         placeholder.empty()
         if data.get("status") == "error":
             st.error(data["answer"])
+        elif local and data.get("status") == "Blocked by guardrails.":
+            st.warning(data["answer"])
         else:
             if not local:
                 messages.append({"role": "assistant", "content": data["answer"], **data})

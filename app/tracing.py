@@ -29,6 +29,8 @@ def describe_question(span, result):
         span.set_level("error")
     elif status == "Blocked by guardrails.":
         route = "Guardrails blocked request"
+    elif status == "Insufficient evidence":
+        route = "Insufficient evidence"
     elif result.get("cache") or status == "Served from cache.":
         route = f"{result.get('cache', 'answer').title()} cache hit"
     elif "Context Retrieved" in (result.get("thought_process") or []):

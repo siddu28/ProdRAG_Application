@@ -40,6 +40,12 @@ def search_enterprise_knowledge(query: str, limit: int = 8, progress=None, works
 
         results = []
         for res in response.points:
+            if settings.LOCAL_RAG:
+                owner = res.payload.get("workspace")
+                if owner and owner != workspace:
+                    continue
+                if str(res.payload.get("source_type", "")).startswith("uploads/") and not owner:
+                    continue
             results.append({
                 "content": res.payload.get("text", ""),
                 "source": res.payload.get("source", "Unknown"),

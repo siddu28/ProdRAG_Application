@@ -41,7 +41,7 @@ class IntentTests(unittest.TestCase):
                 self.assertEqual(intent.classify("Nice to meet you"), "direct")
 
     def test_multiple_searches_are_deduplicated_and_bounded(self):
-        with patch.object(planner, "invoke", return_value="HPA\nHPA\nVPA\nPods\nOther"):
-            result = planner.planner_node({"messages": [{"content": "Compare HPA and VPA"}],
+        with patch.object(planner, "invoke", return_value="HPA\nHPA\nVPA\nPods\nOther"), patch.object(planner.frameworks, "safe_contexts", return_value=True):
+            result = planner.planner_node({"messages": [{"content": "Compare HPA and VPA for Pods"}],
                                            "search_mode": "multi"})
             self.assertEqual(result["search_queries"], ["HPA", "VPA", "Pods"])

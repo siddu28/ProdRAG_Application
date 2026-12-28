@@ -1,5 +1,19 @@
 name: enterprise-rag
 services:
+  presidio:
+    image: enterprise-rag-presidio:local
+    build: ./services/presidio
+    ports: ["127.0.0.1:5305:8080"]
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp"]
+    environment:
+      HOME: /tmp
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
   postgres:
     image: postgres:16-alpine
     container_name: enterprise-rag-postgres

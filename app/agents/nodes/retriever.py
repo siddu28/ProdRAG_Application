@@ -2,6 +2,7 @@ from itertools import zip_longest
 
 import logfire
 from app.config import settings
+from app.guardrails.frameworks import passages
 from langgraph.config import get_stream_writer
 from app.agents.state import AgentState
 from app.services.retrieval.qdrant_service import search_enterprise_knowledge
@@ -13,12 +14,15 @@ def retrieve_node(state: AgentState):
     """
     queries = state.get("search_queries") or [state["current_query"]]
     progress = get_stream_writer()
-    with logfire.span("Knowledge Retrieval", searches=len(queries)):
+    if settings.LOCAL_RAG and len(state["plan"]) > 1:
+        progress(state["plan"][1])
+    with logfire.span("Knowledge Retrieval", searches=len(queries)) as span:
         ranked = []
+        scores = []
         for index, query in enumerate(queries, 1):
             if len(queries) > 1:
                 progress(f"Searching part {index} of {len(queries)}")
-            ranked.append(search_and_rank(query, state, progress))
+            ranked.append(search_and_rank(query, state, progress, scores.append))
         # Interleave by rank so one part cannot crowd out all the other evidence.
         combined = dict.fromkeys(doc for row in zip_longest(*ranked) for doc in row if doc)
         selected = list(combined)[:settings.FINAL_K]
@@ -29,17 +33,25 @@ def retrieve_node(state: AgentState):
             formatted_docs = [f"CONTENT: {doc}" for doc in selected]
         if formatted_docs:
             progress(f"Selected {len(formatted_docs)} chunks for the answer")
+        uncertain = len(scores) != len(queries) or any(score < .85 for score in scores)
+        span.set_attribute("review_recommended", uncertain)
 
     return {
         "documents": formatted_docs,
+        "uncertain_evidence": uncertain,
         "status": "Finished document search.",
         "plan": state["plan"] + ["Context Retrieved"]
     }
 
 
-def search_and_rank(query, state, progress):
+def search_and_rank(query, state, progress, on_score=None):
     with logfire.span("Search and rank"):
         raw_results = search_enterprise_knowledge(query, limit=settings.CANDIDATES, progress=progress, workspace=state.get("workspace"))
+        if settings.LOCAL_RAG:
+            with logfire.span("Retrieval guardrails", candidates=len(raw_results)) as check:
+                safe = passages(raw_results)
+                check.set_attribute("excluded", len(raw_results) - len(safe))
+                raw_results = safe
         if raw_results:
             progress(f"Found {len(raw_results)} chunks. Ranking by relevance")
         else:
@@ -49,7 +61,7 @@ def search_and_rank(query, state, progress):
         doc_contents = [f"{doc['source']}\n{doc['content']}" for doc in raw_results]
         
         with logfire.span("Semantic Reranking", candidates=len(doc_contents)) as span:
-            reranked_contents = rerank_documents(query, doc_contents, top_n=settings.FINAL_K)
+            reranked_contents = rerank_documents(query, doc_contents, top_n=settings.FINAL_K, on_score=on_score)
             span.message = f"Semantic Reranking · {len(doc_contents)} candidates → {len(reranked_contents)} chunks"
             span.set_attribute("selected", len(reranked_contents))
             logfire.info(f"Reranking complete. Kept {len(reranked_contents)} chunks.")

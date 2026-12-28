@@ -5,6 +5,7 @@ import re
 import logfire
 
 from app.services.automatic_memory import ASK_LAST
+from app.guardrails.policy import issue
 from app.services.retrieval.embedding import embed_query, embed_texts
 
 
@@ -117,7 +118,7 @@ def recall(db, user, thread, request):
         rows = db.execute(SEARCH, dict(user=user, thread=thread, scope=request.scope,
                                        topic=request.topic)).fetchall()
         # Earlier versions routed some history checks to the document responder.
-        rows = [r for r in rows if not parse(r["question"])]
+        rows = [r for r in rows if not parse(r["question"]) and not issue(r["question"]) and not issue(r["title"])]
         if request.scope == "last" and rows:
             rows = [r for r in rows if r["thread"] == rows[0]["thread"]]
         results = rank(request.topic, rows)

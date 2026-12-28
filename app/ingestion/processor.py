@@ -66,7 +66,9 @@ def process_file(file_path: str, filename: str, source_type: str, workspace: str
         try:
             # 1. Upload RAW file to GCS
             raw_gcs_path = f"{source_type}/{filename}"
-            local_uri = store_file(file_path, settings.RAW_BUCKET, raw_gcs_path)
+            private_upload = settings.LOCAL_RAG and bool(workspace)
+            if not private_upload:
+                local_uri = store_file(file_path, settings.RAW_BUCKET, raw_gcs_path)
             
             with logfire.span("Extract document text"):
                 # 2. Extract Text based on extension
@@ -87,6 +89,11 @@ def process_file(file_path: str, filename: str, source_type: str, workspace: str
             if not full_text or not full_text.strip():
                 logfire.warning(f"No text extracted from {filename}")
                 return
+
+            if private_upload:
+                from app.guardrails.frameworks import upload_text
+                full_text = upload_text(full_text)
+                local_uri = store_file(file_path, settings.RAW_BUCKET, raw_gcs_path)
 
             with logfire.span("Split document into chunks"):
                 # 3. Chunk Text

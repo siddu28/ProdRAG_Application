@@ -19,6 +19,7 @@ from fastapi.responses import StreamingResponse
 from app.agents.graph import rag_agent
 if settings.LOCAL_RAG:
     from app.agents import intent
+    from app.guardrails import frameworks, policy
     from app.guardrails.local import guard
     from app.ingestion.uploads import router, workspace_key
     from app.accounts import current_user, router as accounts
@@ -42,6 +43,11 @@ app = FastAPI(title="Enterprise Agentic RAG API", telemetry={"exclude": skip_htt
 
 
 if settings.LOCAL_RAG:
+    @app.exception_handler(frameworks.Unavailable)
+    async def privacy_unavailable(request, exc):
+        from fastapi.responses import JSONResponse
+        return JSONResponse(status_code=503, content={"detail": "Privacy checks are temporarily unavailable."})
+
     app.include_router(router)
     app.include_router(accounts)
     app.include_router(memories)
@@ -50,6 +56,7 @@ if settings.LOCAL_RAG:
 @app.on_event("startup")
 def startup_event():
     if settings.LOCAL_RAG:
+        frameworks.startup()
         database.start()
         rag_agent.checkpointer.setup()
         if settings.CACHE_ENABLED:
@@ -64,6 +71,7 @@ def startup_event():
 @app.on_event("shutdown")
 def shutdown():
     if settings.LOCAL_RAG:
+        frameworks.shutdown()
         database.pool.close()
 
 
@@ -130,7 +138,13 @@ async def stream_query(request: QueryRequest, user=Depends(authorized_thread)):
 
 def execute(request, send, user):
     with logfire.span("RAG question", _tags=["rag"]) as span:
-        result = execute_turn(request, send, user)
+        try:
+            result = execute_turn(request, send, user)
+        except Exception as exc:
+            if not settings.LOCAL_RAG or not isinstance(exc, frameworks.Unavailable):
+                raise
+            result = dict(question=policy.REDACTED, answer="Privacy checks are unavailable. Please retry shortly.",
+                          status="error", steps=["Privacy checks unavailable"], sources=[], calls=0, tokens=0, seconds=0)
         describe_question(span, result)
         return result
 
@@ -138,6 +152,15 @@ def execute(request, send, user):
 def execute_turn(request, send, user):
     if not settings.LOCAL_RAG:
         return run_turn(request, send, user, rag_agent, "")
+    with logfire.span("Input and memory guardrails") as span:
+        reason = frameworks.issue(request.q)
+        span.set_attribute("decision", reason or "allow")
+        if reason:
+            answer = ("Please remove private contact details or credentials before sending your question."
+                      if reason == "sensitive" else "I can help with your own documents and shared knowledge base.")
+            return dict(question=policy.REDACTED, answer=answer, status=policy.BLOCKED,
+                        steps=["Input guardrails"], thought_process=["Retrieval: Skipped"], sources=[],
+                        calls=0, tokens=0, seconds=0)
     revision = database.revision(user)
     with database.turn(user, request.thread_id) as db:
         # Persist LangGraph checkpoints and the readable transcript atomically.
@@ -243,11 +266,14 @@ def run_query(request, user, agent, revision, db):
             if mode == "memory" and (history_request := history_search.parse(q)):
                 yield {"progress": "Searching your saved conversation history"}
                 answer = history_search.recall(db, user, thread_id, history_request)
+                if frameworks.issue(answer, output=True):
+                    answer = "I couldn't safely display the matching messages."
                 return {"question": q, "answer": answer, "status": "Conversation history",
                         "thought_process": ["Search saved questions", history_request.scope], "sources": []}
             yield {"progress": "Loading conversation and account memory"}
             with logfire.span("Load account memory"):
                 version, items = chat_memory.load_profile(db, user)
+                items = frameworks.safe_memories(items)
                 scope = (user, thread_id, f"{revision}.{version}")
                 direct = chat_memory.handle_request(db, user, thread_id, items, q)
                 automatic = db.execute("SELECT auto_memory FROM users WHERE id=%s", (user,)).fetchone()["auto_memory"]
@@ -256,7 +282,7 @@ def run_query(request, user, agent, revision, db):
                     if candidates:
                         captured = chat_memory.auto_save(db, user, thread_id, candidates, items)
                         if captured:
-                            items = chat_memory.list_items(db, user)
+                            items = frameworks.safe_memories(chat_memory.list_items(db, user))
                         personal = True
                         if "?" not in q and len(candidates) == 1 and automatic_memory.standalone(q, candidates[0]):
                             kind, body = candidates[0]
@@ -272,6 +298,8 @@ def run_query(request, user, agent, revision, db):
                         direct = ("I’ll keep that in this conversation. You can save it in Manage memories.", None)
                 if direct:
                     answer, name = direct
+                    if frameworks.issue(answer, output=True):
+                        answer, name = "I couldn't safely display this memory.", None
                     if name:
                         initial_state["conversation_name"] = name
                     initial_state["messages"].append({"role": "assistant", "content": answer})
@@ -289,6 +317,11 @@ def run_query(request, user, agent, revision, db):
                 logfire.warning("Semantic cache unavailable", kind=type(exc).__name__)
                 cached, kind = None, "unavailable"
             logfire.info("Cache decision", outcome=kind)
+            if cached and (not cached.sources or not frameworks.safe_contexts(cached.sources)
+                           or frameworks.issue(cached.answer, output=True)
+                           or policy.output_issue(cached.answer, cached.sources)):
+                logfire.warning("Rejected cached answer during output validation")
+                cached = None
             if cached:
                 yield {"progress": f"Reusing an {kind} match" if kind == "exact" else "Reusing a semantic match"}
                 initial_state.update(documents=cached.sources, final_answer=cached.answer,
@@ -321,7 +354,7 @@ def run_query(request, user, agent, revision, db):
         if db is not None:
             initial_state["search_mode"] = mode
             if mode != "memory":
-                history = chat_memory.rolling_history(db, thread_id)
+                history = frameworks.history(chat_memory.rolling_history(db, thread_id))
                 facts, episodes = chat_memory.context(items, user, q)
                 prompt_memory.set(f"Saved account facts: {facts}\nSaved experiences: {episodes}\n"
                                   f"Current chat:\n{history}")
@@ -377,6 +410,9 @@ def run_query(request, user, agent, revision, db):
         return {"question": q, "answer": str(error), "status": "error", "sources": [],
                 "thought_process": ["Groq rate limit"], "retry_after": error.seconds}
     except Exception as e:
+        if settings.LOCAL_RAG and isinstance(e, frameworks.Unavailable):
+            return dict(question=policy.REDACTED, answer="Privacy checks are unavailable. Please retry shortly.",
+                        status="error", sources=[], thought_process=["Privacy checks unavailable"])
         logfire.exception("Backend execution failed")
         return {
             "question": q,

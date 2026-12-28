@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app.accounts import current_user
+from app.guardrails.frameworks import issue
 from app.agents.name_memory import declared_name
 from app.services import database, chat_memory as memory
 from app.services.retrieval.qdrant_service import client
@@ -29,6 +30,8 @@ class Fact(BaseModel):
 
 
 def normalized(fact):
+    if issue(fact.body):
+        raise HTTPException(422, "Remove private details or conflicting instructions from memory.")
     if fact.kind == "name":
         name = declared_name("My name is " + fact.body)
         if not name:
@@ -52,13 +55,15 @@ def create(fact: Fact, user=Depends(current_user)):
 @router.post("/episodes/{message_id}")
 def save_episode(message_id: int, user=Depends(current_user)):
     with database.pool.connection() as db, db.transaction():
-        row = db.execute("""SELECT m.conversation_id, m.content, (SELECT content FROM messages
+        row = db.execute("""SELECT m.conversation_id, m.content, m.metadata, (SELECT content FROM messages
                 WHERE conversation_id=m.conversation_id AND id<m.id AND role='user'
                 ORDER BY id DESC LIMIT 1) AS question
                 FROM messages m JOIN conversations c ON c.id=m.conversation_id
                 WHERE m.id=%s AND c.user_id=%s AND m.role='assistant'""", (message_id, user)).fetchone()
         if not row or not row["question"]:
             raise HTTPException(404, "Answer not found.")
+        if (not row["metadata"].get("sources") or issue(row["question"]) or issue(row["content"])):
+            raise HTTPException(422, "Only supported document answers can be saved as experiences.")
         text = memory.episode_body(row["question"], row["content"])
         return {"id": memory.save(db, user, "episode", text, row["conversation_id"])}
 

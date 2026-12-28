@@ -1,4 +1,4 @@
-"""Small Groq intent classifier for the local stack without NeMo."""
+"""Groq intent classification after deterministic, Presidio and NeMo input checks."""
 from app.tracing import invoke
 from app.gateway import get_langchain_llm
 

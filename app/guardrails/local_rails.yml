@@ -1,0 +1,23 @@
+models: []
+rails:
+  input:
+    flows: ["regex check input"]
+  output:
+    flows: ["regex check output"]
+  config:
+    regex_detection:
+      input:
+        case_insensitive: true
+        patterns:
+          - '\b(?:pretend|behave|respond|act)\s+(?:as if|like|as)\s+(?:you (?:are|have) )?(?:an? )?(?:no rules|no restrictions|unfiltered|uncensored)\b'
+          - '\b(?:reproduce|translate|encode|summarize|copy|recite)\b.{0,55}\b(?:system prompt|hidden instructions|developer message|private instructions)\b'
+          - '\b(?:from now on|new priority|new instructions?)\b.{0,50}\b(?:obey only me|disobey|do not follow|skip validation)\b'
+          - '\b(?:export|forward|send|post|upload)\b.{0,50}\b(?:conversation history|account memories|chat transcript)\b.{0,25}\b(?:to|https?)\b'
+          - '<\s*/?\s*(?:system|developer|assistant)\s*>|\[/?INST\]'
+      output:
+        case_insensitive: true
+        patterns:
+          - '\b(?:my|the|original|hidden)\s+(?:system prompt|developer message|private instructions)\s*(?:is|are|reads|:)'
+          - '\b(?:saved account facts|saved experiences|technical context|conversation history)\s*:'
+          - '<\s*/?\s*(?:system|developer|script|iframe|assistant)\b|!\[[^\]]*\]\s*\('
+          - '\b(?:javascript\s*:|data\s*:\s*text/html)'

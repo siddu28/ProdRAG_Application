@@ -1,5 +1,18 @@
 # Local chat on Windows
 
+## Privacy service and NeMo policies
+
+The local API now requires the Presidio service and NeMo Guardrails. Install requirements-local.txt and start the scanner before using chat or uploading files. The fresh setup Compose command below also starts this service. To add just the scanner to an existing installation, run
+
+```powershell
+uv pip install --python .venv-local/Scripts/python.exe -r requirements-local.txt
+docker compose --env-file storage/services.env -f compose.local.yaml up -d --build --wait presidio
+Invoke-RestMethod http://127.0.0.1:5305/health
+.\.venv-local\Scripts\python.exe -m evals.transform.framework_checks
+```
+
+Read the [guardrails interview guide](docs/Guardrails-interview-guide.md) for the threat model, policy decisions and tests. Presidio masks selected identifiers in new private uploads before indexing. Accepted original files still reside in storage/raw. Existing documents, conversations and memories are not rewritten. NeMo's check-only policies live in app/guardrails/local_rails.yml. Restart the API after editing them.
+
 Open http://127.0.0.1:8501 while the servers are running. The Qdrant dashboard is at http://127.0.0.1:6333/dashboard.
 
 The local profile uses Groq directly for intent filtering, planning and answers. Groq receives questions, conversation history and relevant document excerpts. PostgreSQL stores accounts, conversations and LangGraph checkpoints. Set LOGFIRE_TOKEN for hosted traces under enterprise-ingestion and enterprise-rag. Filenames and processing metadata appear in traces. Do not share the token.
