@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 from app.accounts import current_user
+from app.config import settings
 from app.services import database
 from zipfile import ZipFile
 
@@ -37,6 +38,8 @@ def upload(file: UploadFile, user=Depends(current_user)):
     digest = hashlib.sha256(content).hexdigest()[:16]
     folder = f"uploads/{workspace}/{digest}"
     root = Path("storage/processed/uploads") / workspace
+    if settings.TOKEN_INDEX:
+        root = Path("storage/processed") / settings.PROFILE / "uploads" / workspace
     if any(p.parent.name != digest and p.name.casefold() == f"{name}.json".casefold()
            for p in root.glob("*/*.json")):
         raise HTTPException(409, "A different file already uses this name. Rename the new file before uploading.")

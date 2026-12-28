@@ -25,10 +25,18 @@ class Settings:
     QDRANT_URL = os.getenv("QDRANT_CLUSTER_ENDPOINT")
     QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
     QDRANT_COLLECTION = "enterprise_rag"
+    TOKEN_INDEX = False
     if LOCAL_RAG:
+        load_dotenv("storage/retrieval.env")
+        PROFILE = os.getenv("LOCAL_RETRIEVAL_PROFILE", "legacy")
+        if PROFILE not in ("legacy", "bge256_v1"):
+            raise ValueError("Unknown LOCAL_RETRIEVAL_PROFILE")
+        TOKEN_INDEX = PROFILE == "bge256_v1"
         QDRANT_URL = "http://127.0.0.1:6333"
         QDRANT_API_KEY = None
-        QDRANT_COLLECTION = "enterprise_rag_local"
+        QDRANT_COLLECTION = "enterprise_rag_local_bge256_v1" if TOKEN_INDEX else "enterprise_rag_local"
+    CANDIDATES = 30 if TOKEN_INDEX else 15
+    FINAL_K = 10 if TOKEN_INDEX else 5
 
     # --- REASONING ENGINE (GROQ) ---
     GROQ_API_KEY = os.getenv("GROQ_API_KEY")

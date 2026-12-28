@@ -42,7 +42,8 @@ def store_file(data, bucket_name: str, destination_blob_name: str, is_json: bool
         if is_json:
             dest.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
         else:
-            shutil.copyfile(data, dest)
+            if Path(data).resolve() != dest:
+                shutil.copyfile(data, dest)
         return dest.as_uri()
     with logfire.span("GCS Upload", bucket=bucket_name, blob=destination_blob_name):
         try:
@@ -89,7 +90,10 @@ def process_file(file_path: str, filename: str, source_type: str, workspace: str
 
             with logfire.span("Split document into chunks"):
                 # 3. Chunk Text
-                if settings.LOCAL_RAG:
+                if settings.TOKEN_INDEX:
+                    from app.services.retrieval.token_budget import split_document
+                    chunks = split_document(full_text)
+                elif settings.LOCAL_RAG:
                     from langchain_text_splitters import RecursiveCharacterTextSplitter
                     chunks = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=120).split_text(full_text)
                 else:
@@ -100,6 +104,8 @@ def process_file(file_path: str, filename: str, source_type: str, workspace: str
             # 4. Upload PROCESSED metadata to GCS
             processed_data = {"filename": filename, "chunks": chunks, "source_type": source_type}
             processed_gcs_path = f"{source_type}/{filename}.json"
+            if settings.TOKEN_INDEX:
+                processed_gcs_path = f"{settings.PROFILE}/{processed_gcs_path}"
             store_file(processed_data, settings.PROCESSED_BUCKET, processed_gcs_path, is_json=True)
 
             # 5. Embed and Index in Qdrant

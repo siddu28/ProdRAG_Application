@@ -1,11 +1,10 @@
 """PostgreSQL owns all memories. Qdrant ranks past experiences by relevance."""
-from functools import lru_cache
 import re
 from uuid import uuid4
 
 import logfire
 from qdrant_client import models
-from tokenizers import Tokenizer
+from app.services.retrieval.token_budget import tokenizer
 
 from app.agents.name_memory import declared_name, is_name_request
 from app.config import settings
@@ -21,15 +20,6 @@ SUMMARY = 350
 REMEMBER = re.compile(r"^(?:please )?remember (?:that )?(.{2,500})$", re.I)
 PREFERENCE = re.compile(r"^I (?:prefer|like|usually use|work as)\b.{2,400}$", re.I)
 RECALL = re.compile(r"\b(previously|last time|earlier chat|past conversation|previous chat|saved episode|did we|did I|worked before|my (?:saved|preferences?|favorite)|what do you (?:know|remember) about me)\b", re.I)
-
-
-@lru_cache(maxsize=1)
-def tokenizer():
-    # Use the local BGE WordPiece vocabulary for a consistent offline budget.
-    tok = Tokenizer.from_file("storage/models/bge/tokenizer.json")
-    tok.no_truncation()
-    tok.no_padding()
-    return tok
 
 
 def clip(text, limit):

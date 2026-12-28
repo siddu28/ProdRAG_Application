@@ -12,7 +12,30 @@ Common greetings, thanks and simple entertainment requests receive a fixed docum
 
 PostgreSQL compares English word stems across prior user messages. Local BGE embeddings rank up to 80 distinct candidates for a topic search. Up to five matches link to their original chats. History search uses no Groq calls and creates no extra vector collection. Turning off automatic memory saving leaves the transcript searchable. Deleting a conversation removes it from future transcript searches. Prior replies quoting it and separately saved memories remain until removed.
 
-Other inputs go through the Groq guard. A standalone document question skips planning. A follow-up uses the planner to resolve references. A multi-part question can generate up to three searches, with results reranked per search and combined into up to five unique excerpts. A planner response of `CONVERSATIONAL` cannot suppress search on these routes. Redis is checked for eligible standalone questions. Exact hits still run the guard, and semantic matches may also require an equivalence check.
+Other inputs go through the Groq guard. A standalone document question skips planning. A follow-up uses the planner to resolve references. A multi-part question can generate up to three searches. Results are reranked per search and interleaved before duplicate removal and context packing. A planner response of `CONVERSATIONAL` cannot suppress search on these routes. Redis is checked for eligible standalone questions. Exact hits still run the guard, and semantic matches may also require an equivalence check.
+
+## Local retrieval and rollback
+
+The active setting lives in `storage/retrieval.env` on this machine. Shell variables, `.env` and `storage/services.env` take precedence. With no setting the application defaults to legacy.
+
+| LOCAL_RETRIEVAL_PROFILE | Qdrant collection | Recursive chunk target / overlap | Candidates per search | Final limit |
+| --- | --- | --- | --- | --- |
+| bge256_v1 | enterprise_rag_local_bge256_v1 | 256 / 32 BGE tokens | 30 | 10 passages within 2,400 BGE tokens |
+| legacy | enterprise_rag_local | 1,000 / 120 characters | 15 | 5 passages |
+
+The BGE budget includes source headers. The final passage can be clipped. The token profile stores parsed files under `storage/processed/bge256_v1`. Both profiles share originals in `storage/raw`. Each collection has its own Redis exact keys and semantic search scope. Old entries expire after 15 minutes.
+
+To roll back, set `LOCAL_RETRIEVAL_PROFILE=legacy` in `storage/retrieval.env` and restart FastAPI. Restore `LOCAL_RETRIEVAL_PROFILE=bge256_v1` and restart to switch back. Keep both collections. Uploads go only to the active index. Before rollback, reconcile any subsequent uploads in their original account workspaces or those files will be missing from search even if listed in PostgreSQL.
+
+For a first migration from an existing legacy library, pause uploads and run the following in a separate PowerShell window. The command checks legacy metadata, rebuilds from originals, verifies the new points and refuses to overwrite an existing target. Do not rerun on this already migrated machine.
+
+```powershell
+$env:LOCAL_RAG = 'true'
+$env:LOCAL_RETRIEVAL_PROFILE = 'bge256_v1'
+.\.venv-local\Scripts\python.exe -m app.ingestion.stage_index
+```
+
+Test the candidate in that shell before saving the profile and restarting the main API.
 
 In Logfire, expand **Local intent router** to inspect the initial decision. The top-level question span records whether retrieval ran, the number of document chunks and recalled episodes, and the cache outcome. A cached answer may have chunks even when no new retrieval ran.
 
@@ -98,4 +121,4 @@ $env:LOCAL_RAG = 'true'
 .\.venv-local\Scripts\python.exe -m app.ingestion.processor --sample
 ```
 
-The sample command upserts the true files, Intel 5-Level Paging revision 1.1 and A NUMA API for Linux into enterprise_rag_local. It preserves unrelated points. The PDF loader reads embedded text only. Parsed chunks are in storage/processed.
+The sample command upserts the true files, Intel 5-Level Paging revision 1.1 and A NUMA API for Linux into the active collection. It preserves unrelated points. The PDF loader reads embedded text only. Parsed chunks are in storage/processed.
