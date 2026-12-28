@@ -1,0 +1,21 @@
+id,domain,category,answerable,question
+98,numa,unanswerable,False,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?
+100,latex,unanswerable,False,Which exact TeX Live release does the quick guide require to compile its figure example?
+1,architecture,factual,True,"Which component persists Kubernetes cluster state, and what type of store does it provide?"
+2,architecture,explanation,True,Why is the Kubernetes API server described as the cluster gatekeeper?
+3,architecture,comparison,True,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?"
+4,architecture,troubleshooting,True,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?
+10,cronjobs,comparison,True,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?
+11,cronjobs,troubleshooting,True,Why can't I edit a Job's Pod template after creating the Job?
+13,cronjobs,factual,True,When does the CronJob guide say @weekly and @monthly fire?
+19,job_management,boundary,True,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?
+22,job_management,factual,True,Which four SDK languages are listed in the Databricks tools comparison?
+25,job_management,multi_hop,True,How can I create a Databricks job from a JSON file and later remove it from the CLI?
+28,monitor_job,factual,True,How does the monitoring lab start Minikube with Docker?
+29,monitor_job,boundary,True,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?"
+39,parallel_work_queue,multi_hop,True,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?"
+48,pods_autoscale,troubleshooting,True,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?
+57,paging,paraphrase,True,"If the four-level translation stops one or two levels early, what larger page sizes can result?"
+63,numa,explanation,True,Why can access to coherent remote memory on a NUMA machine still take longer?
+75,database,paraphrase,True,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?
+84,svm,explanation,True,How does v-fold cross-validation produce one prediction per training instance?

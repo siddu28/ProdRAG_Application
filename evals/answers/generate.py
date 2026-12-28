@@ -10,6 +10,10 @@ from evals.answers.check import connection, settings
 OUT = Path(__file__).resolve().parent/"results"
 
 
+class QuotaReached(RuntimeError):
+    pass
+
+
 def signature(data):
     return hashlib.sha256(json.dumps(data,sort_keys=True).encode()).hexdigest()
 
@@ -32,7 +36,7 @@ def request(client,**kwargs):
         except RateLimitError as e:
             delay = float(e.response.headers.get("retry-after","60"))
             if delay>90 or attempt==3:
-                raise RuntimeError(f"Quota reached. Retry after {delay} seconds.") from None
+                raise QuotaReached(f"Rate limited. Retry after {delay} seconds.") from None
             print("Cooling down",delay,"seconds",flush=True)
             sleep(delay+2)
             continue
@@ -40,19 +44,20 @@ def request(client,**kwargs):
         usage = response.usage
         stats = dict(model=response.model,input_tokens=usage.prompt_tokens,output_tokens=usage.completion_tokens,
                      ms=round((perf_counter()-start)*1000,2),
-                     remaining_requests=raw.headers.get("x-ratelimit-remaining-requests"))
+                     remaining_requests=raw.headers.get("x-ratelimit-remaining-requests"),
+                     reset_requests=raw.headers.get("x-ratelimit-reset-requests"))
         text = response.choices[0].message.content
         if not text or response.choices[0].finish_reason!="stop":
             raise RuntimeError("Incomplete output, no score recorded")
         return text,stats
 
 
-def main(full):
+def main(full=False):
+    from evals.answers.reduced import select
     client = connection()
     done = {r["key"] for r in load("answers.jsonl")}
-    for s in json.loads((OUT/"inputs.json").read_bytes()):
-        if not full and s["id"] not in (29,100):
-            continue
+    rows = json.loads((OUT/"inputs.json").read_bytes())
+    for s in (rows if full else select(rows)):
         args = dict(model=settings.LOCAL_GROQ_MODEL,messages=s["messages"],temperature=0,
                     reasoning_effort="low")
         key = signature([s["id"],s["label"],args])
@@ -62,7 +67,13 @@ def main(full):
         append("answers.jsonl",dict(id=s["id"],label=s["label"],key=key,input_hash=signature(s),
                                     answer=answer,**stats))
         print(s["id"],s["label"],stats,flush=True)
+        if stats["remaining_requests"]=="0":
+            print("Responder quota reached. Progress saved.",flush=True)
+            break
 
 
 if __name__=="__main__":
-    main("--full" in sys.argv)
+    try:
+        main("--full" in sys.argv)
+    except QuotaReached as e:
+        print(e,flush=True)

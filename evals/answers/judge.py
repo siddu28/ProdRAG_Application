@@ -12,7 +12,7 @@ from ragas.metrics.collections import (AnswerCorrectness, AnswerRelevancy, Conte
                                         ContextRecall, Faithfulness)
 from app.services.retrieval.embedding import embed_texts
 from evals.answers.check import connection,JUDGE
-from evals.answers.generate import OUT,load,append,signature,request
+from evals.answers.generate import OUT,load,append,signature,request,QuotaReached
 
 
 class LocalBGE(BaseRagasEmbedding):
@@ -26,6 +26,7 @@ class LocalBGE(BaseRagasEmbedding):
 class Judge(InstructorBaseRagasLLM):
     def __init__(self):
         self.client = connection(True)
+        self.exhausted = False
         self.cache = {r["key"]:r["result"] for r in load("judge_calls.jsonl")}
 
     def generate(self,prompt,response_model):
@@ -35,7 +36,10 @@ class Judge(InstructorBaseRagasLLM):
                         name=response_model.__name__,strict=True,schema=to_strict_json_schema(response_model))))
         key = signature(args)
         if key not in self.cache:
+            if self.exhausted:
+                raise QuotaReached("Judge quota reached. Progress saved.")
             text,stats = request(self.client,**args)
+            self.exhausted = stats["remaining_requests"]=="0"
             result = response_model.model_validate_json(text).model_dump(mode="json")
             append("judge_calls.jsonl",dict(key=key,result=result,**stats))
             self.cache[key] = result
@@ -47,8 +51,10 @@ class Judge(InstructorBaseRagasLLM):
 
 
 async def main():
-    inputs = {signature(s):s for s in json.loads((OUT/"inputs.json").read_bytes())}
-    answers = load("answers.jsonl")
+    from evals.answers.reduced import active_answers,select
+    rows = json.loads((OUT/"inputs.json").read_bytes())
+    inputs = {signature(s):s for s in (rows if "--full" in sys.argv else select(rows))}
+    answers = active_answers(inputs,load("answers.jsonl"))
     done = {(r["key"],r["metric"],r["judge"]) for r in load("scores.jsonl")}
     judge,emb = Judge(),LocalBGE()
     metrics = [
@@ -57,22 +63,32 @@ async def main():
         ("context_recall",ContextRecall(llm=judge),("user_input","reference","retrieved_contexts")),
         ("relevancy",AnswerRelevancy(llm=judge,embeddings=emb,strictness=1),("user_input","response")),
         ("context_precision",ContextPrecision(llm=judge),("user_input","reference","retrieved_contexts"))]
-    for metric,scorer,fields in metrics:
-        if metric=="context_precision" and "--judge-precision" not in sys.argv:
-            continue
-        for answer in answers:
-            s = inputs[answer["input_hash"]]
-            if not s["answerable"] or (answer["key"],metric,JUDGE) in done:
+    # Score the same question across settings before spending quota on another.
+    for question_id in dict.fromkeys(a["id"] for a in answers):
+        group = [a for a in answers if a["id"]==question_id]
+        for metric,scorer,fields in metrics:
+            if metric=="context_precision" and "--judge-precision" not in sys.argv:
                 continue
-            data = dict(user_input=s["question"],response=answer["answer"],
-                        reference=s["reference"],retrieved_contexts=s["contexts"])
-            result = await scorer.ascore(**{k:data[k] for k in fields})
-            value = float(result.value)
-            if not math.isfinite(value):
-                raise ValueError(f"Invalid {metric} score")
-            append("scores.jsonl",dict(key=answer["key"],judge=JUDGE,metric=metric,value=value))
-            print(s["id"],s["label"],metric,round(value,4),flush=True)
+            await score_group(group,inputs,done,metric,scorer,fields)
+
+
+async def score_group(answers,inputs,done,metric,scorer,fields):
+    for answer in answers:
+        s = inputs[answer["input_hash"]]
+        if not s["answerable"] or (answer["key"],metric,JUDGE) in done:
+            continue
+        data = dict(user_input=s["question"],response=answer["answer"],
+                    reference=s["reference"],retrieved_contexts=s["contexts"])
+        result = await scorer.ascore(**{k:data[k] for k in fields})
+        value = float(result.value)
+        if not math.isfinite(value):
+            raise ValueError(f"Invalid {metric} score")
+        append("scores.jsonl",dict(key=answer["key"],judge=JUDGE,metric=metric,value=value))
+        print(s["id"],s["label"],metric,round(value,4),flush=True)
 
 
 if __name__=="__main__":
-    asyncio.run(main())
+    try:
+        asyncio.run(main())
+    except QuotaReached as e:
+        print(e,flush=True)

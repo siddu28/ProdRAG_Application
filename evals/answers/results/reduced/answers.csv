@@ -1,0 +1,548 @@
+label,id,answerable,faithfulness,correctness,relevancy,context_recall,context_precision,abstained,input_tokens,output_tokens,generation_ms,estimated_retrieval_and_generation_ms,question,reference,answer
+448/16,1,True,1.0,0.6754036482378494,0.9379490325153698,1.0,,,2470,99,1855.74,2402.5,"Which component persists Kubernetes cluster state, and what type of store does it provide?","etcd provides a highly available, strongly consistent key-value store.","The cluster state is persisted by **etcd**.
+Etcd is a strong‑consistent, highly available key‑value store that holds all of Kubernetes’ cluster state. (See *architecture.pptx* – “Etcd acts as the cluster datastore; providing a strong, consistent and highly available key‑value store used for persisting cluster state.”)"
+256/32,1,True,1.0,0.5560293501517645,0.8865965967671977,1.0,,,2470,110,936.45,1118.7,"Which component persists Kubernetes cluster state, and what type of store does it provide?","etcd provides a highly available, strongly consistent key-value store.","The cluster state is persisted by **etcd**.
+etcd is a **strong‑consistent, highly available key‑value store** that the control plane uses to store all cluster‑state data.
+
+*Source: “etcd acts as the cluster datastore; providing a strong, consistent and highly available key‑value store used for persisting cluster state.” (architecture.pptx)*"
+448/16,2,True,1.0,0.4805266612100707,0.9812898721754232,1.0,,,2442,368,1552.01,2036.7,Why is the Kubernetes API server described as the cluster gatekeeper?,"Clients use its REST interface. It handles authentication, authorization, request validation, mutation and admission control before access to the backing store.","The Kubernetes API server is described as the **cluster gatekeeper** because it is the single, authoritative entry point for all interactions with the cluster. Every request—whether it comes from a user, a kubelet on a node, or another controller—must pass through the API server. It performs several gatekeeping functions:
+
+| Gatekeeping Function | What it does | Why it matters |
+|----------------------|--------------|----------------|
+| **Authentication** | Verifies the identity of the caller (e.g., client certificates, bearer tokens, OIDC). | Ensures only legitimate entities can talk to the cluster. |
+| **Authorization** | Checks the caller’s permissions against RBAC rules (Roles/ClusterRoles, RoleBindings/ClusterRoleBindings). | Guarantees that a caller can only perform actions they are allowed to. |
+| **Validation & Mutation** | Validates the request payload against the API schema and can mutate it (e.g., adding defaults). | Prevents malformed or insecure objects from entering the system. |
+| **Admission Control** | Runs admission plugins (e.g., PodSecurityPolicy, OPA Gatekeeper) that can accept or reject the request. | Adds an extra layer of policy enforcement before objects are persisted. |
+| **Front‑end to the datastore** | All cluster state is stored in etcd; the API server is the sole interface to read/write that state. | Guarantees consistency and a single source of truth. |
+
+These responsibilities make the API server the *gatekeeper* that controls who can do what, how objects are validated, and how the cluster’s state is ultimately stored. This centralization is a core design principle of Kubernetes, ensuring a secure, consistent, and auditable control plane."
+256/32,2,True,0.875,0.687242282898288,1.0000000000000002,1.0,,,2443,317,1535.05,1764.9,Why is the Kubernetes API server described as the cluster gatekeeper?,"Clients use its REST interface. It handles authentication, authorization, request validation, mutation and admission control before access to the backing store.","The Kubernetes API server is described as the **cluster gatekeeper** because it is the single, authoritative entry point for all interactions with the cluster. Every request—whether it comes from a user, a kubelet on a node, or another controller—must pass through the API server. It performs several critical gatekeeping functions:
+
+1. **Authentication & Authorization**
+   The API server validates the identity of the caller and checks whether the caller has permission to perform the requested action. This ensures that only authorized users or services can modify cluster resources. (architecture.pptx)
+
+2. **Request Validation & Mutation**
+   Incoming API requests are validated against the cluster’s schema and, if necessary, mutated (e.g., adding defaults). This guarantees that only well‑formed objects reach the datastore. (architecture.pptx)
+
+3. **Admission Control**
+   Admission plugins can enforce policies (e.g., resource quotas, pod security policies) before objects are persisted. This acts as a final checkpoint before changes are committed. (architecture.pptx)
+
+4. **Front‑end to the Datastore**
+   The API server is the sole interface to the backing datastore (etcd). All reads and writes to cluster state go through it, making it the gate through which all state changes must pass. (architecture.pptx)
+
+Because of these responsibilities, the API server is the “gatekeeper” that protects the cluster’s integrity, enforces security, and guarantees consistent state."
+448/16,3,True,1.0,0.7692994208703972,0.8332232540061572,1.0,,,2477,334,1183.07,1624.6,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?","Masters run the control plane including the API server, scheduler and controller. Nodes run an agent and execute assigned workloads.","In the Kubernetes v1.8 overview, the **master** (control‑plane) components and the **worker** (node) components have distinct responsibilities:
+
+| **Component** | **Primary Responsibility** | **Where It Lives** |
+|---------------|----------------------------|--------------------|
+| **Master** | • Runs the **API server** (gatekeeper, authentication, admission control, front‑end to the datastore). <br>• Runs the **controller‑manager** (core control loops that steer the cluster toward the desired state). <br>• Runs the **scheduler** (evaluates workload requirements and places Pods on matching nodes). <br>• Runs **etcd** (cluster datastore that persists cluster state). <br>• Runs the **cloud‑controller‑manager** (cloud‑provider specific integration). | **Control plane** (one or more master nodes) |
+| **Worker (Node)** | • Runs the **kubelet** (node agent that manages pod lifecycle on the host). <br>• Runs **kube‑proxy** (manages network rules and load‑balancing for services). <br>• Runs a **container runtime** (CRI‑compatible engine such as containerd, cri‑o, rkt, etc.) that actually executes containers. | **Worker nodes** |
+
+**Key distinction**: Masters provide the control plane that defines *what* should run and *where* it should run, while worker nodes provide the execution environment that actually runs the containers and reports back to the control plane."
+256/32,3,True,1.0,0.567545713609901,0.8634780599424743,1.0,,,2539,291,1226.75,1511.5,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?","Masters run the control plane including the API server, scheduler and controller. Nodes run an agent and execute assigned workloads.","In the Kubernetes v1.8 architecture overview, the **master** (control‑plane) and **worker** (node) roles are separated by the following responsibilities:
+
+| Role | Primary responsibilities (v1.8) | Source |
+|------|----------------------------------|--------|
+| **Master** | • Runs the **API server** (gateway for all REST calls) <br>• Runs **etcd** (cluster datastore) <br>• Runs **kube‑controller‑manager** (core control loops) <br>• Runs **cloud‑controller‑manager** (cloud‑provider integration) <br>• Runs **kube‑scheduler** (scheduling decisions) | *architecture.pptx – “Master Components” section* |
+| **Worker node** | • Runs **kubelet** (node agent that manages pod lifecycle) <br>• Runs **kube‑proxy** (network rules, load‑balancing) <br>• Runs a **container runtime** (e.g., containerd, cri‑o) to execute containers | *architecture.pptx – “Node Components” section* |
+
+Thus, masters focus on cluster‑wide control plane functions (API, storage, controllers, scheduler, cloud integration), while worker nodes focus on executing workloads and managing local networking and container runtimes."
+448/16,4,True,0.0,0.6267285717208648,0.787769513599879,1.0,,,2483,82,1175.27,1635.7,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,The kube-scheduler evaluates those requirements and tries to place the workload on a matching resource.,"The **Kubernetes scheduler** is the component that evaluates a pod’s hardware and anti‑affinity constraints and selects a node (or set of nodes) that satisfies those requirements. It uses the pod’s affinity/anti‑affinity rules, node selectors, and other scheduling predicates to find a suitable resource for the workload."
+256/32,4,True,0.125,0.7552319750093204,0.6541500625488466,1.0,,,2528,94,1460.4,1927.0,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,The kube-scheduler evaluates those requirements and tries to place the workload on a matching resource.,The **scheduler** is the component that evaluates a pod’s (or job’s) hardware and anti‑affinity constraints and selects a node that satisfies those requirements. It uses the topology and affinity information exposed by the NUMA API and the Kubernetes node‑affinity rules to place the workload on an appropriate resource.
+448/16,10,True,0.4,0.5349434675556205,0.9344954095798087,1.0,,,2248,456,1435.27,2855.8,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,OnFailure lets kubelet restart the container in the same Pod. Never marks the Pod failed and the Job controller creates a new one.,"**Restart‑policy differences for a crashing container in a Kubernetes Job**
+
+| Restart policy | What happens when the container crashes | Effect on the Job’s Pod and Job controller |
+|-----------------|----------------------------------------|-------------------------------------------|
+| **`OnFailure`** | The kubelet restarts the *container* inside the same Pod. The Pod’s status stays **Running** until the container exits successfully. | The Job controller sees the Pod as still running; it does **not** create a new Pod. The Job will only be marked complete when the Pod’s container exits with a success code (0). |
+| **`Never`** | The kubelet does **not** restart the container. The Pod is marked **Failed** immediately after the container exits with a non‑zero status. | The Job controller creates a **new Pod** (unless the Job’s `backoffLimit` is reached). Each failed Pod counts toward the Job’s `backoffLimit`. The Job is considered failed only after the limit is exceeded. |
+
+**Key points from the technical context**
+
+* In the *cronjobs.docx* example, the Job manifest sets `restartPolicy: Never` (see the `hello-job` definition). This means a crash will cause the Pod to fail and the Job controller will spawn a new Pod up to the `backoffLimit` (4 in that example)【cronjobs.docx】.
+* The *monitor_job.docx* snippets also show `restartPolicy: OnFailure` for compliance jobs, indicating that a crash will trigger an in‑Pod restart rather than a new Pod creation【monitor_job.docx】.
+
+**Practical implication**
+
+- Use **`OnFailure`** when you want the same Pod to retry the task (e.g., transient network hiccups) without consuming additional Pod resources.
+- Use **`Never`** when each attempt should be isolated (e.g., to preserve logs or to avoid side‑effects from repeated restarts).
+
+If you need to limit the number of retries, adjust the `backoffLimit` field; if you want to stop retries entirely, set `backoffLimit: 0`."
+256/32,10,True,1.0,0.924068779179324,0.8089562299564838,1.0,,,2340,198,1485.06,1833.0,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,OnFailure lets kubelet restart the container in the same Pod. Never marks the Pod failed and the Job controller creates a new one.,"**OnFailure vs. Never – what happens when a container crashes**
+
+| Restart policy | What Kubelet does when the container exits with a non‑zero status |
+|----------------|------------------------------------------------------------------|
+| **OnFailure** | Kubelet **restarts the container inside the same Pod**. The Pod remains the same; only the container is restarted. The Job controller does **not** create a new Pod. |
+| **Never** | The Pod is marked as *failed* and the Job controller **creates a new Pod** to replace it. The original Pod is left in a failed state. |
+
+So, with **OnFailure** the crash is handled by restarting the container in the existing Pod, whereas with **Never** the entire Pod is considered failed and a fresh Pod is spawned by the Job controller. This difference is documented in the *cronjobs.docx* technical context."
+448/16,11,True,0.5,0.6095050629658315,0.8924467997639318,1.0,,,2249,197,1318.14,2506.9,Why can't I edit a Job's Pod template after creating the Job?,The template is immutable by design to keep the Job consistent.,"A Kubernetes **Job** is immutable once it has been created.
+The pod template that the Job controller uses to spawn its pods is part of the Job’s
+spec and cannot be changed after the Job object exists. This is enforced by the
+Kubernetes API server and is documented in the Job hierarchy section of the
+guide:
+
+* **Job Hierarchy – API Group and Immutability**
+  *“Pod template cannot be modified after Job creation. Immutable by design for consistency.”*
+  (cronjobs.docx)
+
+Because the pod template is immutable, any attempt to patch or update the Job’s
+spec that includes changes to the pod template will be rejected with an
+`Invalid` error. If you need a different pod configuration, you must create a
+new Job (or delete the existing one and create a new one) with the desired
+template."
+256/32,11,True,0.4444444444444444,0.561799572621379,0.9338394938138177,1.0,,,2343,185,2195.55,2434.3,Why can't I edit a Job's Pod template after creating the Job?,The template is immutable by design to keep the Job consistent.,"A Job’s Pod template is immutable once the Job object has been created.
+This is a design decision in the Kubernetes API (batch/v1) to guarantee that the
+Job controller can reliably track and manage the Pods it creates.
+If the template could be changed after creation, the controller would have to
+reconcile the existing Pods with the new specification, which would break the
+consistency guarantees that Jobs provide (e.g., completion counts, backoff
+limits, and resource requests).
+
+From the technical context in **cronjobs.docx**:
+
+> *“Pod template cannot be modified after Job creation.
+>  Immutable by design for consistency.”*
+
+Therefore, once a Job is created, you must delete the Job and create a new one
+with the desired Pod template if you need to change it."
+448/16,13,True,1.0,0.601070753052013,0.8160992119047965,1.0,,,2538,108,1071.79,1966.7,When does the CronJob guide say @weekly and @monthly fire?,Weekly at midnight on Sunday and monthly at midnight on the first day.,"The guide specifies the shorthand expressions as follows:
+
+| Shorthand | When it fires |
+|-----------|---------------|
+| `@weekly` | **Every Sunday at midnight** (00:00) |
+| `@monthly` | **First day of each month at midnight** (00:00) |
+
+These mappings are listed in the “Shorthand expressions” section of the cronjobs documentation."
+256/32,13,True,1.0,0.9199678677119404,0.8080775113125225,1.0,,,2473,125,908.34,1040.9,When does the CronJob guide say @weekly and @monthly fire?,Weekly at midnight on Sunday and monthly at midnight on the first day.,"The guide specifies the shorthand expressions as follows:
+
+| Shorthand | Meaning | Fire time |
+|-----------|---------|-----------|
+| `@weekly` | Every Sunday | Midnight (00:00) on Sunday |
+| `@monthly` | First day of each month | Midnight (00:00) on the 1st day |
+
+These details are listed in the **Cron Expression Guide** section of *cronjobs.docx*."
+448/16,19,True,1.0,0.7851024409221525,0.9652653888161146,1.0,,,2464,137,1670.5,2672.5,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,"The Databricks CLI, Databricks SDKs and Databricks REST API.","The comparison lists **three interfaces** for programmatically managing jobs in Databricks:
+
+1. **Databricks CLI** – a command‑line tool that wraps the REST API.
+2. **Databricks SDKs** – language‑specific SDKs (Python, Java, Go, R) that provide higher‑level abstractions over the REST API.
+3. **Databricks REST API** – the underlying HTTP API that can be called directly if no SDK is available.
+
+These are the three options highlighted in the tool‑comparison table."
+256/32,19,True,1.0,0.8601042919938063,0.9652653888161146,1.0,,,2480,138,1460.42,1779.3,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,"The Databricks CLI, Databricks SDKs and Databricks REST API.","The comparison lists **three interfaces** for programmatically managing jobs in Databricks:
+
+1. **Databricks CLI** – a command‑line tool that wraps the REST API.
+2. **Databricks SDKs** – language‑specific SDKs (Python, Java, Go, R) that provide higher‑level APIs.
+3. **Databricks REST API** – the underlying HTTP API that can be called directly.
+
+These are the three options highlighted in the “Compare tools” section of the *job_management.html* document."
+448/16,22,True,1.0,0.9492453537821066,0.9178100279158632,1.0,,,2473,70,1904.74,2570.9,Which four SDK languages are listed in the Databricks tools comparison?,"Python, Java, Go and R.","The Databricks SDKs are available for **Python, Java, Go, and R**."
+256/32,22,True,0.8571428571428571,0.17318186586383577,0.986322815856148,1.0,,False,2531,98,2040.71,2482.7,Which four SDK languages are listed in the Databricks tools comparison?,"Python, Java, Go and R.","The Databricks tools comparison lists **four SDK languages**:
+
+1. **Python**
+2. **Java**
+3. **Go**
+4. **R**
+
+These are the languages for which Databricks provides SDKs, as noted in the “Databricks SDKs” section of the job management documentation."
+448/16,25,True,0.6666666666666666,0.35082956832471024,0.8973366409874259,1.0,,,2474,606,1716.66,2340.9,How can I create a Databricks job from a JSON file and later remove it from the CLI?,Run databricks jobs create --json @<file-path> and later databricks jobs delete <job-id>.,"You can create and delete a Databricks job entirely from the command line by using the **Databricks CLI**.
+The CLI is a thin wrapper around the Databricks REST API, so every CLI command maps to a REST call (e.g., `databricks jobs create` → `POST /api/2.2/jobs/create`).
+
+---
+
+## 1. Create a job from a JSON file
+
+1. **Write the job definition to a file**
+   Create a file (e.g., `job.json`) that contains the JSON representation of the job you want to create.
+   Example `job.json`:
+
+   ```json
+   {
+     ""name"": ""My hello notebook job"",
+     ""tasks"": [
+       {
+         ""task_key"": ""my_hello_notebook_task"",
+         ""notebook_task"": {
+           ""notebook_path"": ""/Workspace/Users/someone@example.com/hello"",
+           ""source"": ""WORKSPACE""
+         }
+       }
+     ]
+   }
+   ```
+
+2. **Run the CLI command**
+   ```bash
+   databricks jobs create --json @job.json
+   ```
+
+   * The `--json @<file>` syntax tells the CLI to read the JSON from the specified file.
+   * The CLI will return a JSON response that includes the newly created `job_id`.
+
+   **Reference**: The example in *job_management.html* shows exactly this pattern:
+   > “Run the following command, replacing `<file-path>` with the path and name of the file that you just created.
+   > `databricks jobs create --json @<file-path>`”【job_management.html】.
+
+---
+
+## 2. Delete the job later
+
+Once you have the `job_id` (from the create response or by listing jobs), you can delete it:
+
+```bash
+databricks jobs delete <job-id>
+```
+
+* Replace `<job-id>` with the numeric ID returned when the job was created.
+* The CLI will issue a `DELETE /api/2.2/jobs/delete` request.
+
+**Reference**: *job_management.html* states:
+> “To delete any jobs you just created, run `databricks jobs delete <job-id>` from the Databricks CLI or delete the job directly from the Databricks workspace UI.”【job_management.html】.
+
+---
+
+### Quick recap
+
+| Step | Command | What it does |
+|------|---------|--------------|
+| Create | `databricks jobs create --json @job.json` | Creates a job from the JSON file. |
+| Delete | `databricks jobs delete <job-id>` | Removes the job from the workspace. |
+
+These two commands give you full control over job lifecycle from the CLI, which is handy for scripting, CI/CD pipelines, or ad‑hoc experimentation."
+256/32,25,True,0.5333333333333333,0.3988029926826073,0.9751907249557699,1.0,,,2474,484,2643.72,2899.0,How can I create a Databricks job from a JSON file and later remove it from the CLI?,Run databricks jobs create --json @<file-path> and later databricks jobs delete <job-id>.,"**Creating a Databricks job from a JSON file**
+
+1. **Prepare the JSON file**
+   Create a file (e.g., `my_job.json`) that contains the job definition.
+   Example content (taken from the documentation):
+
+   ```json
+   {
+     ""name"": ""My hello notebook job"",
+     ""tasks"": [
+       {
+         ""task_key"": ""my_hello_notebook_task"",
+         ""notebook_task"": {
+           ""notebook_path"": ""/Workspace/Users/someone@example.com/hello"",
+           ""source"": ""WORKSPACE""
+         }
+       }
+     ]
+   }
+   ```
+
+2. **Create the job via the CLI**
+   Use the `databricks jobs create` command and point it to the JSON file:
+
+   ```bash
+   databricks jobs create --json @my_job.json
+   ```
+
+   The CLI will return a JSON response that includes the newly created `job_id`.
+   *(Source: job_management.html – “Run the following command, replacing <file-path> … databricks jobs create --json @<file-path>”)*
+
+**Removing (deleting) the job later**
+
+1. **Delete the job by ID**
+   Once you have the `job_id` (from the create response or from `databricks jobs list`), delete it with:
+
+   ```bash
+   databricks jobs delete <job-id>
+   ```
+
+   *(Source: job_management.html – “To delete any jobs you just created, run databricks jobs delete <job-id> from the Databricks CLI …”)*
+
+2. **Verify deletion**
+   You can confirm the job is gone by listing jobs or attempting to get it:
+
+   ```bash
+   databricks jobs list          # should no longer show the job
+   databricks jobs get <job-id>  # should return an error
+   ```
+
+**Summary**
+
+- Create: `databricks jobs create --json @<file-path>`
+- Delete: `databricks jobs delete <job-id>`
+
+These commands use the Databricks CLI, which internally calls the REST API (`/api/2.2/jobs/create` and `/api/2.2/jobs/delete`)."
+448/16,28,True,0.8333333333333334,0.5922693942244777,0.8991964700283993,1.0,,,2444,119,1760.53,2499.2,How does the monitoring lab start Minikube with Docker?,minikube start --driver=docker.,"**Starting Minikube with Docker**
+
+The tutorial shows the exact command used to launch a local Kubernetes cluster with Minikube, specifying Docker as the driver:
+
+```bash
+minikube start --driver=docker
+```
+
+This command is found in the *monitor_job.docx* file under the “Starting Minikube” section. It tells Minikube to create a single‑node cluster using Docker as the underlying hypervisor, which is the recommended setup for local development and lab environments."
+256/32,28,True,0.8333333333333334,0.426159265832491,0.9857885664389506,1.0,,,2353,151,2022.9,2247.2,How does the monitoring lab start Minikube with Docker?,minikube start --driver=docker.,"To start Minikube with Docker in the monitoring lab, run the following command in a terminal:
+
+```bash
+minikube start --driver=docker
+```
+
+This command tells Minikube to use the Docker driver, which creates a single‑node Kubernetes cluster inside a Docker container. After a few minutes of downloading the necessary components, you’ll see a completion message similar to:
+
+```
+🏄  Done! kubectl is now configured to use ""minikube"" cluster and ""default"" namespace by default
+```
+
+(See the “Starting Minikube” section of *monitor_job.docx* for the exact command and expected output.)"
+448/16,29,True,0.8333333333333334,0.49741100356126017,0.8900783429700295,1.0,,False,2467,533,1447.31,2107.5,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?","Run kubectl get nodes and look for Ready, then run kubectl get pods -n kube-system.","After the `minikube start` command finishes, you can confirm that the cluster is up and that the core control‑plane components are running by using the following `kubectl` commands:
+
+| Command | What it shows | Where it’s mentioned |
+|---------|---------------|----------------------|
+| `kubectl get nodes` | Lists all nodes and their status. The node should show **Ready**. | `monitor_job.docx` – “check the node status” section. |
+| `kubectl get pods -n kube-system` | Lists all pods in the `kube‑system` namespace, including `kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, `metrics-server`, etc. | `monitor_job.docx` – “check that the core Kubernetes components are running” section. |
+| `kubectl get pods -n kube-system | grep metrics-server` | Verifies that the Metrics Server pod(s) are running (useful if you plan to use HPA/VPA). | `pods_autoscale.html` – “Verify Installation” section. |
+
+**Typical output**
+
+```bash
+$ kubectl get nodes
+NAME       STATUS   ROLES           AGE     VERSION
+minikube   Ready    control-plane   1m      v1.26.3
+
+$ kubectl get pods -n kube-system
+NAME                                 READY   STATUS    RESTARTS   AGE
+coredns-5644d7b6d9-5xk8t              1/1     Running   0          2m
+etcd-minikube                        1/1     Running   0          2m
+kube-apiserver-minikube              1/1     Running   0          2m
+kube-controller-manager-minikube     1/1     Running   0          2m
+kube-scheduler-minikube              1/1     Running   0          2m
+metrics-server-6d4f6f4f6-abcde       1/1     Running   0          2m
+```
+
+If any pod shows a status other than **Running** (e.g., **CrashLoopBackOff**), you can inspect its logs with `kubectl logs <pod-name> -n kube-system` or describe it with `kubectl describe pod <pod-name> -n kube-system` to diagnose the issue."
+256/32,29,True,0.8181818181818182,0.7838728210897388,0.9123561850164257,1.0,,False,2424,426,1065.36,1291.4,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?","Run kubectl get nodes and look for Ready, then run kubectl get pods -n kube-system.","After the `minikube start` command finishes, you can confirm that the cluster is up and that the core Kubernetes components are running by using the following `kubectl` commands:
+
+| Command | What it shows | Source |
+|---------|---------------|--------|
+| `kubectl get nodes` | Lists the nodes in the cluster and their status. You should see a single node named **minikube** with `Ready` in the **STATUS** column. | `monitor_job.docx` – “Verifying Kubernetes Installation” section |
+| `kubectl get pods -n kube-system` | Shows all pods in the `kube-system` namespace, which contains the core control‑plane components such as `kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, etc. All of these pods should be in the `Running` state. | `monitor_job.docx` – “Also, check that the core Kubernetes components are running” |
+
+**Example output**
+
+```bash
+$ kubectl get nodes
+NAME       STATUS   ROLES           AGE     VERSION
+minikube   Ready    control-plane   1m      v1.26.3
+
+$ kubectl get pods -n kube-system
+NAME                                 READY   STATUS    RESTARTS   AGE
+coredns-5644d7b6d9-xxxx              1/1     Running   0          1m
+etcd-minikube                        1/1     Running   0          1m
+kube-apiserver-minikube              1/1     Running   0          1m
+kube-controller-manager-minikube     1/1     Running   0          1m
+kube-scheduler-minikube              1/1     Running   0          1m
+...
+```
+
+These commands give you a quick sanity check that Minikube has started a functional Kubernetes cluster and that the essential system pods are healthy."
+448/16,39,True,1.0,0.6531179322431659,0.9066977448703414,1.0,,,1596,192,1011.0,1599.0,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?","Run redis-cli -h redis, then rpush job2 ""apple"" and lrange job2 0 -1.","From the temporary interactive pod you can just run the Redis CLI and issue the two commands that the tutorial shows:
+
+```bash
+# Inside the temporary pod shell
+redis-cli -h redis          # connect to the Redis service
+```
+
+Once the Redis prompt appears, enqueue the item and list the queue:
+
+```bash
+# Inside the redis prompt
+rpush job2 ""apple""          # add “apple” to the list named job2
+lrange job2 0 -1            # show all items in the list (index 0 to the last)
+```
+
+The `lrange` command will return the current contents of the queue, which should now include `""apple""` (along with any other items you may have added earlier)."
+256/32,39,True,1.0,0.6891257873176255,0.8962195746072976,1.0,,,1857,257,919.09,1858.6,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?","Run redis-cli -h redis, then rpush job2 ""apple"" and lrange job2 0 -1.","From the tutorial’s temporary shell you can connect to the Redis instance and manipulate the queue with the standard `redis-cli` commands that are shown in the **parallel_work_queue.txt** excerpts.
+
+1. **Start the temporary pod** (already done in the tutorial):
+   ```bash
+   kubectl run -i --tty temp --image redis --command ""/bin/sh""
+   ```
+
+2. **Open the Redis CLI** inside that pod:
+   ```bash
+   redis-cli -h redis
+   ```
+
+3. **Enqueue “apple”** into the list named `job2`:
+   ```redis
+   rpush job2 ""apple""
+   ```
+
+4. **List all items in the queue** to verify the enqueue operation:
+   ```redis
+   lrange job2 0 -1
+   ```
+
+   This will return the full list, e.g.:
+   ```
+   1) ""apple""
+   2) ""banana""
+   3) ""cherry""
+   ...
+   ```
+
+These commands are exactly the ones shown in the tutorial’s “FILLING THE QUEUE WITH TASKS” section of **parallel_work_queue.txt**."
+448/16,48,True,0.03571428571428571,0.2881446989641685,0.8853900745311147,1.0,,False,2494,767,1958.23,2462.5,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,Check kubectl top nodes and kubectl top pods --all-namespaces for CPU and memory usage.,"**Confirm that the Metrics Server is actually collecting metrics**
+
+1. **Check the Metrics API directly**
+   The Metrics Server exposes a custom API group (`metrics.k8s.io`). You can query it to see if data is being returned.
+
+   ```bash
+   # List node metrics
+   kubectl get --raw /apis/metrics.k8s.io/v1beta1/nodes | jq .
+   # List pod metrics (all namespaces)
+   kubectl get --raw /apis/metrics.k8s.io/v1beta1/pods | jq .
+   ```
+
+   If the response contains CPU and memory values for nodes and pods, the server is collecting metrics.
+
+2. **Use the built‑in `kubectl top` commands**
+   These commands are thin wrappers around the Metrics API and provide a quick sanity check.
+
+   ```bash
+   # Node‑level metrics
+   kubectl top nodes
+
+   # Pod‑level metrics (all namespaces)
+   kubectl top pods --all-namespaces
+   ```
+
+   You should see a table with `NAME`, `CPU(cores)`, `MEMORY(bytes)` columns. If the table is empty or shows `N/A`, the Metrics Server isn’t returning data.
+
+3. **Inspect the Metrics Server pod logs**
+   Look for any errors or warnings that might indicate a problem with scraping metrics from kubelet or the API server.
+
+   ```bash
+   kubectl logs -n kube-system -l app=metrics-server
+   ```
+
+   Common issues to watch for:
+   - `Failed to get node metrics` – indicates kubelet access problems.
+   - `Failed to get pod metrics` – indicates pod metrics scraping issues.
+   - TLS or authentication errors – often caused by missing or mis‑configured certificates.
+
+4. **Verify kubelet configuration**
+   The Metrics Server needs access to the kubelet’s `/metrics` endpoint. Ensure that the kubelet is exposing metrics and that the Metrics Server has the correct `--kubelet-insecure-tls` or `--kubelet-preferred-address-types` flags if you’re running in a non‑standard environment.
+
+5. **Check the API server’s `--authorization-mode`**
+   If RBAC is enabled, the Metrics Server service account must have the `system:metrics-server` cluster role (or equivalent). Verify the role binding:
+
+   ```bash
+   kubectl get clusterrolebinding metrics-server -o yaml
+   ```
+
+   It should reference the `metrics-server` service account in the `kube-system` namespace.
+
+---
+
+### Quick checklist
+
+| Step | Command | What to look for |
+|------|---------|------------------|
+| 1 | `kubectl top nodes` | CPU/MEM columns populated |
+| 2 | `kubectl top pods --all-namespaces` | CPU/MEM columns populated |
+| 3 | `kubectl get --raw /apis/metrics.k8s.io/v1beta1/nodes` | JSON with metrics |
+| 4 | `kubectl logs -n kube-system -l app=metrics-server` | No errors, “metrics collected” messages |
+| 5 | Verify RBAC/role binding | Service account has `system:metrics-server` role |
+
+If all of the above return data without errors, you can be confident that the Metrics Server is actively collecting node and pod metrics. If any step fails, the logs and API responses will usually point you toward the root cause (e.g., network policy blocking kubelet access, missing RBAC permissions, or TLS misconfiguration)."
+256/32,48,True,0.8888888888888888,0.5873390149281887,0.9552964145467818,1.0,,,2482,326,996.69,1535.3,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,Check kubectl top nodes and kubectl top pods --all-namespaces for CPU and memory usage.,"To verify that the Metrics Server is actually collecting metrics for nodes and pods, you can use the built‑in `kubectl top` commands that query the Metrics API exposed by the Metrics Server.
+
+1. **Check node metrics**
+
+   ```bash
+   kubectl top nodes
+   ```
+
+   This command lists each node in the cluster along with its current CPU and memory usage. If the Metrics Server is functioning, you should see non‑empty values for each node.
+
+2. **Check pod metrics**
+
+   ```bash
+   kubectl top pods --all-namespaces
+   ```
+
+   This lists every pod in every namespace with its CPU and memory usage. Again, non‑empty values indicate that the Metrics Server is collecting and exposing metrics.
+
+These commands are described in the *pods_autoscale.html* technical context:
+
+> “Once the Metrics Server is up and running, you can confirm that it’s collecting metrics by querying the API. For example, you can retrieve the CPU and memory usage metrics for nodes and pods:
+> `$ kubectl top nodes`
+> `$ kubectl top pods --all-namespaces`”
+
+If either command returns empty or error messages, the Metrics Server may not be correctly installed or may be unable to reach the kubelet metrics endpoints. In that case, double‑check the Metrics Server pods are in the `Running` state and that the `kubelet` on each node is exposing metrics on the expected port (`10250/metrics`)."
+448/16,57,True,0.8,0.609656391927115,0.8550651720283378,1.0,,False,2663,209,1206.83,2185.6,"If the four-level translation stops one or two levels early, what larger page sizes can result?",2-MByte or 1-GByte pages.,"If the four‑level paging hierarchy is terminated one or two levels early, the processor can map larger page frames directly:
+
+| Early‑stop level | Page size produced |
+|------------------|--------------------|
+| Stops after the **PML4** level (i.e., the PML4 entry points to a 2‑MB page) | **2‑MB** (2 MiB) pages |
+| Stops after the **PDPT** level (i.e., the PDPT entry points to a 1‑GB page) | **1‑GB** (1 GiB) pages |
+
+These larger page sizes are defined in the Intel® 64 and IA‑32 Architectures Software Developer’s Manual, and the 5‑Level Paging and 5‑Level EPT document confirms that the translation can stop one or two levels earlier to produce 2‑MB or 1‑GB pages."
+256/32,57,True,1.0,0.7788101975442767,0.9396849657786939,1.0,,,2724,252,1444.03,1932.1,"If the four-level translation stops one or two levels early, what larger page sizes can result?",2-MByte or 1-GByte pages.,"If a 4‑level paging translation stops one or two levels early, the processor can use the larger page sizes that are supported by the IA‑32e paging hierarchy:
+
+| Early stop | Page size that can be used |
+|------------|----------------------------|
+| Stops **one level early** (i.e., the page‑table entry is a *page‑directory‑table* entry) | **2‑MiB** (2 MiB) pages |
+| Stops **two levels early** (i.e., the page‑table entry is a *page‑directory* entry) | **1‑GiB** (1 GiB) pages |
+
+These larger page sizes are described in the Intel® 5‑Level Paging and 5‑Level EPT documentation, where it states that the translation process can be configured so that the translation of some linear addresses stops one or two levels earlier, translating instead to 2‑MiB pages or 1‑GiB pages【5-Level Paging and 5-Level EPT - Intel - Revision 1.1 (May, 2017).pdf】."
+448/16,63,True,1.0,0.6607298838555521,0.945326388292793,1.0,,,2598,250,1401.24,2047.7,Why can access to coherent remote memory on a NUMA machine still take longer?,"Remote access passes through the interconnect, adding latency compared with the local memory bus.","**Answer**
+
+On a NUMA (Non‑Uniform Memory Access) machine, every CPU can reach memory that is physically located in any node, but the *path* that the data takes is different for local versus remote memory.
+Even though the memory is **cache‑coherent**—meaning that all CPUs see the same data—the remote memory is accessed through the interconnect that connects the nodes. That interconnect adds extra latency compared with the local memory bus that serves the node’s own CPUs.
+
+From the technical context:
+
+* “Remote memory is located in a different node and must be accessed through the interconnect. From the software point of view, this remote memory can be used in the same way as local memory; it is fully cache coherent. **Accessing it takes longer because the interconnect adds more latency than the local memory bus of the node**.” (A NUMA API for Linux – Novell (2005).pdf)
+
+Thus, even though the coherence protocol guarantees that all CPUs see the same data, the physical distance (and the inter‑node interconnect) causes a measurable increase in access time for remote memory compared with local memory."
+256/32,63,True,1.0,0.8785151955525278,0.9342327140307987,1.0,,,2526,182,1205.82,1564.4,Why can access to coherent remote memory on a NUMA machine still take longer?,"Remote access passes through the interconnect, adding latency compared with the local memory bus.","Access to remote memory on a NUMA machine is still slower than access to local memory because the data must travel over the inter‑node interconnect rather than the local memory bus. The interconnect adds extra latency, so even though the memory is fully cache‑coherent and can be used just like local memory, each remote access incurs the additional round‑trip time of the interconnect. This is described in the document: “Remote memory is located in a different node and must be accessed through the interconnect. From the software point of view, this remote memory can be used in the same way as local memory; it is fully cache coherent. Accessing it takes longer because the interconnect adds more latency than the local memory bus of the node.” (A NUMA API for Linux – Novell (2005).pdf)"
+448/16,75,True,0.2,0.6421383403317051,0.8253356692609187,1.0,,False,2712,145,773.64,1362.9,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,Association rules for market basket analysis.,"The tutorial identifies **association rules** as the type of data‑mining model that is used to discover which products are frequently bought together.
+In the store example it shows that a data‑mining algorithm could produce rules such as:
+
+```
+IF product A AND product B are in the same transaction
+THEN product C is also likely to be purchased
+```
+
+These rules capture frequent co‑occurrence patterns among items and are the standard tool for market‑basket or “products bought together” analysis. (See the passage describing decision rules and the mention of “association rules for market basket analysis” in the tutorial.)"
+256/32,75,True,0.75,0.5081730460802357,0.8427683737820237,1.0,,,2634,121,994.28,1426.1,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,Association rules for market basket analysis.,"The tutorial identifies **association rules** as the type of data‑mining model that is used to discover which products tend to be bought together.
+In the text it states:
+
+> “... association rules for market basket analysis …” (Hamel, *A Brief Tutorial on Database Queries, Data Mining, and OLAP*, 197‑manuscript‑final).
+
+These rules capture co‑occurrence patterns in transaction data, allowing you to identify product combinations that frequently appear together in customer purchases."
+448/16,84,True,0.9230769230769231,0.4652492946587362,0.8726524082392206,1.0,,,2571,396,1179.25,1933.9,How does v-fold cross-validation produce one prediction per training instance?,Split the set into v equal subsets and hold out each in turn while training on the other v minus one. Each instance is tested once.,"**v‑fold cross‑validation** works by repeatedly training the model on a *subset* of the data and testing it on the *remaining* subset.
+Suppose you have a training set \(T\) with \(N\) instances and you choose \(v\) folds.
+
+1. **Split the data**
+   Divide \(T\) into \(v\) disjoint subsets (folds) \(F_1, F_2, \dots, F_v\), each containing roughly \(N/v\) instances.
+
+2. **Iterate over folds**
+   For each fold \(i = 1 \dots v\):
+   * **Training set**: \(T_{\text{train}}^{(i)} = T \setminus F_i\) (all data except the \(i\)-th fold).
+   * **Validation set**: \(T_{\text{val}}^{(i)} = F_i\) (the \(i\)-th fold).
+
+3. **Train and predict**
+   Train the SVM on \(T_{\text{train}}^{(i)}\).
+   Use the trained model to predict labels for every instance in \(T_{\text{val}}^{(i)}\).
+
+4. **Collect predictions**
+   After the loop finishes, every instance in the original training set has been in exactly one validation fold, so it has received exactly one prediction from the model that was *not* trained on that instance.
+
+Because each instance is left out of the training set exactly once, the prediction for that instance is an *out‑of‑sample* prediction—exactly what you would get if you had a separate test set. This is why the cross‑validation accuracy is computed as the percentage of correctly predicted instances across all folds: it reflects how well the model generalises to unseen data."
+256/32,84,True,1.0,0.8541635904079254,0.995486222110101,1.0,,,2430,200,1572.12,1866.4,How does v-fold cross-validation produce one prediction per training instance?,Split the set into v equal subsets and hold out each in turn while training on the other v minus one. Each instance is tested once.,"In v‑fold cross‑validation the training set is split into **v** disjoint subsets (folds).
+For each of the **v** iterations you:
+
+1. **Hold out one fold** as the validation (test) set.
+2. **Train** the model on the remaining **v – 1** folds.
+3. **Predict** the labels of the instances in the held‑out fold.
+
+Because every instance belongs to exactly one of the v folds, it is **predicted exactly once**—in the iteration where its fold is the held‑out set. After all v iterations you have a prediction for every training instance, and you can compute the overall cross‑validation accuracy as the percentage of those predictions that match the true labels. This is why the procedure is said to “produce one prediction per training instance.”"
+448/16,98,False,,,,,,True,2657,124,1371.54,2051.4,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,The paper gives no measurement for that processor.,"I’m sorry, but the provided excerpts from *A NUMA API for Linux – Novell (2005)* do not contain any measurement of the remote‑to‑local memory latency ratio for an AMD EPYC 9654. That specific figure would come from a more recent performance study or benchmark that is not included in the text you supplied. If you can provide the relevant section or a link to the paper that reports that measurement, I’ll be happy to extract the ratio for you."
+256/32,98,False,,,,,,True,2525,105,1327.25,1753.8,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,The paper gives no measurement for that processor.,"I’m sorry, but the provided technical context does not contain any information about a latency measurement on an AMD EPYC 9654, nor does it mention a remote‑to‑local latency ratio for that processor. If you have a specific source or document that includes those measurements, please share it and I can extract the ratio for you."
+448/16,100,False,,,,,,True,2619,123,791.49,1800.2,Which exact TeX Live release does the quick guide require to compile its figure example?,The guide gives no required TeX Live release.,"I’m sorry, but the provided excerpts from *A Quick Guide To LaTeX* do not contain any explicit mention of a specific TeX Live release that is required to compile the figure example. If you have a particular section or line that references a TeX Live version, please share it and I can give you a precise answer."
+256/32,100,False,,,,,,True,2579,69,748.68,1086.2,Which exact TeX Live release does the quick guide require to compile its figure example?,The guide gives no required TeX Live release.,The quick guide does not specify a particular TeX Live release for compiling the figure example. No TeX Live version is mentioned in the provided excerpts.

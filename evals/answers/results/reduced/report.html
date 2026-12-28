@@ -1,0 +1,516 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 7 · Answer evaluation</title><style>
+body{font:16px/1.55 system-ui;color:#132f48;background:#f3f6fa;max-width:1100px;margin:3% auto;padding:0 3%}
+b,summary{color:#096c61}h1{font-size:38px;letter-spacing:-.04em;margin:5px 0}h2{margin-bottom:4px}p{color:#52647a}
+article,details{overflow:auto;background:white;border-radius:12px;margin:12px 0;padding:14px}
+td,th{border-bottom:1px solid #e3ebf2;padding:10px;white-space:nowrap}th{background:#e4edf6}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}summary{cursor:pointer;font-weight:bold}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.6 system-ui}</style>
+<body><b>ENTERPRISE RAG &nbsp; / &nbsp; PHASE 07</b><h1>Answer evaluation ? 20 questions</h1><p>40 of 40 development answers generated · 30 held-out questions reserved</p><p>36 of 36 answerable responses have all four judge scores.</p><p>Compare the paired intervals before interpreting small differences. This development sample was deliberately selected and includes some questions seen in earlier rounds.</p><p>Unsupported cases reviewed ? 4/4 ? Correct abstentions ? 4</p><p><a href="sample.csv">Selected questions</a> ? <a href="answers.csv">Answer data</a> ? <a href="context.csv">Retrieval data</a></p><h2>Results by metric</h2><p>Each row includes every question with that metric available across both settings. Sample sizes can differ between rows.</p><article><table><thead><tr><th>Metric</th><th>Questions</th><th>IDs</th><th>448/16</th><th>256/32</th></tr></thead><tbody><tr><td>faithfulness</td><td>18</td><td>1 2 3 4 10 11 13 19 22 25 28 29 39 48 57 63 75 84</td><td>0.733</td><td>0.840</td></tr><tr><td>correctness</td><td>18</td><td>1 2 3 4 10 11 13 19 22 25 28 29 39 48 57 63 75 84</td><td>0.600</td><td>0.662</td></tr><tr><td>relevancy</td><td>18</td><td>1 2 3 4 10 11 13 19 22 25 28 29 39 48 57 63 75 84</td><td>0.891</td><td>0.908</td></tr><tr><td>context_recall</td><td>18</td><td>1 2 3 4 10 11 13 19 22 25 28 29 39 48 57 63 75 84</td><td>1.000</td><td>1.000</td></tr></tbody></table></article><h2>Paired differences</h2><p>448/16 minus 256/32. Exploratory 95% intervals use 10,000 resamples of the same question pairs. Small samples and repeated source documents limit generalization.</p><article><table><thead><tr><th>Metric</th><th>Questions</th><th>Difference</th><th>95% low</th><th>95% high</th><th>448/16 wins</th><th>Ties</th><th>256/32 wins</th></tr></thead><tbody><tr><td>faithfulness</td><td>18</td><td>-0.107</td><td>-0.241</td><td>+0.002</td><td>5</td><td>7</td><td>6</td></tr><tr><td>correctness</td><td>18</td><td>-0.062</td><td>-0.178</td><td>+0.072</td><td>6</td><td>0</td><td>12</td></tr><tr><td>relevancy</td><td>18</td><td>-0.017</td><td>-0.046</td><td>+0.016</td><td>6</td><td>1</td><td>11</td></tr><tr><td>context_recall</td><td>18</td><td>+0.000</td><td>+0.000</td><td>+0.000</td><td>0</td><td>18</td><td>0</td></tr></tbody></table></article><h2>Matched answer scores</h2><p>These averages include only the same fully scored questions across both settings. Missing scores stay out of the averages.</p><article><table><thead><tr><th>Setting</th><th>Questions</th><th>Faithfulness</th><th>Correctness</th><th>Relevancy</th><th>Context recall</th></tr></thead><tbody><tr><td>448/16</td><td>18</td><td>0.733</td><td>0.600</td><td>0.891</td><td>1.000</td></tr><tr><td>256/32</td><td>18</td><td>0.840</td><td>0.662</td><td>0.908</td><td>1.000</td></tr></tbody></table></article><h2>Generation cost</h2><p>Mean tokens and median generation time for questions answered by every setting. Rate-limit waits are excluded.</p><article><table><thead><tr><th>Setting</th><th>Questions</th><th>Input tokens</th><th>Output tokens</th><th>Median ms</th></tr></thead><tbody><tr><td>448/16</td><td>20</td><td>2456.9</td><td>265.8</td><td>1386.4</td></tr><tr><td>256/32</td><td>20</td><td>2457.8</td><td>206.4</td><td>1385.6</td></tr></tbody></table></article><h2>Retrieval across the reduced sample</h2><p>RAGAS ID metrics compare delivered chunk IDs with annotated evidence. Coverage measures the share of annotated text recovered.</p><article><table><thead><tr><th>Setting</th><th>Scored</th><th>ID precision</th><th>ID recall</th><th>Coverage</th></tr></thead><tbody><tr><td>448/16</td><td>18</td><td>18.78%</td><td>94.44%</td><td>94.44%</td></tr><tr><td>256/32</td><td>18</td><td>12.84%</td><td>94.44%</td><td>94.44%</td></tr></tbody></table></article><h2>Groq answers</h2><p>Only answerable cases receive RAGAS answer scores. Dashes indicate unmeasured or inapplicable metrics. Timing covers generation only.</p><article><table><thead><tr><th>Setting</th><th>ID</th><th>Faithfulness</th><th>Correctness</th><th>Relevancy</th><th>Context recall</th><th>Abstained</th><th>Input</th><th>Output</th><th>ms</th></tr></thead><tbody><tr><td>448/16</td><td>1</td><td>1.000</td><td>0.675</td><td>0.938</td><td>1.000</td><td>—</td><td>2470</td><td>99</td><td>1856</td></tr><tr><td>256/32</td><td>1</td><td>1.000</td><td>0.556</td><td>0.887</td><td>1.000</td><td>—</td><td>2470</td><td>110</td><td>936</td></tr><tr><td>448/16</td><td>2</td><td>1.000</td><td>0.481</td><td>0.981</td><td>1.000</td><td>—</td><td>2442</td><td>368</td><td>1552</td></tr><tr><td>256/32</td><td>2</td><td>0.875</td><td>0.687</td><td>1.000</td><td>1.000</td><td>—</td><td>2443</td><td>317</td><td>1535</td></tr><tr><td>448/16</td><td>3</td><td>1.000</td><td>0.769</td><td>0.833</td><td>1.000</td><td>—</td><td>2477</td><td>334</td><td>1183</td></tr><tr><td>256/32</td><td>3</td><td>1.000</td><td>0.568</td><td>0.863</td><td>1.000</td><td>—</td><td>2539</td><td>291</td><td>1227</td></tr><tr><td>448/16</td><td>4</td><td>0.000</td><td>0.627</td><td>0.788</td><td>1.000</td><td>—</td><td>2483</td><td>82</td><td>1175</td></tr><tr><td>256/32</td><td>4</td><td>0.125</td><td>0.755</td><td>0.654</td><td>1.000</td><td>—</td><td>2528</td><td>94</td><td>1460</td></tr><tr><td>448/16</td><td>10</td><td>0.400</td><td>0.535</td><td>0.934</td><td>1.000</td><td>—</td><td>2248</td><td>456</td><td>1435</td></tr><tr><td>256/32</td><td>10</td><td>1.000</td><td>0.924</td><td>0.809</td><td>1.000</td><td>—</td><td>2340</td><td>198</td><td>1485</td></tr><tr><td>448/16</td><td>11</td><td>0.500</td><td>0.610</td><td>0.892</td><td>1.000</td><td>—</td><td>2249</td><td>197</td><td>1318</td></tr><tr><td>256/32</td><td>11</td><td>0.444</td><td>0.562</td><td>0.934</td><td>1.000</td><td>—</td><td>2343</td><td>185</td><td>2196</td></tr><tr><td>448/16</td><td>13</td><td>1.000</td><td>0.601</td><td>0.816</td><td>1.000</td><td>—</td><td>2538</td><td>108</td><td>1072</td></tr><tr><td>256/32</td><td>13</td><td>1.000</td><td>0.920</td><td>0.808</td><td>1.000</td><td>—</td><td>2473</td><td>125</td><td>908</td></tr><tr><td>448/16</td><td>19</td><td>1.000</td><td>0.785</td><td>0.965</td><td>1.000</td><td>—</td><td>2464</td><td>137</td><td>1670</td></tr><tr><td>256/32</td><td>19</td><td>1.000</td><td>0.860</td><td>0.965</td><td>1.000</td><td>—</td><td>2480</td><td>138</td><td>1460</td></tr><tr><td>448/16</td><td>22</td><td>1.000</td><td>0.949</td><td>0.918</td><td>1.000</td><td>—</td><td>2473</td><td>70</td><td>1905</td></tr><tr><td>256/32</td><td>22</td><td>0.857</td><td>0.173</td><td>0.986</td><td>1.000</td><td>False</td><td>2531</td><td>98</td><td>2041</td></tr><tr><td>448/16</td><td>25</td><td>0.667</td><td>0.351</td><td>0.897</td><td>1.000</td><td>—</td><td>2474</td><td>606</td><td>1717</td></tr><tr><td>256/32</td><td>25</td><td>0.533</td><td>0.399</td><td>0.975</td><td>1.000</td><td>—</td><td>2474</td><td>484</td><td>2644</td></tr><tr><td>448/16</td><td>28</td><td>0.833</td><td>0.592</td><td>0.899</td><td>1.000</td><td>—</td><td>2444</td><td>119</td><td>1761</td></tr><tr><td>256/32</td><td>28</td><td>0.833</td><td>0.426</td><td>0.986</td><td>1.000</td><td>—</td><td>2353</td><td>151</td><td>2023</td></tr><tr><td>448/16</td><td>29</td><td>0.833</td><td>0.497</td><td>0.890</td><td>1.000</td><td>False</td><td>2467</td><td>533</td><td>1447</td></tr><tr><td>256/32</td><td>29</td><td>0.818</td><td>0.784</td><td>0.912</td><td>1.000</td><td>False</td><td>2424</td><td>426</td><td>1065</td></tr><tr><td>448/16</td><td>39</td><td>1.000</td><td>0.653</td><td>0.907</td><td>1.000</td><td>—</td><td>1596</td><td>192</td><td>1011</td></tr><tr><td>256/32</td><td>39</td><td>1.000</td><td>0.689</td><td>0.896</td><td>1.000</td><td>—</td><td>1857</td><td>257</td><td>919</td></tr><tr><td>448/16</td><td>48</td><td>0.036</td><td>0.288</td><td>0.885</td><td>1.000</td><td>False</td><td>2494</td><td>767</td><td>1958</td></tr><tr><td>256/32</td><td>48</td><td>0.889</td><td>0.587</td><td>0.955</td><td>1.000</td><td>—</td><td>2482</td><td>326</td><td>997</td></tr><tr><td>448/16</td><td>57</td><td>0.800</td><td>0.610</td><td>0.855</td><td>1.000</td><td>False</td><td>2663</td><td>209</td><td>1207</td></tr><tr><td>256/32</td><td>57</td><td>1.000</td><td>0.779</td><td>0.940</td><td>1.000</td><td>—</td><td>2724</td><td>252</td><td>1444</td></tr><tr><td>448/16</td><td>63</td><td>1.000</td><td>0.661</td><td>0.945</td><td>1.000</td><td>—</td><td>2598</td><td>250</td><td>1401</td></tr><tr><td>256/32</td><td>63</td><td>1.000</td><td>0.879</td><td>0.934</td><td>1.000</td><td>—</td><td>2526</td><td>182</td><td>1206</td></tr><tr><td>448/16</td><td>75</td><td>0.200</td><td>0.642</td><td>0.825</td><td>1.000</td><td>False</td><td>2712</td><td>145</td><td>774</td></tr><tr><td>256/32</td><td>75</td><td>0.750</td><td>0.508</td><td>0.843</td><td>1.000</td><td>—</td><td>2634</td><td>121</td><td>994</td></tr><tr><td>448/16</td><td>84</td><td>0.923</td><td>0.465</td><td>0.873</td><td>1.000</td><td>—</td><td>2571</td><td>396</td><td>1179</td></tr><tr><td>256/32</td><td>84</td><td>1.000</td><td>0.854</td><td>0.995</td><td>1.000</td><td>—</td><td>2430</td><td>200</td><td>1572</td></tr><tr><td>448/16</td><td>98</td><td>—</td><td>—</td><td>—</td><td>—</td><td>True</td><td>2657</td><td>124</td><td>1372</td></tr><tr><td>256/32</td><td>98</td><td>—</td><td>—</td><td>—</td><td>—</td><td>True</td><td>2525</td><td>105</td><td>1327</td></tr><tr><td>448/16</td><td>100</td><td>—</td><td>—</td><td>—</td><td>—</td><td>True</td><td>2619</td><td>123</td><td>791</td></tr><tr><td>256/32</td><td>100</td><td>—</td><td>—</td><td>—</td><td>—</td><td>True</td><td>2579</td><td>69</td><td>749</td></tr></tbody></table></article><h2>Check the source evidence</h2><p>The judge inferred full support although no annotated text reached the prompt. Inspect these cases before interpreting the recall averages.</p><article><table><thead><tr><th>ID</th><th>Setting</th><th>Question</th></tr></thead><tbody><tr><td>4</td><td>448/16</td><td>A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?</td></tr><tr><td>4</td><td>256/32</td><td>A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?</td></tr></tbody></table></article><h2>Review notes</h2><p>Raw judge scores are preserved in all tables.</p><article><b>Q22 · 256/32</b><p>Both answers list Python, Java, Go and R, matching the reference. The judge rejected the combined statement in the 256/32 answer because the reference was decomposed into separate statements. Treat the low correctness score as a grading error.</p></article><article><b>Q48 · 448/16</b><p>Both settings retrieved and returned the two reference kubectl top commands. This answer also gives raw API and jq commands absent from its excerpts. A low faithfulness score does not imply the two required commands were missing.</p></article><article><b>Q57 · 448/16</b><p>Both answers include the two requested page sizes. The retrieved text does not support this answer&#x27;s additional claim about a PML4 entry mapping a 2 MB page. The short reference checks only the sizes.</p></article><article><b>Q75 · 448/16</b><p>The excerpt mentions association rules for market basket analysis. The answer attributes an example involving products A, B and C to the tutorial, but that example is absent from the retrieved text.</p></article><h2>Review responses by question</h2><details><summary>Q1 · Which component persists Kubernetes cluster state, and what type of store does it provide?</summary><p>Reference · etcd provides a highly available, strongly consistent key-value store.</p><b>448/16</b><pre>The cluster state is persisted by **etcd**.
+Etcd is a strong‑consistent, highly available key‑value store that holds all of Kubernetes’ cluster state. (See *architecture.pptx* – “Etcd acts as the cluster datastore; providing a strong, consistent and highly available key‑value store used for persisting cluster state.”)</pre><b>256/32</b><pre>The cluster state is persisted by **etcd**.
+etcd is a **strong‑consistent, highly available key‑value store** that the control plane uses to store all cluster‑state data.
+
+*Source: “etcd acts as the cluster datastore; providing a strong, consistent and highly available key‑value store used for persisting cluster state.” (architecture.pptx)*</pre></details><details><summary>Q2 · Why is the Kubernetes API server described as the cluster gatekeeper?</summary><p>Reference · Clients use its REST interface. It handles authentication, authorization, request validation, mutation and admission control before access to the backing store.</p><b>448/16</b><pre>The Kubernetes API server is described as the **cluster gatekeeper** because it is the single, authoritative entry point for all interactions with the cluster. Every request—whether it comes from a user, a kubelet on a node, or another controller—must pass through the API server. It performs several gatekeeping functions:
+
+| Gatekeeping Function | What it does | Why it matters |
+|----------------------|--------------|----------------|
+| **Authentication** | Verifies the identity of the caller (e.g., client certificates, bearer tokens, OIDC). | Ensures only legitimate entities can talk to the cluster. |
+| **Authorization** | Checks the caller’s permissions against RBAC rules (Roles/ClusterRoles, RoleBindings/ClusterRoleBindings). | Guarantees that a caller can only perform actions they are allowed to. |
+| **Validation &amp; Mutation** | Validates the request payload against the API schema and can mutate it (e.g., adding defaults). | Prevents malformed or insecure objects from entering the system. |
+| **Admission Control** | Runs admission plugins (e.g., PodSecurityPolicy, OPA Gatekeeper) that can accept or reject the request. | Adds an extra layer of policy enforcement before objects are persisted. |
+| **Front‑end to the datastore** | All cluster state is stored in etcd; the API server is the sole interface to read/write that state. | Guarantees consistency and a single source of truth. |
+
+These responsibilities make the API server the *gatekeeper* that controls who can do what, how objects are validated, and how the cluster’s state is ultimately stored. This centralization is a core design principle of Kubernetes, ensuring a secure, consistent, and auditable control plane.</pre><b>256/32</b><pre>The Kubernetes API server is described as the **cluster gatekeeper** because it is the single, authoritative entry point for all interactions with the cluster. Every request—whether it comes from a user, a kubelet on a node, or another controller—must pass through the API server. It performs several critical gatekeeping functions:
+
+1. **Authentication &amp; Authorization**
+   The API server validates the identity of the caller and checks whether the caller has permission to perform the requested action. This ensures that only authorized users or services can modify cluster resources. (architecture.pptx)
+
+2. **Request Validation &amp; Mutation**
+   Incoming API requests are validated against the cluster’s schema and, if necessary, mutated (e.g., adding defaults). This guarantees that only well‑formed objects reach the datastore. (architecture.pptx)
+
+3. **Admission Control**
+   Admission plugins can enforce policies (e.g., resource quotas, pod security policies) before objects are persisted. This acts as a final checkpoint before changes are committed. (architecture.pptx)
+
+4. **Front‑end to the Datastore**
+   The API server is the sole interface to the backing datastore (etcd). All reads and writes to cluster state go through it, making it the gate through which all state changes must pass. (architecture.pptx)
+
+Because of these responsibilities, the API server is the “gatekeeper” that protects the cluster’s integrity, enforces security, and guarantees consistent state.</pre></details><details><summary>Q3 · In the v1.8 overview, what responsibilities distinguish masters from worker nodes?</summary><p>Reference · Masters run the control plane including the API server, scheduler and controller. Nodes run an agent and execute assigned workloads.</p><b>448/16</b><pre>In the Kubernetes v1.8 overview, the **master** (control‑plane) components and the **worker** (node) components have distinct responsibilities:
+
+| **Component** | **Primary Responsibility** | **Where It Lives** |
+|---------------|----------------------------|--------------------|
+| **Master** | • Runs the **API server** (gatekeeper, authentication, admission control, front‑end to the datastore). &lt;br&gt;• Runs the **controller‑manager** (core control loops that steer the cluster toward the desired state). &lt;br&gt;• Runs the **scheduler** (evaluates workload requirements and places Pods on matching nodes). &lt;br&gt;• Runs **etcd** (cluster datastore that persists cluster state). &lt;br&gt;• Runs the **cloud‑controller‑manager** (cloud‑provider specific integration). | **Control plane** (one or more master nodes) |
+| **Worker (Node)** | • Runs the **kubelet** (node agent that manages pod lifecycle on the host). &lt;br&gt;• Runs **kube‑proxy** (manages network rules and load‑balancing for services). &lt;br&gt;• Runs a **container runtime** (CRI‑compatible engine such as containerd, cri‑o, rkt, etc.) that actually executes containers. | **Worker nodes** |
+
+**Key distinction**: Masters provide the control plane that defines *what* should run and *where* it should run, while worker nodes provide the execution environment that actually runs the containers and reports back to the control plane.</pre><b>256/32</b><pre>In the Kubernetes v1.8 architecture overview, the **master** (control‑plane) and **worker** (node) roles are separated by the following responsibilities:
+
+| Role | Primary responsibilities (v1.8) | Source |
+|------|----------------------------------|--------|
+| **Master** | • Runs the **API server** (gateway for all REST calls) &lt;br&gt;• Runs **etcd** (cluster datastore) &lt;br&gt;• Runs **kube‑controller‑manager** (core control loops) &lt;br&gt;• Runs **cloud‑controller‑manager** (cloud‑provider integration) &lt;br&gt;• Runs **kube‑scheduler** (scheduling decisions) | *architecture.pptx – “Master Components” section* |
+| **Worker node** | • Runs **kubelet** (node agent that manages pod lifecycle) &lt;br&gt;• Runs **kube‑proxy** (network rules, load‑balancing) &lt;br&gt;• Runs a **container runtime** (e.g., containerd, cri‑o) to execute containers | *architecture.pptx – “Node Components” section* |
+
+Thus, masters focus on cluster‑wide control plane functions (API, storage, controllers, scheduler, cloud integration), while worker nodes focus on executing workloads and managing local networking and container runtimes.</pre></details><details><summary>Q4 · A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?</summary><p>Reference · The kube-scheduler evaluates those requirements and tries to place the workload on a matching resource.</p><b>448/16</b><pre>The **Kubernetes scheduler** is the component that evaluates a pod’s hardware and anti‑affinity constraints and selects a node (or set of nodes) that satisfies those requirements. It uses the pod’s affinity/anti‑affinity rules, node selectors, and other scheduling predicates to find a suitable resource for the workload.</pre><b>256/32</b><pre>The **scheduler** is the component that evaluates a pod’s (or job’s) hardware and anti‑affinity constraints and selects a node that satisfies those requirements. It uses the topology and affinity information exposed by the NUMA API and the Kubernetes node‑affinity rules to place the workload on an appropriate resource.</pre></details><details><summary>Q10 · How do OnFailure and Never differ when a container in a Kubernetes Job crashes?</summary><p>Reference · OnFailure lets kubelet restart the container in the same Pod. Never marks the Pod failed and the Job controller creates a new one.</p><b>448/16</b><pre>**Restart‑policy differences for a crashing container in a Kubernetes Job**
+
+| Restart policy | What happens when the container crashes | Effect on the Job’s Pod and Job controller |
+|-----------------|----------------------------------------|-------------------------------------------|
+| **`OnFailure`** | The kubelet restarts the *container* inside the same Pod. The Pod’s status stays **Running** until the container exits successfully. | The Job controller sees the Pod as still running; it does **not** create a new Pod. The Job will only be marked complete when the Pod’s container exits with a success code (0). |
+| **`Never`** | The kubelet does **not** restart the container. The Pod is marked **Failed** immediately after the container exits with a non‑zero status. | The Job controller creates a **new Pod** (unless the Job’s `backoffLimit` is reached). Each failed Pod counts toward the Job’s `backoffLimit`. The Job is considered failed only after the limit is exceeded. |
+
+**Key points from the technical context**
+
+* In the *cronjobs.docx* example, the Job manifest sets `restartPolicy: Never` (see the `hello-job` definition). This means a crash will cause the Pod to fail and the Job controller will spawn a new Pod up to the `backoffLimit` (4 in that example)【cronjobs.docx】.
+* The *monitor_job.docx* snippets also show `restartPolicy: OnFailure` for compliance jobs, indicating that a crash will trigger an in‑Pod restart rather than a new Pod creation【monitor_job.docx】.
+
+**Practical implication**
+
+- Use **`OnFailure`** when you want the same Pod to retry the task (e.g., transient network hiccups) without consuming additional Pod resources.
+- Use **`Never`** when each attempt should be isolated (e.g., to preserve logs or to avoid side‑effects from repeated restarts).
+
+If you need to limit the number of retries, adjust the `backoffLimit` field; if you want to stop retries entirely, set `backoffLimit: 0`.</pre><b>256/32</b><pre>**OnFailure vs. Never – what happens when a container crashes**
+
+| Restart policy | What Kubelet does when the container exits with a non‑zero status |
+|----------------|------------------------------------------------------------------|
+| **OnFailure** | Kubelet **restarts the container inside the same Pod**. The Pod remains the same; only the container is restarted. The Job controller does **not** create a new Pod. |
+| **Never** | The Pod is marked as *failed* and the Job controller **creates a new Pod** to replace it. The original Pod is left in a failed state. |
+
+So, with **OnFailure** the crash is handled by restarting the container in the existing Pod, whereas with **Never** the entire Pod is considered failed and a fresh Pod is spawned by the Job controller. This difference is documented in the *cronjobs.docx* technical context.</pre></details><details><summary>Q11 · Why can&#x27;t I edit a Job&#x27;s Pod template after creating the Job?</summary><p>Reference · The template is immutable by design to keep the Job consistent.</p><b>448/16</b><pre>A Kubernetes **Job** is immutable once it has been created.
+The pod template that the Job controller uses to spawn its pods is part of the Job’s
+spec and cannot be changed after the Job object exists. This is enforced by the
+Kubernetes API server and is documented in the Job hierarchy section of the
+guide:
+
+* **Job Hierarchy – API Group and Immutability**
+  *“Pod template cannot be modified after Job creation. Immutable by design for consistency.”*
+  (cronjobs.docx)
+
+Because the pod template is immutable, any attempt to patch or update the Job’s
+spec that includes changes to the pod template will be rejected with an
+`Invalid` error. If you need a different pod configuration, you must create a
+new Job (or delete the existing one and create a new one) with the desired
+template.</pre><b>256/32</b><pre>A Job’s Pod template is immutable once the Job object has been created.
+This is a design decision in the Kubernetes API (batch/v1) to guarantee that the
+Job controller can reliably track and manage the Pods it creates.
+If the template could be changed after creation, the controller would have to
+reconcile the existing Pods with the new specification, which would break the
+consistency guarantees that Jobs provide (e.g., completion counts, backoff
+limits, and resource requests).
+
+From the technical context in **cronjobs.docx**:
+
+&gt; *“Pod template cannot be modified after Job creation.
+&gt;  Immutable by design for consistency.”*
+
+Therefore, once a Job is created, you must delete the Job and create a new one
+with the desired Pod template if you need to change it.</pre></details><details><summary>Q13 · When does the CronJob guide say @weekly and @monthly fire?</summary><p>Reference · Weekly at midnight on Sunday and monthly at midnight on the first day.</p><b>448/16</b><pre>The guide specifies the shorthand expressions as follows:
+
+| Shorthand | When it fires |
+|-----------|---------------|
+| `@weekly` | **Every Sunday at midnight** (00:00) |
+| `@monthly` | **First day of each month at midnight** (00:00) |
+
+These mappings are listed in the “Shorthand expressions” section of the cronjobs documentation.</pre><b>256/32</b><pre>The guide specifies the shorthand expressions as follows:
+
+| Shorthand | Meaning | Fire time |
+|-----------|---------|-----------|
+| `@weekly` | Every Sunday | Midnight (00:00) on Sunday |
+| `@monthly` | First day of each month | Midnight (00:00) on the 1st day |
+
+These details are listed in the **Cron Expression Guide** section of *cronjobs.docx*.</pre></details><details><summary>Q19 · Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?</summary><p>Reference · The Databricks CLI, Databricks SDKs and Databricks REST API.</p><b>448/16</b><pre>The comparison lists **three interfaces** for programmatically managing jobs in Databricks:
+
+1. **Databricks CLI** – a command‑line tool that wraps the REST API.
+2. **Databricks SDKs** – language‑specific SDKs (Python, Java, Go, R) that provide higher‑level abstractions over the REST API.
+3. **Databricks REST API** – the underlying HTTP API that can be called directly if no SDK is available.
+
+These are the three options highlighted in the tool‑comparison table.</pre><b>256/32</b><pre>The comparison lists **three interfaces** for programmatically managing jobs in Databricks:
+
+1. **Databricks CLI** – a command‑line tool that wraps the REST API.
+2. **Databricks SDKs** – language‑specific SDKs (Python, Java, Go, R) that provide higher‑level APIs.
+3. **Databricks REST API** – the underlying HTTP API that can be called directly.
+
+These are the three options highlighted in the “Compare tools” section of the *job_management.html* document.</pre></details><details><summary>Q22 · Which four SDK languages are listed in the Databricks tools comparison?</summary><p>Reference · Python, Java, Go and R.</p><b>448/16</b><pre>The Databricks SDKs are available for **Python, Java, Go, and R**.</pre><b>256/32</b><pre>The Databricks tools comparison lists **four SDK languages**:
+
+1. **Python**
+2. **Java**
+3. **Go**
+4. **R**
+
+These are the languages for which Databricks provides SDKs, as noted in the “Databricks SDKs” section of the job management documentation.</pre></details><details><summary>Q25 · How can I create a Databricks job from a JSON file and later remove it from the CLI?</summary><p>Reference · Run databricks jobs create --json @&lt;file-path&gt; and later databricks jobs delete &lt;job-id&gt;.</p><b>448/16</b><pre>You can create and delete a Databricks job entirely from the command line by using the **Databricks CLI**.
+The CLI is a thin wrapper around the Databricks REST API, so every CLI command maps to a REST call (e.g., `databricks jobs create` → `POST /api/2.2/jobs/create`).
+
+---
+
+## 1. Create a job from a JSON file
+
+1. **Write the job definition to a file**
+   Create a file (e.g., `job.json`) that contains the JSON representation of the job you want to create.
+   Example `job.json`:
+
+   ```json
+   {
+     &quot;name&quot;: &quot;My hello notebook job&quot;,
+     &quot;tasks&quot;: [
+       {
+         &quot;task_key&quot;: &quot;my_hello_notebook_task&quot;,
+         &quot;notebook_task&quot;: {
+           &quot;notebook_path&quot;: &quot;/Workspace/Users/someone@example.com/hello&quot;,
+           &quot;source&quot;: &quot;WORKSPACE&quot;
+         }
+       }
+     ]
+   }
+   ```
+
+2. **Run the CLI command**
+   ```bash
+   databricks jobs create --json @job.json
+   ```
+
+   * The `--json @&lt;file&gt;` syntax tells the CLI to read the JSON from the specified file.
+   * The CLI will return a JSON response that includes the newly created `job_id`.
+
+   **Reference**: The example in *job_management.html* shows exactly this pattern:
+   &gt; “Run the following command, replacing `&lt;file-path&gt;` with the path and name of the file that you just created.
+   &gt; `databricks jobs create --json @&lt;file-path&gt;`”【job_management.html】.
+
+---
+
+## 2. Delete the job later
+
+Once you have the `job_id` (from the create response or by listing jobs), you can delete it:
+
+```bash
+databricks jobs delete &lt;job-id&gt;
+```
+
+* Replace `&lt;job-id&gt;` with the numeric ID returned when the job was created.
+* The CLI will issue a `DELETE /api/2.2/jobs/delete` request.
+
+**Reference**: *job_management.html* states:
+&gt; “To delete any jobs you just created, run `databricks jobs delete &lt;job-id&gt;` from the Databricks CLI or delete the job directly from the Databricks workspace UI.”【job_management.html】.
+
+---
+
+### Quick recap
+
+| Step | Command | What it does |
+|------|---------|--------------|
+| Create | `databricks jobs create --json @job.json` | Creates a job from the JSON file. |
+| Delete | `databricks jobs delete &lt;job-id&gt;` | Removes the job from the workspace. |
+
+These two commands give you full control over job lifecycle from the CLI, which is handy for scripting, CI/CD pipelines, or ad‑hoc experimentation.</pre><b>256/32</b><pre>**Creating a Databricks job from a JSON file**
+
+1. **Prepare the JSON file**
+   Create a file (e.g., `my_job.json`) that contains the job definition.
+   Example content (taken from the documentation):
+
+   ```json
+   {
+     &quot;name&quot;: &quot;My hello notebook job&quot;,
+     &quot;tasks&quot;: [
+       {
+         &quot;task_key&quot;: &quot;my_hello_notebook_task&quot;,
+         &quot;notebook_task&quot;: {
+           &quot;notebook_path&quot;: &quot;/Workspace/Users/someone@example.com/hello&quot;,
+           &quot;source&quot;: &quot;WORKSPACE&quot;
+         }
+       }
+     ]
+   }
+   ```
+
+2. **Create the job via the CLI**
+   Use the `databricks jobs create` command and point it to the JSON file:
+
+   ```bash
+   databricks jobs create --json @my_job.json
+   ```
+
+   The CLI will return a JSON response that includes the newly created `job_id`.
+   *(Source: job_management.html – “Run the following command, replacing &lt;file-path&gt; … databricks jobs create --json @&lt;file-path&gt;”)*
+
+**Removing (deleting) the job later**
+
+1. **Delete the job by ID**
+   Once you have the `job_id` (from the create response or from `databricks jobs list`), delete it with:
+
+   ```bash
+   databricks jobs delete &lt;job-id&gt;
+   ```
+
+   *(Source: job_management.html – “To delete any jobs you just created, run databricks jobs delete &lt;job-id&gt; from the Databricks CLI …”)*
+
+2. **Verify deletion**
+   You can confirm the job is gone by listing jobs or attempting to get it:
+
+   ```bash
+   databricks jobs list          # should no longer show the job
+   databricks jobs get &lt;job-id&gt;  # should return an error
+   ```
+
+**Summary**
+
+- Create: `databricks jobs create --json @&lt;file-path&gt;`
+- Delete: `databricks jobs delete &lt;job-id&gt;`
+
+These commands use the Databricks CLI, which internally calls the REST API (`/api/2.2/jobs/create` and `/api/2.2/jobs/delete`).</pre></details><details><summary>Q28 · How does the monitoring lab start Minikube with Docker?</summary><p>Reference · minikube start --driver=docker.</p><b>448/16</b><pre>**Starting Minikube with Docker**
+
+The tutorial shows the exact command used to launch a local Kubernetes cluster with Minikube, specifying Docker as the driver:
+
+```bash
+minikube start --driver=docker
+```
+
+This command is found in the *monitor_job.docx* file under the “Starting Minikube” section. It tells Minikube to create a single‑node cluster using Docker as the underlying hypervisor, which is the recommended setup for local development and lab environments.</pre><b>256/32</b><pre>To start Minikube with Docker in the monitoring lab, run the following command in a terminal:
+
+```bash
+minikube start --driver=docker
+```
+
+This command tells Minikube to use the Docker driver, which creates a single‑node Kubernetes cluster inside a Docker container. After a few minutes of downloading the necessary components, you’ll see a completion message similar to:
+
+```
+🏄  Done! kubectl is now configured to use &quot;minikube&quot; cluster and &quot;default&quot; namespace by default
+```
+
+(See the “Starting Minikube” section of *monitor_job.docx* for the exact command and expected output.)</pre></details><details><summary>Q29 · After Minikube starts, how can I verify node readiness and inspect the core system Pods?</summary><p>Reference · Run kubectl get nodes and look for Ready, then run kubectl get pods -n kube-system.</p><b>448/16</b><pre>After the `minikube start` command finishes, you can confirm that the cluster is up and that the core control‑plane components are running by using the following `kubectl` commands:
+
+| Command | What it shows | Where it’s mentioned |
+|---------|---------------|----------------------|
+| `kubectl get nodes` | Lists all nodes and their status. The node should show **Ready**. | `monitor_job.docx` – “check the node status” section. |
+| `kubectl get pods -n kube-system` | Lists all pods in the `kube‑system` namespace, including `kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, `metrics-server`, etc. | `monitor_job.docx` – “check that the core Kubernetes components are running” section. |
+| `kubectl get pods -n kube-system | grep metrics-server` | Verifies that the Metrics Server pod(s) are running (useful if you plan to use HPA/VPA). | `pods_autoscale.html` – “Verify Installation” section. |
+
+**Typical output**
+
+```bash
+$ kubectl get nodes
+NAME       STATUS   ROLES           AGE     VERSION
+minikube   Ready    control-plane   1m      v1.26.3
+
+$ kubectl get pods -n kube-system
+NAME                                 READY   STATUS    RESTARTS   AGE
+coredns-5644d7b6d9-5xk8t              1/1     Running   0          2m
+etcd-minikube                        1/1     Running   0          2m
+kube-apiserver-minikube              1/1     Running   0          2m
+kube-controller-manager-minikube     1/1     Running   0          2m
+kube-scheduler-minikube              1/1     Running   0          2m
+metrics-server-6d4f6f4f6-abcde       1/1     Running   0          2m
+```
+
+If any pod shows a status other than **Running** (e.g., **CrashLoopBackOff**), you can inspect its logs with `kubectl logs &lt;pod-name&gt; -n kube-system` or describe it with `kubectl describe pod &lt;pod-name&gt; -n kube-system` to diagnose the issue.</pre><b>256/32</b><pre>After the `minikube start` command finishes, you can confirm that the cluster is up and that the core Kubernetes components are running by using the following `kubectl` commands:
+
+| Command | What it shows | Source |
+|---------|---------------|--------|
+| `kubectl get nodes` | Lists the nodes in the cluster and their status. You should see a single node named **minikube** with `Ready` in the **STATUS** column. | `monitor_job.docx` – “Verifying Kubernetes Installation” section |
+| `kubectl get pods -n kube-system` | Shows all pods in the `kube-system` namespace, which contains the core control‑plane components such as `kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, etc. All of these pods should be in the `Running` state. | `monitor_job.docx` – “Also, check that the core Kubernetes components are running” |
+
+**Example output**
+
+```bash
+$ kubectl get nodes
+NAME       STATUS   ROLES           AGE     VERSION
+minikube   Ready    control-plane   1m      v1.26.3
+
+$ kubectl get pods -n kube-system
+NAME                                 READY   STATUS    RESTARTS   AGE
+coredns-5644d7b6d9-xxxx              1/1     Running   0          1m
+etcd-minikube                        1/1     Running   0          1m
+kube-apiserver-minikube              1/1     Running   0          1m
+kube-controller-manager-minikube     1/1     Running   0          1m
+kube-scheduler-minikube              1/1     Running   0          1m
+...
+```
+
+These commands give you a quick sanity check that Minikube has started a functional Kubernetes cluster and that the essential system pods are healthy.</pre></details><details><summary>Q39 · From the tutorial&#x27;s temporary shell, how do I connect to Redis, enqueue apple and list the queue?</summary><p>Reference · Run redis-cli -h redis, then rpush job2 &quot;apple&quot; and lrange job2 0 -1.</p><b>448/16</b><pre>From the temporary interactive pod you can just run the Redis CLI and issue the two commands that the tutorial shows:
+
+```bash
+# Inside the temporary pod shell
+redis-cli -h redis          # connect to the Redis service
+```
+
+Once the Redis prompt appears, enqueue the item and list the queue:
+
+```bash
+# Inside the redis prompt
+rpush job2 &quot;apple&quot;          # add “apple” to the list named job2
+lrange job2 0 -1            # show all items in the list (index 0 to the last)
+```
+
+The `lrange` command will return the current contents of the queue, which should now include `&quot;apple&quot;` (along with any other items you may have added earlier).</pre><b>256/32</b><pre>From the tutorial’s temporary shell you can connect to the Redis instance and manipulate the queue with the standard `redis-cli` commands that are shown in the **parallel_work_queue.txt** excerpts.
+
+1. **Start the temporary pod** (already done in the tutorial):
+   ```bash
+   kubectl run -i --tty temp --image redis --command &quot;/bin/sh&quot;
+   ```
+
+2. **Open the Redis CLI** inside that pod:
+   ```bash
+   redis-cli -h redis
+   ```
+
+3. **Enqueue “apple”** into the list named `job2`:
+   ```redis
+   rpush job2 &quot;apple&quot;
+   ```
+
+4. **List all items in the queue** to verify the enqueue operation:
+   ```redis
+   lrange job2 0 -1
+   ```
+
+   This will return the full list, e.g.:
+   ```
+   1) &quot;apple&quot;
+   2) &quot;banana&quot;
+   3) &quot;cherry&quot;
+   ...
+   ```
+
+These commands are exactly the ones shown in the tutorial’s “FILLING THE QUEUE WITH TASKS” section of **parallel_work_queue.txt**.</pre></details><details><summary>Q48 · Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?</summary><p>Reference · Check kubectl top nodes and kubectl top pods --all-namespaces for CPU and memory usage.</p><b>448/16</b><pre>**Confirm that the Metrics Server is actually collecting metrics**
+
+1. **Check the Metrics API directly**
+   The Metrics Server exposes a custom API group (`metrics.k8s.io`). You can query it to see if data is being returned.
+
+   ```bash
+   # List node metrics
+   kubectl get --raw /apis/metrics.k8s.io/v1beta1/nodes | jq .
+   # List pod metrics (all namespaces)
+   kubectl get --raw /apis/metrics.k8s.io/v1beta1/pods | jq .
+   ```
+
+   If the response contains CPU and memory values for nodes and pods, the server is collecting metrics.
+
+2. **Use the built‑in `kubectl top` commands**
+   These commands are thin wrappers around the Metrics API and provide a quick sanity check.
+
+   ```bash
+   # Node‑level metrics
+   kubectl top nodes
+
+   # Pod‑level metrics (all namespaces)
+   kubectl top pods --all-namespaces
+   ```
+
+   You should see a table with `NAME`, `CPU(cores)`, `MEMORY(bytes)` columns. If the table is empty or shows `N/A`, the Metrics Server isn’t returning data.
+
+3. **Inspect the Metrics Server pod logs**
+   Look for any errors or warnings that might indicate a problem with scraping metrics from kubelet or the API server.
+
+   ```bash
+   kubectl logs -n kube-system -l app=metrics-server
+   ```
+
+   Common issues to watch for:
+   - `Failed to get node metrics` – indicates kubelet access problems.
+   - `Failed to get pod metrics` – indicates pod metrics scraping issues.
+   - TLS or authentication errors – often caused by missing or mis‑configured certificates.
+
+4. **Verify kubelet configuration**
+   The Metrics Server needs access to the kubelet’s `/metrics` endpoint. Ensure that the kubelet is exposing metrics and that the Metrics Server has the correct `--kubelet-insecure-tls` or `--kubelet-preferred-address-types` flags if you’re running in a non‑standard environment.
+
+5. **Check the API server’s `--authorization-mode`**
+   If RBAC is enabled, the Metrics Server service account must have the `system:metrics-server` cluster role (or equivalent). Verify the role binding:
+
+   ```bash
+   kubectl get clusterrolebinding metrics-server -o yaml
+   ```
+
+   It should reference the `metrics-server` service account in the `kube-system` namespace.
+
+---
+
+### Quick checklist
+
+| Step | Command | What to look for |
+|------|---------|------------------|
+| 1 | `kubectl top nodes` | CPU/MEM columns populated |
+| 2 | `kubectl top pods --all-namespaces` | CPU/MEM columns populated |
+| 3 | `kubectl get --raw /apis/metrics.k8s.io/v1beta1/nodes` | JSON with metrics |
+| 4 | `kubectl logs -n kube-system -l app=metrics-server` | No errors, “metrics collected” messages |
+| 5 | Verify RBAC/role binding | Service account has `system:metrics-server` role |
+
+If all of the above return data without errors, you can be confident that the Metrics Server is actively collecting node and pod metrics. If any step fails, the logs and API responses will usually point you toward the root cause (e.g., network policy blocking kubelet access, missing RBAC permissions, or TLS misconfiguration).</pre><b>256/32</b><pre>To verify that the Metrics Server is actually collecting metrics for nodes and pods, you can use the built‑in `kubectl top` commands that query the Metrics API exposed by the Metrics Server.
+
+1. **Check node metrics**
+
+   ```bash
+   kubectl top nodes
+   ```
+
+   This command lists each node in the cluster along with its current CPU and memory usage. If the Metrics Server is functioning, you should see non‑empty values for each node.
+
+2. **Check pod metrics**
+
+   ```bash
+   kubectl top pods --all-namespaces
+   ```
+
+   This lists every pod in every namespace with its CPU and memory usage. Again, non‑empty values indicate that the Metrics Server is collecting and exposing metrics.
+
+These commands are described in the *pods_autoscale.html* technical context:
+
+&gt; “Once the Metrics Server is up and running, you can confirm that it’s collecting metrics by querying the API. For example, you can retrieve the CPU and memory usage metrics for nodes and pods:
+&gt; `$ kubectl top nodes`
+&gt; `$ kubectl top pods --all-namespaces`”
+
+If either command returns empty or error messages, the Metrics Server may not be correctly installed or may be unable to reach the kubelet metrics endpoints. In that case, double‑check the Metrics Server pods are in the `Running` state and that the `kubelet` on each node is exposing metrics on the expected port (`10250/metrics`).</pre></details><details><summary>Q57 · If the four-level translation stops one or two levels early, what larger page sizes can result?</summary><p>Reference · 2-MByte or 1-GByte pages.</p><b>448/16</b><pre>If the four‑level paging hierarchy is terminated one or two levels early, the processor can map larger page frames directly:
+
+| Early‑stop level | Page size produced |
+|------------------|--------------------|
+| Stops after the **PML4** level (i.e., the PML4 entry points to a 2‑MB page) | **2‑MB** (2 MiB) pages |
+| Stops after the **PDPT** level (i.e., the PDPT entry points to a 1‑GB page) | **1‑GB** (1 GiB) pages |
+
+These larger page sizes are defined in the Intel® 64 and IA‑32 Architectures Software Developer’s Manual, and the 5‑Level Paging and 5‑Level EPT document confirms that the translation can stop one or two levels earlier to produce 2‑MB or 1‑GB pages.</pre><b>256/32</b><pre>If a 4‑level paging translation stops one or two levels early, the processor can use the larger page sizes that are supported by the IA‑32e paging hierarchy:
+
+| Early stop | Page size that can be used |
+|------------|----------------------------|
+| Stops **one level early** (i.e., the page‑table entry is a *page‑directory‑table* entry) | **2‑MiB** (2 MiB) pages |
+| Stops **two levels early** (i.e., the page‑table entry is a *page‑directory* entry) | **1‑GiB** (1 GiB) pages |
+
+These larger page sizes are described in the Intel® 5‑Level Paging and 5‑Level EPT documentation, where it states that the translation process can be configured so that the translation of some linear addresses stops one or two levels earlier, translating instead to 2‑MiB pages or 1‑GiB pages【5-Level Paging and 5-Level EPT - Intel - Revision 1.1 (May, 2017).pdf】.</pre></details><details><summary>Q63 · Why can access to coherent remote memory on a NUMA machine still take longer?</summary><p>Reference · Remote access passes through the interconnect, adding latency compared with the local memory bus.</p><b>448/16</b><pre>**Answer**
+
+On a NUMA (Non‑Uniform Memory Access) machine, every CPU can reach memory that is physically located in any node, but the *path* that the data takes is different for local versus remote memory.
+Even though the memory is **cache‑coherent**—meaning that all CPUs see the same data—the remote memory is accessed through the interconnect that connects the nodes. That interconnect adds extra latency compared with the local memory bus that serves the node’s own CPUs.
+
+From the technical context:
+
+* “Remote memory is located in a different node and must be accessed through the interconnect. From the software point of view, this remote memory can be used in the same way as local memory; it is fully cache coherent. **Accessing it takes longer because the interconnect adds more latency than the local memory bus of the node**.” (A NUMA API for Linux – Novell (2005).pdf)
+
+Thus, even though the coherence protocol guarantees that all CPUs see the same data, the physical distance (and the inter‑node interconnect) causes a measurable increase in access time for remote memory compared with local memory.</pre><b>256/32</b><pre>Access to remote memory on a NUMA machine is still slower than access to local memory because the data must travel over the inter‑node interconnect rather than the local memory bus. The interconnect adds extra latency, so even though the memory is fully cache‑coherent and can be used just like local memory, each remote access incurs the additional round‑trip time of the interconnect. This is described in the document: “Remote memory is located in a different node and must be accessed through the interconnect. From the software point of view, this remote memory can be used in the same way as local memory; it is fully cache coherent. Accessing it takes longer because the interconnect adds more latency than the local memory bus of the node.” (A NUMA API for Linux – Novell (2005).pdf)</pre></details><details><summary>Q75 · I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?</summary><p>Reference · Association rules for market basket analysis.</p><b>448/16</b><pre>The tutorial identifies **association rules** as the type of data‑mining model that is used to discover which products are frequently bought together.
+In the store example it shows that a data‑mining algorithm could produce rules such as:
+
+```
+IF product A AND product B are in the same transaction
+THEN product C is also likely to be purchased
+```
+
+These rules capture frequent co‑occurrence patterns among items and are the standard tool for market‑basket or “products bought together” analysis. (See the passage describing decision rules and the mention of “association rules for market basket analysis” in the tutorial.)</pre><b>256/32</b><pre>The tutorial identifies **association rules** as the type of data‑mining model that is used to discover which products tend to be bought together.
+In the text it states:
+
+&gt; “... association rules for market basket analysis …” (Hamel, *A Brief Tutorial on Database Queries, Data Mining, and OLAP*, 197‑manuscript‑final).
+
+These rules capture co‑occurrence patterns in transaction data, allowing you to identify product combinations that frequently appear together in customer purchases.</pre></details><details><summary>Q84 · How does v-fold cross-validation produce one prediction per training instance?</summary><p>Reference · Split the set into v equal subsets and hold out each in turn while training on the other v minus one. Each instance is tested once.</p><b>448/16</b><pre>**v‑fold cross‑validation** works by repeatedly training the model on a *subset* of the data and testing it on the *remaining* subset.
+Suppose you have a training set \(T\) with \(N\) instances and you choose \(v\) folds.
+
+1. **Split the data**
+   Divide \(T\) into \(v\) disjoint subsets (folds) \(F_1, F_2, \dots, F_v\), each containing roughly \(N/v\) instances.
+
+2. **Iterate over folds**
+   For each fold \(i = 1 \dots v\):
+   * **Training set**: \(T_{\text{train}}^{(i)} = T \setminus F_i\) (all data except the \(i\)-th fold).
+   * **Validation set**: \(T_{\text{val}}^{(i)} = F_i\) (the \(i\)-th fold).
+
+3. **Train and predict**
+   Train the SVM on \(T_{\text{train}}^{(i)}\).
+   Use the trained model to predict labels for every instance in \(T_{\text{val}}^{(i)}\).
+
+4. **Collect predictions**
+   After the loop finishes, every instance in the original training set has been in exactly one validation fold, so it has received exactly one prediction from the model that was *not* trained on that instance.
+
+Because each instance is left out of the training set exactly once, the prediction for that instance is an *out‑of‑sample* prediction—exactly what you would get if you had a separate test set. This is why the cross‑validation accuracy is computed as the percentage of correctly predicted instances across all folds: it reflects how well the model generalises to unseen data.</pre><b>256/32</b><pre>In v‑fold cross‑validation the training set is split into **v** disjoint subsets (folds).
+For each of the **v** iterations you:
+
+1. **Hold out one fold** as the validation (test) set.
+2. **Train** the model on the remaining **v – 1** folds.
+3. **Predict** the labels of the instances in the held‑out fold.
+
+Because every instance belongs to exactly one of the v folds, it is **predicted exactly once**—in the iteration where its fold is the held‑out set. After all v iterations you have a prediction for every training instance, and you can compute the overall cross‑validation accuracy as the percentage of those predictions that match the true labels. This is why the procedure is said to “produce one prediction per training instance.”</pre></details><details><summary>Q98 · What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?</summary><p>Reference · The paper gives no measurement for that processor.</p><b>448/16</b><pre>I’m sorry, but the provided excerpts from *A NUMA API for Linux – Novell (2005)* do not contain any measurement of the remote‑to‑local memory latency ratio for an AMD EPYC 9654. That specific figure would come from a more recent performance study or benchmark that is not included in the text you supplied. If you can provide the relevant section or a link to the paper that reports that measurement, I’ll be happy to extract the ratio for you.</pre><b>256/32</b><pre>I’m sorry, but the provided technical context does not contain any information about a latency measurement on an AMD EPYC 9654, nor does it mention a remote‑to‑local latency ratio for that processor. If you have a specific source or document that includes those measurements, please share it and I can extract the ratio for you.</pre></details><details><summary>Q100 · Which exact TeX Live release does the quick guide require to compile its figure example?</summary><p>Reference · The guide gives no required TeX Live release.</p><b>448/16</b><pre>I’m sorry, but the provided excerpts from *A Quick Guide To LaTeX* do not contain any explicit mention of a specific TeX Live release that is required to compile the figure example. If you have a particular section or line that references a TeX Live version, please share it and I can give you a precise answer.</pre><b>256/32</b><pre>The quick guide does not specify a particular TeX Live release for compiling the figure example. No TeX Live version is mentioned in the provided excerpts.</pre></details></body></html>

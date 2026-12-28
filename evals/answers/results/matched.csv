@@ -1,0 +1,4 @@
+label,scored_questions,faithfulness,correctness,relevancy,context_recall,generated_questions,input_tokens,output_tokens,median_generation_ms
+448/16,4,0.958333,0.60566,0.910635,1.0,23,2452.5,229.0,1435.3
+448/0,4,0.829044,0.559355,0.874063,1.0,23,2465.3,230.9,1400.6
+256/32,4,0.923295,0.648673,0.915608,1.0,23,2450.7,207.6,1460.4

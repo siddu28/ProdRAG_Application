@@ -76,3 +76,775 @@ These commands give you a quick sanity check that Minikube has started a functio
 448/16,100,False,,,,,,True,2619,123,791.49,1800.2,Which exact TeX Live release does the quick guide require to compile its figure example?,The guide gives no required TeX Live release.,"I’m sorry, but the provided excerpts from *A Quick Guide To LaTeX* do not contain any explicit mention of a specific TeX Live release that is required to compile the figure example. If you have a particular section or line that references a TeX Live version, please share it and I can give you a precise answer."
 448/0,100,False,,,,,,True,2554,125,864.34,1358.5,Which exact TeX Live release does the quick guide require to compile its figure example?,The guide gives no required TeX Live release.,"I couldn’t find any explicit mention of a specific TeX Live release in the excerpts you provided. The Quick Guide to LaTeX does not list a required TeX Live version or a minimum release date. If you need that information, you might want to check the PDF’s metadata or the document’s front matter for a “Version” or “Release” note."
 256/32,100,False,,,,,,True,2579,69,748.68,1086.2,Which exact TeX Live release does the quick guide require to compile its figure example?,The guide gives no required TeX Live release.,The quick guide does not specify a particular TeX Live release for compiling the figure example. No TeX Live version is mentioned in the provided excerpts.
+448/16,1,True,1.0,0.6754036482378494,0.9379490325153698,1.0,,,2470,99,1855.74,2402.5,"Which component persists Kubernetes cluster state, and what type of store does it provide?","etcd provides a highly available, strongly consistent key-value store.","The cluster state is persisted by **etcd**.
+Etcd is a strong‑consistent, highly available key‑value store that holds all of Kubernetes’ cluster state. (See *architecture.pptx* – “Etcd acts as the cluster datastore; providing a strong, consistent and highly available key‑value store used for persisting cluster state.”)"
+448/0,1,True,1.0,0.4740907563649601,0.9562382977945951,1.0,,,2444,110,842.88,1276.4,"Which component persists Kubernetes cluster state, and what type of store does it provide?","etcd provides a highly available, strongly consistent key-value store.","The cluster state is persisted by **etcd**.
+Etcd is a **strong‑consistent, highly available key‑value store** that holds all of Kubernetes’ cluster state.
+
+*Source: “architecture.pptx” – *Etcd acts as the cluster datastore; providing a strong, consistent and highly available key‑value store used for persisting cluster state.*"
+256/32,1,True,1.0,0.5560293501517645,0.8865965967671977,1.0,,,2470,110,936.45,1118.7,"Which component persists Kubernetes cluster state, and what type of store does it provide?","etcd provides a highly available, strongly consistent key-value store.","The cluster state is persisted by **etcd**.
+etcd is a **strong‑consistent, highly available key‑value store** that the control plane uses to store all cluster‑state data.
+
+*Source: “etcd acts as the cluster datastore; providing a strong, consistent and highly available key‑value store used for persisting cluster state.” (architecture.pptx)*"
+448/16,2,True,1.0,0.4805266612100707,0.9812898721754232,1.0,,,2442,368,1552.01,2036.7,Why is the Kubernetes API server described as the cluster gatekeeper?,"Clients use its REST interface. It handles authentication, authorization, request validation, mutation and admission control before access to the backing store.","The Kubernetes API server is described as the **cluster gatekeeper** because it is the single, authoritative entry point for all interactions with the cluster. Every request—whether it comes from a user, a kubelet on a node, or another controller—must pass through the API server. It performs several gatekeeping functions:
+
+| Gatekeeping Function | What it does | Why it matters |
+|----------------------|--------------|----------------|
+| **Authentication** | Verifies the identity of the caller (e.g., client certificates, bearer tokens, OIDC). | Ensures only legitimate entities can talk to the cluster. |
+| **Authorization** | Checks the caller’s permissions against RBAC rules (Roles/ClusterRoles, RoleBindings/ClusterRoleBindings). | Guarantees that a caller can only perform actions they are allowed to. |
+| **Validation & Mutation** | Validates the request payload against the API schema and can mutate it (e.g., adding defaults). | Prevents malformed or insecure objects from entering the system. |
+| **Admission Control** | Runs admission plugins (e.g., PodSecurityPolicy, OPA Gatekeeper) that can accept or reject the request. | Adds an extra layer of policy enforcement before objects are persisted. |
+| **Front‑end to the datastore** | All cluster state is stored in etcd; the API server is the sole interface to read/write that state. | Guarantees consistency and a single source of truth. |
+
+These responsibilities make the API server the *gatekeeper* that controls who can do what, how objects are validated, and how the cluster’s state is ultimately stored. This centralization is a core design principle of Kubernetes, ensuring a secure, consistent, and auditable control plane."
+448/0,2,True,1.0,0.7507477057464103,0.8406216972935912,1.0,,,2434,331,1353.85,2062.1,Why is the Kubernetes API server described as the cluster gatekeeper?,"Clients use its REST interface. It handles authentication, authorization, request validation, mutation and admission control before access to the backing store.","The Kubernetes API server is described as the **cluster gatekeeper** because it is the single, authoritative entry point for all interactions with the cluster’s control plane. Every request that changes or queries cluster state—whether it comes from a user‑CLI (`kubectl`), a controller, a node agent (`kubelet`), or an external application—must pass through the API server.
+
+From the technical context in *architecture.pptx*:
+
+- **“The apiserver provides a forward‑facing REST interface into the Kubernetes control plane and datastore.”**
+- **“All clients, including nodes, users and other applications interact with Kubernetes strictly through the API Server.”**
+- **“It is the true core of Kubernetes acting as the gatekeeper to the cluster by handling authentication and authorization, request validation, mutation, and admission control in addition to being the front‑end to the backing datastore.”**
+
+These points show that the API server:
+
+1. **Authenticates and authorizes** every request, ensuring only permitted actions are performed.
+2. **Validates and mutates** incoming objects (e.g., adding defaults, enforcing schema).
+3. **Runs admission controllers** that can accept or reject changes based on cluster policy.
+4. **Persists the desired state** to the backing datastore (`etcd`) and serves it to other control‑plane components.
+
+Because it performs all of these gatekeeping functions, the API server is the central hub that protects the cluster’s integrity and consistency."
+256/32,2,True,0.875,0.687242282898288,1.0000000000000002,1.0,,,2443,317,1535.05,1764.9,Why is the Kubernetes API server described as the cluster gatekeeper?,"Clients use its REST interface. It handles authentication, authorization, request validation, mutation and admission control before access to the backing store.","The Kubernetes API server is described as the **cluster gatekeeper** because it is the single, authoritative entry point for all interactions with the cluster. Every request—whether it comes from a user, a kubelet on a node, or another controller—must pass through the API server. It performs several critical gatekeeping functions:
+
+1. **Authentication & Authorization**
+   The API server validates the identity of the caller and checks whether the caller has permission to perform the requested action. This ensures that only authorized users or services can modify cluster resources. (architecture.pptx)
+
+2. **Request Validation & Mutation**
+   Incoming API requests are validated against the cluster’s schema and, if necessary, mutated (e.g., adding defaults). This guarantees that only well‑formed objects reach the datastore. (architecture.pptx)
+
+3. **Admission Control**
+   Admission plugins can enforce policies (e.g., resource quotas, pod security policies) before objects are persisted. This acts as a final checkpoint before changes are committed. (architecture.pptx)
+
+4. **Front‑end to the Datastore**
+   The API server is the sole interface to the backing datastore (etcd). All reads and writes to cluster state go through it, making it the gate through which all state changes must pass. (architecture.pptx)
+
+Because of these responsibilities, the API server is the “gatekeeper” that protects the cluster’s integrity, enforces security, and guarantees consistent state."
+448/16,3,True,1.0,0.7692994208703972,0.8332232540061572,1.0,,,2477,334,1183.07,1624.6,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?","Masters run the control plane including the API server, scheduler and controller. Nodes run an agent and execute assigned workloads.","In the Kubernetes v1.8 overview, the **master** (control‑plane) components and the **worker** (node) components have distinct responsibilities:
+
+| **Component** | **Primary Responsibility** | **Where It Lives** |
+|---------------|----------------------------|--------------------|
+| **Master** | • Runs the **API server** (gatekeeper, authentication, admission control, front‑end to the datastore). <br>• Runs the **controller‑manager** (core control loops that steer the cluster toward the desired state). <br>• Runs the **scheduler** (evaluates workload requirements and places Pods on matching nodes). <br>• Runs **etcd** (cluster datastore that persists cluster state). <br>• Runs the **cloud‑controller‑manager** (cloud‑provider specific integration). | **Control plane** (one or more master nodes) |
+| **Worker (Node)** | • Runs the **kubelet** (node agent that manages pod lifecycle on the host). <br>• Runs **kube‑proxy** (manages network rules and load‑balancing for services). <br>• Runs a **container runtime** (CRI‑compatible engine such as containerd, cri‑o, rkt, etc.) that actually executes containers. | **Worker nodes** |
+
+**Key distinction**: Masters provide the control plane that defines *what* should run and *where* it should run, while worker nodes provide the execution environment that actually runs the containers and reports back to the control plane."
+448/0,3,True,0.9411764705882353,0.5304561363502865,0.8245162164755376,1.0,,,2489,424,1813.97,2238.4,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?","Masters run the control plane including the API server, scheduler and controller. Nodes run an agent and execute assigned workloads.","In the Kubernetes v1.8 overview, the **master** (control‑plane) components and the **worker** (node) components have distinct responsibilities:
+
+| **Component** | **Primary Responsibility** | **Key Services** |
+|---------------|---------------------------|------------------|
+| **Master** | • Acts as the **control plane** that manages the entire cluster.<br>• Stores and serves the cluster state.<br>• Orchestrates scheduling, scaling, and lifecycle of workloads. | • **kube‑apiserver** – REST API gateway, authentication, authorization, admission control, and front‑end to the datastore.<br>• **etcd** – distributed key‑value store that persists cluster state.<br>• **kube‑controller‑manager** – runs core control loops (replication, endpoints, nodes, etc.).<br>• **cloud‑controller‑manager** – integrates cloud‑provider specific logic (nodes, routes, services, PV labels).<br>• **kube‑scheduler** – evaluates pod requirements and assigns them to suitable nodes. |
+| **Worker (Node)** | • Executes the workloads assigned by the master.<br>• Manages the lifecycle of pods on its host.<br>• Provides networking and runtime for containers. | • **kube‑let** – node agent that watches the API server, pulls pod manifests, and starts/stops containers.<br>• **kube‑proxy** – implements service networking, load‑balancing, and connection forwarding on the node.<br>• **Container runtime** (containerd, CRI‑O, etc.) – actually runs the containers. |
+
+**Summary:**
+Masters are the *decision‑making* layer that stores state, schedules pods, and runs control loops. Worker nodes are the *execution* layer that runs the containers, manages pod lifecycles, and handles networking. This separation allows Kubernetes to scale the control plane independently from the worker nodes."
+256/32,3,True,1.0,0.567545713609901,0.8634780599424743,1.0,,,2539,291,1226.75,1511.5,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?","Masters run the control plane including the API server, scheduler and controller. Nodes run an agent and execute assigned workloads.","In the Kubernetes v1.8 architecture overview, the **master** (control‑plane) and **worker** (node) roles are separated by the following responsibilities:
+
+| Role | Primary responsibilities (v1.8) | Source |
+|------|----------------------------------|--------|
+| **Master** | • Runs the **API server** (gateway for all REST calls) <br>• Runs **etcd** (cluster datastore) <br>• Runs **kube‑controller‑manager** (core control loops) <br>• Runs **cloud‑controller‑manager** (cloud‑provider integration) <br>• Runs **kube‑scheduler** (scheduling decisions) | *architecture.pptx – “Master Components” section* |
+| **Worker node** | • Runs **kubelet** (node agent that manages pod lifecycle) <br>• Runs **kube‑proxy** (network rules, load‑balancing) <br>• Runs a **container runtime** (e.g., containerd, cri‑o) to execute containers | *architecture.pptx – “Node Components” section* |
+
+Thus, masters focus on cluster‑wide control plane functions (API, storage, controllers, scheduler, cloud integration), while worker nodes focus on executing workloads and managing local networking and container runtimes."
+448/16,4,True,0.0,,,,,,2483,82,1175.27,1635.7,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,The kube-scheduler evaluates those requirements and tries to place the workload on a matching resource.,"The **Kubernetes scheduler** is the component that evaluates a pod’s hardware and anti‑affinity constraints and selects a node (or set of nodes) that satisfies those requirements. It uses the pod’s affinity/anti‑affinity rules, node selectors, and other scheduling predicates to find a suitable resource for the workload."
+448/0,4,True,0.125,,,,,,2472,84,1360.0,2215.1,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,The kube-scheduler evaluates those requirements and tries to place the workload on a matching resource.,"The **Kubernetes scheduler** is the component that evaluates a pod’s hardware and anti‑affinity constraints and selects a node that satisfies those requirements. It inspects the pod’s node‑affinity, pod‑anti‑affinity, and other scheduling predicates, then chooses a suitable resource (node) that meets the specified criteria."
+256/32,4,True,0.125,,,,,,2528,94,1460.4,1927.0,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,The kube-scheduler evaluates those requirements and tries to place the workload on a matching resource.,The **scheduler** is the component that evaluates a pod’s (or job’s) hardware and anti‑affinity constraints and selects a node that satisfies those requirements. It uses the topology and affinity information exposed by the NUMA API and the Kubernetes node‑affinity rules to place the workload on an appropriate resource.
+448/16,5,True,,,,,,,2420,154,1235.05,1776.8,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,"Kubelet reads from a file path, an HTTP endpoint, an etcd watch or an HTTP server accepting manifests.","The architecture presentation lists **four** ways the node agent (kube‑let) can receive YAML manifests:
+
+1. **File path** – reading a manifest file from the local filesystem.
+2. **HTTP endpoint** – pulling a manifest from a remote HTTP URL.
+3. **Etcd watch** – reacting to changes in etcd that contain manifest data.
+4. **HTTP server mode** – accepting manifests via a simple HTTP API on the node.
+
+These are the four input sources described in the “kube‑let” section of the architecture presentation."
+448/0,5,True,,,,,,,2494,150,1662.68,2307.3,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,"Kubelet reads from a file path, an HTTP endpoint, an etcd watch or an HTTP server accepting manifests.","The architecture presentation lists **four** input sources from which the node agent (kube‑let) can read YAML manifests:
+
+1. **File path** – a local file on the node.
+2. **HTTP Endpoint** – a URL that the kube‑let can fetch.
+3. **Etcd watch** – a watch on the cluster datastore for changes.
+4. **HTTP Server mode** – an HTTP API that accepts manifests directly.
+
+These are the sources described in the “kube‑let” section of the architecture presentation."
+256/32,5,True,,,,,,,2490,136,1329.51,1605.5,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,"Kubelet reads from a file path, an HTTP endpoint, an etcd watch or an HTTP server accepting manifests.","The architecture presentation lists **four** input sources from which the node agent (kube‑let) can read YAML container manifests:
+
+1. **File path** – a local file on the node.
+2. **HTTP endpoint** – a URL that the kube‑let can fetch.
+3. **Etcd watch** – monitoring changes in etcd and reacting to them.
+4. **HTTP server mode** – an HTTP API that accepts manifests directly.
+
+These are the four sources described in the “kubelet” section of the *architecture.pptx* document."
+448/16,7,True,,,,,,,2600,193,1553.67,2029.9,How should I address a service by its full internal DNS name in the architecture example?,Use <service>.<namespace>.svc.cluster.local.,"In the architecture example the internal DNS name for a service is constructed from the service’s name, the namespace it lives in, and the cluster‑wide DNS suffix.
+The full internal DNS name follows the pattern
+
+```
+<service>.<namespace>.svc.cluster.local
+```
+
+So, to address a service by its full internal DNS name you would:
+
+1. **Identify the service name** – e.g., `my‑app-service`.
+2. **Determine the namespace** – e.g., `production`.
+3. **Append the standard suffix** – `svc.cluster.local`.
+
+Putting it together gives:
+
+```
+my-app-service.production.svc.cluster.local
+```
+
+This format is described in the “Kube‑dns” section of the architecture presentation, which states that services are resolvable to `<service>.<namespace>.svc.cluster.local`."
+448/0,7,True,,,,,,,2631,151,1371.74,1788.1,How should I address a service by its full internal DNS name in the architecture example?,Use <service>.<namespace>.svc.cluster.local.,"In the example architecture, every Kubernetes Service is reachable inside the cluster by its **fully‑qualified internal DNS name**.
+The format is:
+
+```
+<service-name>.<namespace>.svc.cluster.local
+```
+
+So, if you have a Service called `orders` that lives in the `sales` namespace, you would address it as:
+
+```
+orders.sales.svc.cluster.local
+```
+
+This DNS name is automatically resolved by the cluster’s DNS service (kube‑dns or CoreDNS) and can be used by any Pod or Service within the cluster to reach the target Service."
+256/32,7,True,,,,,,,2558,205,1308.43,1590.5,How should I address a service by its full internal DNS name in the architecture example?,Use <service>.<namespace>.svc.cluster.local.,"In the example architecture the internal DNS name for a service follows the standard Kubernetes convention:
+
+```
+<service-name>.<namespace>.svc.cluster.local
+```
+
+So, if you have a service called **nginx‑svc** running in the **default** namespace, you would address it as:
+
+```
+nginx-svc.default.svc.cluster.local
+```
+
+If the service lives in another namespace, replace `default` with that namespace’s name. This fully‑qualified DNS name can be used in pod environment variables, container command arguments, or any other place where a hostname is required.
+
+*Source: “Service – Services provide a method of exposing and consuming L4 Pod network accessible resources. They use label selectors to map groups of pods and ports to a cluster‑unique virtual IP.” – architecture.pptx*"
+448/16,8,True,,,,,,,2449,149,1352.49,3553.5,Why can containers in one Kubernetes Pod communicate over localhost?,They share a network namespace and an IP address.,"Containers that share a Pod run in the same network namespace.
+Because they share the namespace, they all receive the same IP address and the same loop‑back interface (`127.0.0.1`).
+Thus a container can reach another container in the same Pod by addressing `localhost` (or `127.0.0.1`), just as it would on a single host.
+This is explicitly stated in the “Networking – Fundamentals Applied” section of the **architecture.pptx** file:
+
+> “Containers in a pod exist within the same network namespace and share an IP; allowing for intrapod communication over localhost.”"
+448/0,8,True,,,,,,,2460,202,1293.34,1703.3,Why can containers in one Kubernetes Pod communicate over localhost?,They share a network namespace and an IP address.,"Containers that live inside the same Kubernetes Pod share a single network namespace.
+Because they are in the same namespace, they all receive the same IP address and the same
+loop‑back interface (`127.0.0.1`).
+When one container in the Pod opens a socket to `localhost`, the kernel routes that traffic
+to the loop‑back interface, which is visible to every other container in that namespace.
+Thus the containers can talk to each other over `localhost` without any additional
+network configuration.
+
+This behavior is explicitly described in the architecture material:
+
+* “Containers in a pod exist within the same network namespace and share an IP; allowing for intrapod communication over localhost.” – *architecture.pptx*.
+
+So the ability to use `localhost` for inter‑container communication is a direct consequence of the Pod’s shared network namespace."
+256/32,8,True,,,,,,,2415,140,622.04,854.3,Why can containers in one Kubernetes Pod communicate over localhost?,They share a network namespace and an IP address.,"Containers that share a Pod live in the same network namespace.
+Because they share that namespace, they all receive the same IP address and the same loop‑back interface (`127.0.0.1`).
+Thus a container can reach another container in the same Pod by using `localhost` (or `127.0.0.1`) just as it would reach itself. This is described in the “Networking – Fundamentals Applied” section of the architecture presentation, which states that “Containers in a pod exist within the same network namespace and share an IP; allowing for intrapod communication over localhost.”"
+448/16,10,True,,,,,,,2248,456,1435.27,2855.8,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,OnFailure lets kubelet restart the container in the same Pod. Never marks the Pod failed and the Job controller creates a new one.,"**Restart‑policy differences for a crashing container in a Kubernetes Job**
+
+| Restart policy | What happens when the container crashes | Effect on the Job’s Pod and Job controller |
+|-----------------|----------------------------------------|-------------------------------------------|
+| **`OnFailure`** | The kubelet restarts the *container* inside the same Pod. The Pod’s status stays **Running** until the container exits successfully. | The Job controller sees the Pod as still running; it does **not** create a new Pod. The Job will only be marked complete when the Pod’s container exits with a success code (0). |
+| **`Never`** | The kubelet does **not** restart the container. The Pod is marked **Failed** immediately after the container exits with a non‑zero status. | The Job controller creates a **new Pod** (unless the Job’s `backoffLimit` is reached). Each failed Pod counts toward the Job’s `backoffLimit`. The Job is considered failed only after the limit is exceeded. |
+
+**Key points from the technical context**
+
+* In the *cronjobs.docx* example, the Job manifest sets `restartPolicy: Never` (see the `hello-job` definition). This means a crash will cause the Pod to fail and the Job controller will spawn a new Pod up to the `backoffLimit` (4 in that example)【cronjobs.docx】.
+* The *monitor_job.docx* snippets also show `restartPolicy: OnFailure` for compliance jobs, indicating that a crash will trigger an in‑Pod restart rather than a new Pod creation【monitor_job.docx】.
+
+**Practical implication**
+
+- Use **`OnFailure`** when you want the same Pod to retry the task (e.g., transient network hiccups) without consuming additional Pod resources.
+- Use **`Never`** when each attempt should be isolated (e.g., to preserve logs or to avoid side‑effects from repeated restarts).
+
+If you need to limit the number of retries, adjust the `backoffLimit` field; if you want to stop retries entirely, set `backoffLimit: 0`."
+448/0,10,True,,,,,,,2208,546,1456.02,2017.9,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,OnFailure lets kubelet restart the container in the same Pod. Never marks the Pod failed and the Job controller creates a new one.,"**OnFailure vs. Never – what happens when a container in a Job crashes**
+
+| Restart policy | What the kubelet does when the container exits with a non‑zero status |
+|-----------------|---------------------------------------------------------------------|
+| **OnFailure**  | The kubelet **restarts the container inside the same Pod**. The Pod stays in the same “running” state and the Job controller keeps the same Pod instance. The restart count for the Pod is incremented. |
+| **Never**      | The kubelet **does not restart the container**. The Pod is marked as *Failed* immediately. The Job controller then creates a **new Pod** (subject to the Job’s `backoffLimit`) to try again. |
+
+### Why the difference matters
+
+* **OnFailure** keeps the same Pod instance alive. If the container crashes repeatedly, the Pod’s restart count will grow, but the Job controller will still consider that Pod as the “active” one. This is useful when you want to keep the same Pod (e.g., to preserve local volumes or to avoid re‑creating the Pod’s metadata).
+
+* **Never** forces the Job controller to spin up a fresh Pod each time the container fails. This is the default for Jobs because it guarantees that a failed Pod does not linger and that each retry starts from a clean state. It also allows the Job controller to track the number of failed attempts via the Pod’s status and the Job’s `backoffLimit`.
+
+### Where this is documented
+
+* The **restart policy rules** are listed in the *Kubernetes Job Hierarchy* section of the `cronjobs.docx` guide (see “Restart Policy Requirements”).
+* The example manifests in `monitor_job.docx` show `restartPolicy: Never` for a simple hello‑world Job, illustrating the “no‑restart” behavior.
+
+### Practical implication
+
+If you set `restartPolicy: OnFailure` and the container crashes, you’ll see the same Pod ID in `kubectl get pods` with an incremented restart count. With `restartPolicy: Never`, the old Pod will disappear (or move to *Failed*), and a new Pod with a new UID will appear. The Job’s `status.failed` counter will increase accordingly, and once it reaches the `backoffLimit`, the Job will be marked as *Failed*.
+
+So, **OnFailure** retries *inside* the same Pod, while **Never** retries by creating a *new* Pod."
+256/32,10,True,,,,,,,2340,198,1485.06,1833.0,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,OnFailure lets kubelet restart the container in the same Pod. Never marks the Pod failed and the Job controller creates a new one.,"**OnFailure vs. Never – what happens when a container crashes**
+
+| Restart policy | What Kubelet does when the container exits with a non‑zero status |
+|----------------|------------------------------------------------------------------|
+| **OnFailure** | Kubelet **restarts the container inside the same Pod**. The Pod remains the same; only the container is restarted. The Job controller does **not** create a new Pod. |
+| **Never** | The Pod is marked as *failed* and the Job controller **creates a new Pod** to replace it. The original Pod is left in a failed state. |
+
+So, with **OnFailure** the crash is handled by restarting the container in the existing Pod, whereas with **Never** the entire Pod is considered failed and a fresh Pod is spawned by the Job controller. This difference is documented in the *cronjobs.docx* technical context."
+448/16,11,True,,,,,,,2249,197,1318.14,2506.9,Why can't I edit a Job's Pod template after creating the Job?,The template is immutable by design to keep the Job consistent.,"A Kubernetes **Job** is immutable once it has been created.
+The pod template that the Job controller uses to spawn its pods is part of the Job’s
+spec and cannot be changed after the Job object exists. This is enforced by the
+Kubernetes API server and is documented in the Job hierarchy section of the
+guide:
+
+* **Job Hierarchy – API Group and Immutability**
+  *“Pod template cannot be modified after Job creation. Immutable by design for consistency.”*
+  (cronjobs.docx)
+
+Because the pod template is immutable, any attempt to patch or update the Job’s
+spec that includes changes to the pod template will be rejected with an
+`Invalid` error. If you need a different pod configuration, you must create a
+new Job (or delete the existing one and create a new one) with the desired
+template."
+448/0,11,True,,,,,,,2439,339,1613.46,2506.1,Why can't I edit a Job's Pod template after creating the Job?,The template is immutable by design to keep the Job consistent.,"A Kubernetes **Job** is immutable once it has been created.
+The pod template that the Job controller uses to spawn its pods is part of the Job’s spec, and the API server enforces that this part of the spec cannot be changed after the Job object exists. This immutability is intentional for a few reasons:
+
+| Reason | Explanation |
+|--------|-------------|
+| **Consistency of job execution** | A Job guarantees that all of its pods run the *same* task to completion. If the pod template could be altered mid‑run, some pods might run a different command or image, breaking the job’s semantics. |
+| **Scheduler stability** | The Job controller creates pods based on the original template. Changing the template would require the controller to reconcile the existing pods, potentially leading to race conditions or duplicate work. |
+| **Audit and traceability** | Immutable objects make it easier to audit what was run and when. If the pod spec could change, it would be harder to correlate logs and events with the original job definition. |
+
+The Kubernetes documentation (batch/v1 API group) states that the pod template is **immutable** after creation. Therefore, attempting to patch or update the `spec.template` of a Job will result in an error such as:
+
+```
+Error from server (Invalid): error when updating job.batch ""my-job"": spec.template: Forbidden: cannot be updated
+```
+
+If you need a different pod configuration, you must create a **new Job** (or use a higher‑level controller like a CronJob that can create new Jobs on a schedule)."
+256/32,11,True,,,,,,,2343,185,2195.55,2434.3,Why can't I edit a Job's Pod template after creating the Job?,The template is immutable by design to keep the Job consistent.,"A Job’s Pod template is immutable once the Job object has been created.
+This is a design decision in the Kubernetes API (batch/v1) to guarantee that the
+Job controller can reliably track and manage the Pods it creates.
+If the template could be changed after creation, the controller would have to
+reconcile the existing Pods with the new specification, which would break the
+consistency guarantees that Jobs provide (e.g., completion counts, backoff
+limits, and resource requests).
+
+From the technical context in **cronjobs.docx**:
+
+> *“Pod template cannot be modified after Job creation.
+>  Immutable by design for consistency.”*
+
+Therefore, once a Job is created, you must delete the Job and create a new one
+with the desired Pod template if you need to change it."
+448/16,12,True,,,,,,,2321,349,1175.79,2398.1,What do completions and parallelism control in a Kubernetes Job?,Completions sets the required number of successful Pods. Parallelism caps the number running concurrently.,"**Completions** and **parallelism** are the two key fields that control how a Kubernetes Job runs its Pods.
+
+| Field | What it controls | Typical usage |
+|-------|------------------|---------------|
+| **completions** | The total number of Pods that must finish successfully for the Job to be considered *completed*. | If you set `completions: 5`, the Job controller will keep creating Pods until five of them exit with a success status. |
+| **parallelism** | The maximum number of Pods that can run at the same time. | Setting `parallelism: 3` means that at most three Pods will be active concurrently; the rest will wait until one of the running Pods finishes. |
+
+These two fields work together to shape the Job’s execution pattern:
+
+* **Sequential execution** – `completions: 5` and `parallelism: 1` will run five Pods one after another.
+* **Parallel execution** – `completions: 5` and `parallelism: 3` will run up to three Pods simultaneously, and once any Pod finishes, a new one is started until five successes are reached.
+* **Unlimited parallelism** – If `parallelism` is omitted or set to `0`, the Job will run as many Pods as needed to reach the desired completions, effectively allowing unlimited concurrency.
+
+These settings are defined in the Job manifest under `spec` (see the “Job Manifest Breakdown” section in the provided technical context). They give you fine‑grained control over how many tasks run and how many must succeed before the Job is marked as finished."
+448/0,12,True,,,,,,,2407,368,1400.58,1814.3,What do completions and parallelism control in a Kubernetes Job?,Completions sets the required number of successful Pods. Parallelism caps the number running concurrently.,"**Completions** and **parallelism** are two key fields in a Kubernetes Job’s spec that control how many Pods the Job creates and how many of them can run at the same time.
+
+| Field | What it controls | Typical usage |
+|-------|------------------|---------------|
+| **completions** | The total number of Pods that must finish successfully for the Job to be considered *completed*. | Use when you need a fixed number of successful runs (e.g., 5 workers that each process a distinct data slice). |
+| **parallelism** | The maximum number of Pods that can run concurrently. | Use to limit resource usage or to throttle the workload (e.g., `parallelism: 3` lets at most three Pods run at once). |
+
+**Example from the documentation**
+
+```yaml
+spec:
+  completions: 5      # Job completes after 5 successful Pod completions
+  parallelism: 3     # Max 3 Pods running simultaneously
+```
+
+- If `completions` is set to 5 and `parallelism` to 3, the Job will launch up to 3 Pods at a time. As each Pod finishes successfully, the Job controller starts a new one until a total of 5 Pods have completed.
+- If `parallelism` is omitted, it defaults to the value of `completions` (i.e., all Pods run concurrently).
+- If `parallelism` is greater than `completions`, the extra capacity is unused because the Job stops once the required number of completions is reached.
+
+These two settings let you balance throughput (via `parallelism`) against the total work you want to guarantee (via `completions`)."
+256/32,12,True,,,,,,,2363,326,1652.49,1957.4,What do completions and parallelism control in a Kubernetes Job?,Completions sets the required number of successful Pods. Parallelism caps the number running concurrently.,"**Completions** and **parallelism** are the two key fields that control how a Kubernetes Job runs its Pods.
+
+| Field | What it controls | Example from the docs |
+|-------|------------------|-----------------------|
+| **completions** | The total number of Pods that must finish successfully before the Job is considered complete. | `spec: completions: 5` – the Job ends after 5 successful Pod completions. |
+| **parallelism** | The maximum number of Pods that can run at the same time. | `spec: parallelism: 3` – at most 3 Pods run concurrently. |
+
+**How they work together**
+
+- If `parallelism` is **less than** `completions`, the Job will launch Pods in batches. For example, with `completions: 10` and `parallelism: 3`, the Job will run 3 Pods, wait for them to finish, then launch the next batch of 3, and so on until 10 Pods have completed.
+- If `parallelism` is **greater than or equal to** `completions`, all required Pods can start immediately (up to the limit of `parallelism`). For instance, `completions: 5` and `parallelism: 10` will start 5 Pods at once and finish once all 5 succeed.
+
+These settings are crucial for tuning job throughput and resource usage, as shown in the “Job Manifest Breakdown” section of the provided technical context."
+448/16,13,True,,,,,,,2538,108,1071.79,1966.7,When does the CronJob guide say @weekly and @monthly fire?,Weekly at midnight on Sunday and monthly at midnight on the first day.,"The guide specifies the shorthand expressions as follows:
+
+| Shorthand | When it fires |
+|-----------|---------------|
+| `@weekly` | **Every Sunday at midnight** (00:00) |
+| `@monthly` | **First day of each month at midnight** (00:00) |
+
+These mappings are listed in the “Shorthand expressions” section of the cronjobs documentation."
+448/0,13,True,,,,,,,2483,104,1252.31,1655.7,When does the CronJob guide say @weekly and @monthly fire?,Weekly at midnight on Sunday and monthly at midnight on the first day.,"The guide specifies that:
+
+| Shorthand | When it fires |
+|-----------|---------------|
+| **@weekly** | Every Sunday at midnight (00:00) |
+| **@monthly** | On the first day of each month at midnight (00:00) |
+
+These timings are listed in the “Cron Expression Guide” section of *cronjobs.docx*."
+256/32,13,True,,,,,,,2473,125,908.34,1040.9,When does the CronJob guide say @weekly and @monthly fire?,Weekly at midnight on Sunday and monthly at midnight on the first day.,"The guide specifies the shorthand expressions as follows:
+
+| Shorthand | Meaning | Fire time |
+|-----------|---------|-----------|
+| `@weekly` | Every Sunday | Midnight (00:00) on Sunday |
+| `@monthly` | First day of each month | Midnight (00:00) on the 1st day |
+
+These details are listed in the **Cron Expression Guide** section of *cronjobs.docx*."
+448/16,17,True,,,,,,,2411,61,996.0,1829.7,Which stable API group and version is used for the Kubernetes Job in the guide?,batch/v1.,The guide specifies that a Kubernetes Job belongs to the **`batch/v1`** API group and is considered stable. This is mentioned in the “Key Characteristics” section of the *cronjobs.docx* document.
+448/0,17,True,,,,,,,2481,45,895.13,1236.7,Which stable API group and version is used for the Kubernetes Job in the guide?,batch/v1.,"The guide specifies that a Kubernetes Job belongs to the **`batch/v1`** API group, which is the stable version for Jobs."
+256/32,17,True,,,,,,,2395,45,1227.47,1421.0,Which stable API group and version is used for the Kubernetes Job in the guide?,batch/v1.,"The guide specifies that a Kubernetes Job belongs to the **`batch/v1`** API group, which is the stable version for Jobs."
+448/16,18,True,,,,,,,2532,303,2226.66,3553.5,Why is Always an invalid restart policy for a Job Pod?,It would prevent the Pod from ever completing.,"**Why “Always” is an invalid restart policy for a Job Pod**
+
+Kubernetes Jobs are designed to run a finite workload that *completes* and then exits.
+The Job controller creates one or more Pods and tracks their success or failure.
+Because the Job’s purpose is to finish a task, the Pod’s restart policy must be one
+that allows the Job controller to determine when the task has truly finished.
+
+From the **cronjobs.docx** (Mastering Kubernetes Jobs and CronJobs) documentation:
+
+> **Restart Policy Requirements**
+> Jobs have strict requirements for Pod restart policies:
+> * **OnFailure** – Kubelet restarts the container within the same Pod if it crashes.
+> * **Never** – Entire Pod is marked as failed; the Job controller creates a new Pod.
+> * **Always** – *Not allowed* (would prevent Pod from ever completing).
+
+The “Always” policy would cause the kubelet to restart the container **every time** it exits, even after a successful completion. That would prevent the Job controller from ever seeing the Pod reach a terminal state (Succeeded or Failed) and therefore the Job would never be marked as finished. Consequently, the Job controller would keep creating new Pods indefinitely, violating the Job’s intended semantics.
+
+So, “Always” is disallowed for Job Pods to ensure that the Job can reliably detect completion and terminate the workload."
+448/0,18,True,,,,,,,2529,351,1824.49,2164.8,Why is Always an invalid restart policy for a Job Pod?,It would prevent the Pod from ever completing.,"**Why “Always” is an invalid restart policy for a Job Pod**
+
+A Kubernetes Job is designed to run a finite workload that *completes* and then exits. The Job controller guarantees that the Pod(s) it creates finish successfully (or fail) and then it may create new Pods to satisfy the Job’s `completions` or `parallelism` requirements. Because of this lifecycle, the Pod’s `restartPolicy` must be one that allows the Job controller to manage restarts in a controlled way.
+
+From the **cronjobs.docx** technical context:
+
+> *“Jobs have strict requirements for Pod restart policies:
+>  - **OnFailure**: Kubelet restarts the container within the same Pod if it crashes.
+>  - **Never**: Entire Pod is marked as failed, Job controller creates a new Pod.
+>  - **Always**: **Not allowed** (would prevent Pod from ever completing).”*
+
+The “Always” policy tells the kubelet to restart the container *every time* it exits, regardless of success or failure. If a Job Pod were allowed to use `restartPolicy: Always`, the kubelet would keep restarting the container after it finishes, meaning the Pod would never reach the *Succeeded* state that the Job controller watches for. Consequently, the Job would never be considered complete, and the controller could never create the next Pod (if needed) or clean up the finished work.
+
+Therefore, Kubernetes enforces that a Job’s Pod can only use `OnFailure` or `Never`. Using `Always` would violate the Job’s completion semantics and is rejected by the API server."
+256/32,18,True,,,,,,,2295,358,1648.04,1825.6,Why is Always an invalid restart policy for a Job Pod?,It would prevent the Pod from ever completing.,"**Why “Always” is an invalid restart policy for a Job Pod**
+
+Kubernetes Jobs are designed to run a finite workload that *completes* and then exits.
+The Job controller relies on the Pod’s exit status to decide whether the job has
+succeeded, failed, or needs to be retried. Because of this, the Pod’s
+`restartPolicy` must be one of the following:
+
+| Policy | Effect | Why it’s allowed |
+|--------|--------|------------------|
+| **OnFailure** | Kubelet restarts the container inside the same Pod if it crashes. | The Job controller can retry the same Pod until it succeeds or the back‑off limit is reached. |
+| **Never** | The Pod is marked as failed; the Job controller creates a new Pod. | The Job controller can create a fresh Pod for each retry, ensuring isolation between attempts. |
+
+The **“Always”** policy would cause the kubelet to *continuously restart the container* inside the same Pod whenever it exits, regardless of success or failure. This behavior conflicts with the Job’s semantics:
+
+1. **No completion detection** – The Job controller would never see a successful exit because the container would be restarted immediately, so the job could never reach the “succeeded” state.
+2. **Infinite retries** – The Pod would never be marked as failed, so the Job controller would not create new Pods or apply the back‑off limit, leading to uncontrolled resource consumption.
+
+Therefore, “Always” is disallowed for Job Pods to preserve the finite‑workload contract of Jobs. This restriction is documented in the technical context (cronjobs.docx)."
+448/16,19,True,,,,,,,2464,137,1670.5,2672.5,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,"The Databricks CLI, Databricks SDKs and Databricks REST API.","The comparison lists **three interfaces** for programmatically managing jobs in Databricks:
+
+1. **Databricks CLI** – a command‑line tool that wraps the REST API.
+2. **Databricks SDKs** – language‑specific SDKs (Python, Java, Go, R) that provide higher‑level abstractions over the REST API.
+3. **Databricks REST API** – the underlying HTTP API that can be called directly if no SDK is available.
+
+These are the three options highlighted in the tool‑comparison table."
+448/0,19,True,,,,,,,2460,146,1659.55,2286.9,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,"The Databricks CLI, Databricks SDKs and Databricks REST API.","The comparison in the documentation lists **three interfaces** for programmatically managing jobs:
+
+1. **Databricks CLI** – a command‑line tool that wraps the REST API.
+2. **Databricks SDKs** – language‑specific SDKs (Python, Java, Go, R) that provide higher‑level abstractions over the REST API.
+3. **Databricks REST API** – the underlying HTTP API that can be called directly if no suitable SDK is available.
+
+These are the three interfaces described in the “Compare tools” section of *job_management.html*."
+256/32,19,True,,,,,,,2480,138,1460.42,1779.3,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,"The Databricks CLI, Databricks SDKs and Databricks REST API.","The comparison lists **three interfaces** for programmatically managing jobs in Databricks:
+
+1. **Databricks CLI** – a command‑line tool that wraps the REST API.
+2. **Databricks SDKs** – language‑specific SDKs (Python, Java, Go, R) that provide higher‑level APIs.
+3. **Databricks REST API** – the underlying HTTP API that can be called directly.
+
+These are the three options highlighted in the “Compare tools” section of the *job_management.html* document."
+448/16,20,True,,,,,,,2421,173,1343.74,2192.8,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",Use the CLI for one-off tasks or shell scripts and an SDK to build applications or custom workflows.,"For a **one‑off shell task** the comparison recommends using the **Databricks CLI**.
+For a **custom application** that needs to be integrated into code, the recommendation is to use one of the **Databricks SDKs** (Python, Java, Go, or R).
+
+This mapping comes from the comparison table in *job_management.html*, which states that the CLI “wraps the REST API” and is suited for “one‑off tasks such as experimentation, shell scripting, and invoking the REST API directly,” while the SDKs “allow you to develop applications and create custom Databricks workflows” and are preferable when you want to avoid sending raw REST calls."
+448/0,20,True,,,,,,,2465,150,1501.19,2024.6,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",Use the CLI for one-off tasks or shell scripts and an SDK to build applications or custom workflows.,"For a **one‑off shell task** the comparison recommends using the **Databricks CLI**.
+For a **custom application** that needs to be integrated into code, it recommends using a **Databricks SDK** (Python, Java, Go, or R).
+
+This is stated in the “Compare tools” section of *job_management.html*, where the CLI is described as “useful for one‑off tasks such as experimentation, shell scripting, and invoking the REST API directly,” while the SDK is described as “develop applications and create custom Databricks workflows.”"
+256/32,20,True,,,,,,,2445,160,1944.05,2353.8,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",Use the CLI for one-off tasks or shell scripts and an SDK to build applications or custom workflows.,"For a **one‑off shell task** the comparison recommends using the **Databricks CLI**.
+For a **custom application** that needs to programmatically create or manage jobs, it recommends using a **Databricks SDK** (Python, Java, Go, or R).
+
+These suggestions come from the “Compare tools” section of the job‑management documentation, which states that the CLI is suited for “one‑off tasks such as experimentation, shell scripting, and invoking the REST API directly,” while the SDK is intended for “develop[ing] applications and create[ing] custom Databricks workflows” (job_management.html)."
+448/16,21,True,,,,,,,2482,127,1841.46,2790.5,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,Use the Databricks REST API directly.,"If your language does not have a Databricks SDK and the CLI isn’t a suitable fit, the guide recommends using the **Databricks REST API** directly.
+The REST API can be called from any language that can make HTTP requests, and the guide notes that it is the fallback option when neither the CLI nor an SDK is available.
+
+> “If none of the above options work for your specific use case, you can use the Databricks REST API directly.” (job_management.html)"
+448/0,21,True,,,,,,,2452,108,1831.74,2288.4,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,Use the Databricks REST API directly.,"If your language doesn’t have a Databricks SDK and the CLI isn’t a good fit, the guide points you to the **Databricks REST API** as the alternative. The REST API can be called directly (e.g., with `curl`, Postman, or any HTTP client in your language) to create, manage, and run jobs. This is the fallback option when neither an SDK nor the CLI is available."
+256/32,21,True,,,,,,,2486,162,767.58,1169.5,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,Use the Databricks REST API directly.,"If your language doesn’t have a Databricks SDK and the CLI isn’t a good fit, the guide recommends using the **Databricks REST API directly**.
+The REST API can be called from any language that can make HTTP requests, and the guide provides a curl example that shows how to retrieve a job:
+
+```
+$ curl --request GET ""https://${DATABRICKS_HOST}/api/2.2/jobs/get"" \
+       --header ""Authorization: Bearer ${DATABRICKS_TOKEN}"" \
+       --data '{ ""job"": ""11223344"" }'
+```
+
+This example is in the “Get started with the Databricks REST API” section of the documentation."
+448/16,22,True,,,,,,,2473,70,1904.74,2570.9,Which four SDK languages are listed in the Databricks tools comparison?,"Python, Java, Go and R.","The Databricks SDKs are available for **Python, Java, Go, and R**."
+448/0,22,True,,,,,,,2443,58,1252.19,1732.6,Which four SDK languages are listed in the Databricks tools comparison?,"Python, Java, Go and R.","The Databricks SDKs are available for **Python, Java, Go, and R**."
+256/32,22,True,,,,,,,2531,98,2040.71,2482.7,Which four SDK languages are listed in the Databricks tools comparison?,"Python, Java, Go and R.","The Databricks tools comparison lists **four SDK languages**:
+
+1. **Python**
+2. **Java**
+3. **Go**
+4. **R**
+
+These are the languages for which Databricks provides SDKs, as noted in the “Databricks SDKs” section of the job management documentation."
+448/16,23,True,,,,,,,2459,131,1427.88,2222.8,"What command prints details for a single Databricks job, and in what format?",databricks jobs get <job-id> returns JSON.,"The Databricks CLI command that prints the details of a single job is:
+
+```bash
+databricks jobs get <job-id>
+```
+
+This command returns the job information in **JSON** format. The output includes fields such as `job_id`, `name`, `created_time`, `settings`, and the task definitions. (See the example in the technical context where `databricks jobs get 478701692316314` returns a JSON object.)"
+448/0,23,True,,,,,,,2457,132,1299.66,1700.0,"What command prints details for a single Databricks job, and in what format?",databricks jobs get <job-id> returns JSON.,"The Databricks CLI command that prints the details for a single job is:
+
+```bash
+databricks jobs get <job-id>
+```
+
+When you run this command, it outputs the job information in **JSON** format (the CLI returns the raw JSON response from the underlying REST API). This is shown in the documentation where the example `databricks jobs get 478701692316314` returns a JSON object containing the job’s settings, tasks, and metadata【job_management.html】."
+256/32,23,True,,,,,,,2457,136,1387.59,1620.2,"What command prints details for a single Databricks job, and in what format?",databricks jobs get <job-id> returns JSON.,"The Databricks CLI command that prints the details of a single job is:
+
+```bash
+databricks jobs get <job-id>
+```
+
+When you run this command it outputs the job information in **JSON** format (the same JSON that the REST API `/api/2.2/jobs/get` returns)."
+448/16,24,True,,,,,,,2465,396,2274.88,3149.4,"How do I request help for the Databricks jobs group, a command and a nested subcommand?","Use databricks jobs -h, databricks jobs <command-name> -h and databricks jobs <command-name> <subcommand-name> -h.","To get help for the **Databricks CLI** jobs group (or any nested sub‑command) you use the `-h` (or `--help`) flag.
+The flag can be applied at three levels:
+
+| Level | Command syntax | What you see |
+|-------|----------------|--------------|
+| **Group** | `databricks jobs -h` | General help for the *jobs* command group – lists all available sub‑commands (`create`, `delete`, `get`, `run-now`, `submit`, …). |
+| **Command** | `databricks jobs <command> -h` | Help for a specific command (e.g., `databricks jobs get -h`) – shows the command’s options, required arguments, and a short description. |
+| **Sub‑command** | `databricks jobs <command> <subcommand> -h` | Help for a nested sub‑command (e.g., `databricks jobs run-now -h` or `databricks jobs submit -h`) – displays the sub‑command’s options and usage. |
+
+### Examples
+
+1. **Help for the jobs group**
+
+   ```bash
+   databricks jobs -h
+   ```
+
+2. **Help for the `get` command**
+
+   ```bash
+   databricks jobs get -h
+   ```
+
+3. **Help for the `run-now` sub‑command**
+
+   ```bash
+   databricks jobs run-now -h
+   ```
+
+These commands will print detailed usage and syntax information directly to your terminal, as described in the technical context (see the “To output more detailed usage and syntax information for the jobs command group, use the `-h` flag” section)."
+448/0,24,True,,,,,,,2461,311,1686.01,2133.4,"How do I request help for the Databricks jobs group, a command and a nested subcommand?","Use databricks jobs -h, databricks jobs <command-name> -h and databricks jobs <command-name> <subcommand-name> -h.","To get help for the **Databricks CLI** jobs group (or any nested command), use the `-h` (or `--help`) flag.
+The flag can be applied at three levels:
+
+| Level | Example command | What it shows |
+|-------|-----------------|---------------|
+| **Group** | `databricks jobs -h` | General usage for the `jobs` command group (list of sub‑commands, options). |
+| **Command** | `databricks jobs <command-name> -h` | Detailed help for a specific command (e.g., `create`, `delete`, `get`). |
+| **Sub‑command** | `databricks jobs <command-name> <subcommand-name> -h` | Help for a nested sub‑command, if the command itself has sub‑commands. |
+
+**Example**
+
+```bash
+# Help for the jobs group
+databricks jobs -h
+
+# Help for the 'create' command
+databricks jobs create -h
+
+# If a command had a sub‑command (hypothetical)
+databricks jobs create advanced -h
+```
+
+The CLI will print the syntax, available options, and a brief description of each level. This is the recommended way to discover how to use any command or sub‑command in the Databricks CLI."
+256/32,24,True,,,,,,,2485,420,2405.67,2717.5,"How do I request help for the Databricks jobs group, a command and a nested subcommand?","Use databricks jobs -h, databricks jobs <command-name> -h and databricks jobs <command-name> <subcommand-name> -h.","To get help for the **Databricks CLI** jobs group (or any nested sub‑command) you use the `-h` flag.
+The CLI follows a simple pattern:
+
+| Level | Command | Example |
+|-------|---------|---------|
+| **Group** | `databricks jobs -h` | Shows all available job‑related commands (`create`, `delete`, `get`, `run-now`, `submit`, …). |
+| **Command** | `databricks jobs <command> -h` | Shows the options and syntax for that specific command. |
+| **Nested sub‑command** | `databricks jobs <command> <subcommand> -h` | Shows the options for a sub‑command (if the command has one). |
+
+### Practical examples
+
+1. **Help for the whole jobs group**
+
+   ```bash
+   databricks jobs -h
+   ```
+
+2. **Help for the `get` command**
+
+   ```bash
+   databricks jobs get -h
+   ```
+
+3. **Help for a nested sub‑command**
+   (If a command had a sub‑command, e.g., `jobs run-now` had a sub‑command `status`, you would run:)
+
+   ```bash
+   databricks jobs run-now status -h
+   ```
+
+> **Reference**
+> The documentation states: “To output more detailed usage and syntax information for the jobs command group, use the `-h` flag: `databricks jobs -h`, `databricks jobs <command-name> -h`, `databricks jobs <command-name> <subcommand-name> -h`.” (job_management.html)"
+448/16,25,True,,,,,,,2474,606,1716.66,2340.9,How can I create a Databricks job from a JSON file and later remove it from the CLI?,Run databricks jobs create --json @<file-path> and later databricks jobs delete <job-id>.,"You can create and delete a Databricks job entirely from the command line by using the **Databricks CLI**.
+The CLI is a thin wrapper around the Databricks REST API, so every CLI command maps to a REST call (e.g., `databricks jobs create` → `POST /api/2.2/jobs/create`).
+
+---
+
+## 1. Create a job from a JSON file
+
+1. **Write the job definition to a file**
+   Create a file (e.g., `job.json`) that contains the JSON representation of the job you want to create.
+   Example `job.json`:
+
+   ```json
+   {
+     ""name"": ""My hello notebook job"",
+     ""tasks"": [
+       {
+         ""task_key"": ""my_hello_notebook_task"",
+         ""notebook_task"": {
+           ""notebook_path"": ""/Workspace/Users/someone@example.com/hello"",
+           ""source"": ""WORKSPACE""
+         }
+       }
+     ]
+   }
+   ```
+
+2. **Run the CLI command**
+   ```bash
+   databricks jobs create --json @job.json
+   ```
+
+   * The `--json @<file>` syntax tells the CLI to read the JSON from the specified file.
+   * The CLI will return a JSON response that includes the newly created `job_id`.
+
+   **Reference**: The example in *job_management.html* shows exactly this pattern:
+   > “Run the following command, replacing `<file-path>` with the path and name of the file that you just created.
+   > `databricks jobs create --json @<file-path>`”【job_management.html】.
+
+---
+
+## 2. Delete the job later
+
+Once you have the `job_id` (from the create response or by listing jobs), you can delete it:
+
+```bash
+databricks jobs delete <job-id>
+```
+
+* Replace `<job-id>` with the numeric ID returned when the job was created.
+* The CLI will issue a `DELETE /api/2.2/jobs/delete` request.
+
+**Reference**: *job_management.html* states:
+> “To delete any jobs you just created, run `databricks jobs delete <job-id>` from the Databricks CLI or delete the job directly from the Databricks workspace UI.”【job_management.html】.
+
+---
+
+### Quick recap
+
+| Step | Command | What it does |
+|------|---------|--------------|
+| Create | `databricks jobs create --json @job.json` | Creates a job from the JSON file. |
+| Delete | `databricks jobs delete <job-id>` | Removes the job from the workspace. |
+
+These two commands give you full control over job lifecycle from the CLI, which is handy for scripting, CI/CD pipelines, or ad‑hoc experimentation."
+448/0,25,True,,,,,,,2464,468,2246.67,2782.5,How can I create a Databricks job from a JSON file and later remove it from the CLI?,Run databricks jobs create --json @<file-path> and later databricks jobs delete <job-id>.,"**Creating a Databricks job from a JSON file**
+
+1. **Prepare the JSON file**
+   Create a file (e.g., `my_job.json`) that contains the job definition.
+   Example (from the documentation):
+
+   ```json
+   {
+     ""name"": ""My hello notebook job"",
+     ""tasks"": [
+       {
+         ""task_key"": ""my_hello_notebook_task"",
+         ""notebook_task"": {
+           ""notebook_path"": ""/Workspace/Users/someone@example.com/hello"",
+           ""source"": ""WORKSPACE""
+         }
+       }
+     ]
+   }
+   ```
+
+2. **Create the job via the CLI**
+   Use the `databricks jobs create` command and point it to the JSON file:
+
+   ```bash
+   databricks jobs create --json @my_job.json
+   ```
+
+   The CLI will return a JSON response that includes the newly created `job_id`.
+   *(Source: job_management.html – “Run the following command, replacing <file-path> … databricks jobs create --json @<file-path>”)*
+
+**Removing (deleting) the job later**
+
+1. **Get the job ID**
+   If you don’t already have the `job_id`, you can retrieve it with:
+
+   ```bash
+   databricks jobs get <job-id>
+   ```
+
+   *(Source: job_management.html – example of `databricks jobs get 478701692316314`)*
+
+2. **Delete the job**
+   Once you have the `job_id`, delete the job with:
+
+   ```bash
+   databricks jobs delete <job-id>
+   ```
+
+   *(Source: job_management.html – “To delete any jobs you just created, run databricks jobs delete <job-id>”)*
+
+**Summary**
+
+- Create the job: `databricks jobs create --json @<file-path>`
+- Delete the job: `databricks jobs delete <job-id>`
+
+These commands use the Databricks CLI, which internally calls the REST API (`/api/2.2/jobs/create` and `/api/2.2/jobs/delete`)."
+256/32,25,True,,,,,,,2474,484,2643.72,2899.0,How can I create a Databricks job from a JSON file and later remove it from the CLI?,Run databricks jobs create --json @<file-path> and later databricks jobs delete <job-id>.,"**Creating a Databricks job from a JSON file**
+
+1. **Prepare the JSON file**
+   Create a file (e.g., `my_job.json`) that contains the job definition.
+   Example content (taken from the documentation):
+
+   ```json
+   {
+     ""name"": ""My hello notebook job"",
+     ""tasks"": [
+       {
+         ""task_key"": ""my_hello_notebook_task"",
+         ""notebook_task"": {
+           ""notebook_path"": ""/Workspace/Users/someone@example.com/hello"",
+           ""source"": ""WORKSPACE""
+         }
+       }
+     ]
+   }
+   ```
+
+2. **Create the job via the CLI**
+   Use the `databricks jobs create` command and point it to the JSON file:
+
+   ```bash
+   databricks jobs create --json @my_job.json
+   ```
+
+   The CLI will return a JSON response that includes the newly created `job_id`.
+   *(Source: job_management.html – “Run the following command, replacing <file-path> … databricks jobs create --json @<file-path>”)*
+
+**Removing (deleting) the job later**
+
+1. **Delete the job by ID**
+   Once you have the `job_id` (from the create response or from `databricks jobs list`), delete it with:
+
+   ```bash
+   databricks jobs delete <job-id>
+   ```
+
+   *(Source: job_management.html – “To delete any jobs you just created, run databricks jobs delete <job-id> from the Databricks CLI …”)*
+
+2. **Verify deletion**
+   You can confirm the job is gone by listing jobs or attempting to get it:
+
+   ```bash
+   databricks jobs list          # should no longer show the job
+   databricks jobs get <job-id>  # should return an error
+   ```
+
+**Summary**
+
+- Create: `databricks jobs create --json @<file-path>`
+- Delete: `databricks jobs delete <job-id>`
+
+These commands use the Databricks CLI, which internally calls the REST API (`/api/2.2/jobs/create` and `/api/2.2/jobs/delete`)."
+448/16,28,True,,,,,,,2444,119,1760.53,2499.2,How does the monitoring lab start Minikube with Docker?,minikube start --driver=docker.,"**Starting Minikube with Docker**
+
+The tutorial shows the exact command used to launch a local Kubernetes cluster with Minikube, specifying Docker as the driver:
+
+```bash
+minikube start --driver=docker
+```
+
+This command is found in the *monitor_job.docx* file under the “Starting Minikube” section. It tells Minikube to create a single‑node cluster using Docker as the underlying hypervisor, which is the recommended setup for local development and lab environments."
+448/0,28,True,,,,,,,2466,137,2250.35,2635.8,How does the monitoring lab start Minikube with Docker?,minikube start --driver=docker.,"**Starting Minikube with Docker in the monitoring lab**
+
+The lab instructions show that Minikube is launched with the Docker driver by running:
+
+```bash
+minikube start --driver=docker
+```
+
+This command creates a single‑node Kubernetes cluster on your local machine, using Docker as the underlying hypervisor. The output you should see after the cluster starts is:
+
+```
+🏄  Done! kubectl is now configured to use ""minikube"" cluster and ""default"" namespace by default
+```
+
+This confirms that Minikube has been started successfully with Docker."
+256/32,28,True,,,,,,,2353,151,2022.9,2247.2,How does the monitoring lab start Minikube with Docker?,minikube start --driver=docker.,"To start Minikube with Docker in the monitoring lab, run the following command in a terminal:
+
+```bash
+minikube start --driver=docker
+```
+
+This command tells Minikube to use the Docker driver, which creates a single‑node Kubernetes cluster inside a Docker container. After a few minutes of downloading the necessary components, you’ll see a completion message similar to:
+
+```
+🏄  Done! kubectl is now configured to use ""minikube"" cluster and ""default"" namespace by default
+```
+
+(See the “Starting Minikube” section of *monitor_job.docx* for the exact command and expected output.)"

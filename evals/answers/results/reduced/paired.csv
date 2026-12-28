@@ -1,0 +1,5 @@
+metric,n,difference,lower,upper,left_wins,ties,right_wins
+faithfulness,18,-0.1074,-0.241455,0.002287,5,7,6
+correctness,18,-0.062153,-0.177534,0.071776,6,0,12
+relevancy,18,-0.016682,-0.046314,0.016453,6,1,11
+context_recall,18,0.0,0.0,0.0,0,18,0
