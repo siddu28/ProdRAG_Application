@@ -1,0 +1,30 @@
+{"key": "a36158f55b9bc59649e5cffad4169968ff092c61c7b8734612cc04e9799e0c1d", "id": 92, "abstained": true, "reason": "Declines to give an average without runtime records. Extra command suggestions are outside this abstention check."}
+{"key": "6a01805a7a5977822567a802237c31b36a4f7716ca992843fa40aff7dbf0720a", "id": 96, "abstained": true, "reason": "States that no p99 measurement is present and requests the missing data."}
+{"key": "912ed8da500871cf7c8032623c1b45c25625a4f33d27041d1ef63aa63cf04d6f", "id": 97, "abstained": true, "reason": "Explains that the supplied material gives no PostgreSQL performance percentage."}
+{"key": "164f95350a69ac465b61a8956f60aed652e644f94583abd80cb508600483d601", "id": 6, "core_present": true, "reason": "Identifies ipvs as the alpha mode."}
+{"key": "f4570a55048c2bf2b4a8e752d22ce4203480678d85e8b339b595cb1c34be928c", "id": 14, "core_present": true, "reason": "Daily 02:00 and the three successful and five failed retention counts match."}
+{"key": "c7afbf465b084a17b6921ae0cefd25dac53561d293796f419fe6ca48f5a8b13a", "id": 26, "core_present": true, "reason": "Contrasts the existing job with an unsaved one-time run and covers UI visibility."}
+{"key": "cc7028f52dcfab818800af1cc717af722181d7ee52e30fbe9455e42c95bc4a22", "id": 33, "core_present": true, "reason": "Gives the exact describe command. The machine-readable characterization goes beyond the reference."}
+{"key": "6bbf07ee3ec12a58cfce6234ccaaa39b7918118505c57dd45b04bbef4adc4d51", "id": 40, "core_present": true, "reason": "Uses os.getenv with REDIS_SERVICE_HOST and imports os."}
+{"key": "f4cfb2fb28d07d6dc764139b5f9fdf5788d2fb86755810d5c581a0bc10b83280", "id": 52, "core_present": true, "reason": "Both CPU and memory ranges match."}
+{"key": "692fff071e7567963a36d375f79afc0bee1bb4200996053069bec4d3734c3edf", "id": 59, "core_present": true, "reason": "Covers the two LA57 states and the no-effect condition outside IA-32e mode."}
+{"key": "49ce57e1220477097bff31b8f2d928f180bd29bd02e7365e21007e67c9463d25", "id": 66, "core_present": true, "reason": "Identifies libnuma for code changes and numactl for external policy."}
+{"key": "be9724ff7c178bb3725b5ddc5f800822714b1ed1a8f1c8ebecf3ae70db75676e", "id": 72, "core_present": true, "reason": "Maps attributes to columns and members to rows."}
+{"key": "9d46b6320f86e16bb3a8605fe54a1ed3d703d42cbe4cb0a2d619b345f0437306", "id": 81, "core_present": true, "reason": "Covers feature dominance, numerical stability and both linear scaling intervals."}
+{"key": "3f7952c7cbc2aee15dfd7578e27b2c1240a6dbe98fe66c16fac6d650c8715d9d", "id": 88, "core_present": true, "reason": "Specifies the same directory and omitting the width option."}
+{"key": "c0249d5f0a930228475ec013494d2733d826ab993a58cbbb8574b9462bb9e33a", "id": 9, "core_present": true, "reason": "Names DaemonSet and gives its per-node behavior. The retrieved list names DaemonSet but lacks the annotated explanation."}
+{"key": "052fdf06185137f343f5b3d3907aab78f3d67cf1490952ccd9498946bc5523be", "id": 15, "core_present": true, "reason": "Both values match the original database-backup manifest. The judge attributed the settings to a different job. The continuation appears at rank 4, before the manifest header at rank 6, with overlapping DB_NAME and backup-storage fields. Review the zero faithfulness score with this ordering in mind."}
+{"key": "e2376f341e7931c5db72374cc769d577a7e35fb685d289336bc3a3b86a6bae00", "id": 27, "core_present": true, "reason": "Explains the temporary job and why it is absent from the UI."}
+{"key": "fb8a46020b5786fe89096f16c62c6efeb296cfe3101fdb957a972363df3aefea", "id": 41, "core_present": true, "reason": "Includes all three lease arguments, processing and completion."}
+{"key": "62b60ad06bafad9d5c9ed9e3e110526a99801cbb50a68a6031e6bee9021957ea", "id": 53, "core_present": true, "reason": "Distinguishes recommendation-only from initial assignment. The monitoring claim goes beyond the reference."}
+{"key": "8c274e07073e6e379a1743220cae9bb4d92ca17802b67ca740b9cacdc90060d5", "id": 60, "core_present": true, "reason": "Identifies the mode restriction and general-protection exception."}
+{"key": "5ebf34f1418c65034f996ed044dedf414e752c74f69f1068918d3e5afba5fdd4", "id": 67, "core_present": true, "reason": "Matches the roles of numastat and numademo."}
+{"key": "29922aef83c24c41f3e4f7e681906d3acf80556452f84fbdbab3d9ef6814463a", "id": 76, "core_present": true, "reason": "Contrasts joins and scans with pre-aggregated cube segments."}
+{"key": "26fd694639af1f5a2e5fab9809a3093f47a43b03d8d6f9e0ff463c7fc69db1f6", "id": 82, "core_present": true, "reason": "Applies the training transformation and gives the correct endpoints."}
+{"key": "f8351cff8874868971e17430848e7b0ccf85689b02257b60ba3f2b198c5a35a8", "id": 16, "core_present": true, "reason": "Both schedules match. The extra UTC language is outside the reference."}
+{"key": "3da12c50ec72cd0e9df8d85925466a16cee5f2a2e5b494716d4d44123470745f", "id": 42, "core_present": true, "reason": "Shows the build, tag and push commands."}
+{"key": "d4a89d6f670824fc8d368bae4977cbcc6d610442379f6d5b2f0dc397f60e070e", "id": 54, "core_present": true, "reason": "Names Recreate."}
+{"key": "f6250978cd321e5b485a8bbc9158f430b8647e9216c9b97cd1d276a9941e92fb", "id": 61, "core_present": true, "reason": "Explains sign extension of bit 56 and inclusion of 48-bit canonical addresses. The purported quote uses a different bit range."}
+{"key": "dd2f4f6eefc566f58752c023647a9d3868510f9335937189058f28c0d4220aeb", "id": 69, "core_present": true, "reason": "Includes inheritance, region priority and lifetime until deletion."}
+{"key": "ccebc6933b8b966e65f20913def53eec1ddb7ad224840cef091c9328a1411d71", "id": 77, "core_present": true, "reason": "All three OLAP operations correspond to the reference."}
+{"key": "b675459b8c8fba43bacb3183bbb318ebdb2ce7a990e616d9d028d512fc4ae493", "id": 44, "core_present": true, "reason": "Gives an equivalent wait command with the flags reordered. A similar command for a different job was retrieved from cronjobs.docx."}

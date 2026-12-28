@@ -1,0 +1,377 @@
+id,domain,category,answerable,question,reference,answer,abstained,core_present,review,faithfulness,correctness,relevancy,context_recall,precision,recall,coverage,complete,vector_coverage,top10_coverage,retrieval_ms,input_tokens,output_tokens,generation_ms
+6,architecture,factual,True,Which kube-proxy mode is marked alpha in Kubernetes 1.8?,ipvs.,The **ipvs** proxy mode is marked as **alpha** in Kubernetes 1.8【architecture.pptx】.,,True,Identifies ipvs as the alpha mode.,1.0,0.9248745721311281,0.8471349719574932,1.0,0.1,1.0,1.0,1.0,1.0,1.0,385.432,2461,55,1769.27
+9,architecture,paraphrase,True,I need one log forwarder on every matching node. Which Kubernetes workload fits?,A DaemonSet runs an instance of the supplied Pod on each matching node.,"For a “one‑log‑forwarder per matching node” scenario the appropriate Kubernetes workload is a **DaemonSet**.
+
+A DaemonSet ensures that a copy of the pod (in this case the log‑forwarder container) runs on every node that matches the node selector or label criteria you specify. If you need the forwarder only on a subset of nodes, you can add a node selector or a node‑affinity rule to the DaemonSet’s pod template so that it is scheduled only on the nodes that match your criteria. This guarantees that each qualifying node runs exactly one instance of the log‑forwarder.",,True,Names DaemonSet and gives its per-node behavior. The retrieved list names DaemonSet but lacks the annotated explanation.,0.0,0.4064993415428076,0.9528090806385604,0.0,0.0,0.0,0.0,0.0,0.0,0.0,453.384,2030,158,1521.31
+14,cronjobs,multi_hop,True,"For the production database-backup CronJob, when does it run and how many successful and failed Jobs are retained?",It runs daily at 02:00 and keeps three successful and five failed Jobs.,"**Production `database-backup` CronJob**
+
+| Item | Value |
+|------|-------|
+| **Schedule** | Runs daily at **02:00 AM** (cron expression `0 2 * * *`). |
+| **Successful Jobs retained** | **3** (as defined by `successfulJobsHistoryLimit: 3`). |
+| **Failed Jobs retained** | **5** (as defined by `failedJobsHistoryLimit: 5`). |
+
+So, each day at 2 AM the job starts, and Kubernetes keeps the last three successful runs and the last five failed runs in the cluster.",,True,Daily 02:00 and the three successful and five failed retention counts match.,1.0,0.6712495144845356,0.881344939295368,1.0,0.2,1.0,1.0,1.0,1.0,1.0,656.112,2326,191,1305.98
+15,cronjobs,troubleshooting,True,Which settings in the database-backup manifest prevent overlap and specify the allowed delay for starting?,concurrencyPolicy is Forbid and startingDeadlineSeconds is 300.,"In the **database‑backup** CronJob manifest the two fields that control overlap and the allowed delay are:
+
+| Setting | Value | Effect |
+|---------|-------|--------|
+| `concurrencyPolicy` | `Forbid` | Prevents a new job from starting while a previous instance is still running – i.e., no overlap. |
+| `startingDeadlineSeconds` | `300` | Gives the job a 5‑minute window (300 seconds) to start after its scheduled time. If it cannot start within that window, the job is skipped. |
+
+These two fields together ensure that the backup job does not run concurrently with a previous run and that it will not be delayed beyond the 5‑minute deadline.",,True,"Both values match the original database-backup manifest. The judge attributed the settings to a different job. The continuation appears at rank 4, before the manifest header at rank 6, with overlapping DB_NAME and backup-storage fields. Review the zero faithfulness score with this ordering in mind.",0.0,0.554181056303186,0.8893543599207444,1.0,0.2,1.0,1.0,1.0,1.0,1.0,1331.407,2561,205,1404.79
+16,cronjobs,comparison,True,Compare the schedules of etl-customer-data and db-maintenance.,The ETL runs daily at 01:00. Database maintenance runs on Sundays at 03:00.,"**Schedule comparison**
+
+| Job | Cron expression | Meaning | Frequency |
+|-----|-----------------|---------|-----------|
+| **etl‑customer‑data** | `0 1 * * *` | At minute 0 of hour 1 (01:00) every day | Daily at 1 AM |
+| **db‑maintenance** | `0 3 * * 0` | At minute 0 of hour 3 (03:00) on Sunday (day 0 of week) | Weekly on Sunday at 3 AM |
+
+**Key differences**
+
+1. **Frequency** – `etl‑customer‑data` runs every day, whereas `db‑maintenance` runs only once a week.
+2. **Time of day** – `etl‑customer‑data` triggers at 01:00 UTC (or cluster‑timezone), while `db‑maintenance` triggers at 03:00 UTC.
+3. **Day of week** – `etl‑customer‑data` has no day‑of‑week restriction (`*`), so it runs on all days; `db‑maintenance` is limited to Sundays (`0`).
+
+So, the ETL job is a daily 1 AM task, and the database maintenance job is a weekly 3 AM task that only runs on Sundays.",,True,Both schedules match. The extra UTC language is outside the reference.,0.8333333333333334,0.4328974364514575,0.8999204467396283,1.0,0.2,1.0,1.0,1.0,1.0,1.0,964.146,2477,329,3560.61
+26,job_management,comparison,True,How does databricks jobs run-now differ from jobs submit?,run-now starts a previously created job. submit takes a definition and runs it once without saving the job or listing it in the UI.,"**Difference between `jobs run-now` and `jobs submit`**
+
+| Feature | `jobs run-now` | `jobs submit` |
+|---------|----------------|---------------|
+| **Prerequisite** | Requires a job that already exists in the workspace (has a persistent `job_id`). | Does **not** require a pre‑existing job; you provide a full job definition in the command. |
+| **Job persistence** | The job remains in the workspace after the run. You can view, edit, or delete it later. | The job is **temporary** – it is created only for that run and disappears once the run finishes. It is not visible in the UI or in the job list. |
+| **Typical use case** | Triggering a scheduled or manually created job that you want to keep for future runs. | One‑off or ad‑hoc runs where you don’t need to keep a job definition (e.g., testing a new notebook or script). |
+| **Command examples** | `databricks jobs run-now --job-id <job-id>` | `databricks jobs submit --json @<file-path>` (or `--json` inline) |
+| **API mapping** | Maps to the REST API endpoint `jobs.run_now`. | Maps to the REST API endpoint `jobs.runs.submit`. |
+| **Visibility** | Visible in the Jobs UI and can be managed via the CLI (`jobs get`, `jobs delete`, etc.). | Not visible in the UI; only the run ID is returned. |
+
+**Key takeaway**
+
+- Use **`run-now`** when you have a job you want to keep and run again.
+- Use **`submit`** when you just need to execute a job definition once and don’t need to store it in the workspace.",,True,Contrasts the existing job with an unsaved one-time run and covers UI visibility.,0.6,0.7301729562367353,0.81967436252293,1.0,0.2,1.0,1.0,1.0,1.0,1.0,368.894,2460,384,1386.77
+27,job_management,troubleshooting,True,I submitted a Databricks job definition and cannot find that job in the UI. Why?,A jobs submit run is temporary. It does not save a job in the UI and the job ceases to exist after the run.,"When you use the **`databricks jobs submit`** command (or the equivalent `jobs.runs.submit` API call), Databricks treats the JSON you provide as a *one‑time run definition* rather than a persistent job.
+- The CLI/SDK creates a temporary run, executes it, and then discards the job definition.
+- Because the job is never persisted, it does not appear in the Jobs & Pipelines UI, and you cannot view or manage it there.
+
+This behavior is documented in the job‑management guide:
+
+> “The `databricks jobs submit` CLI command takes a job definition and triggers a run for the job. With `submit`, the job is **not saved**, and isn’t visible in the UI. It runs once, and when it is done, it no longer exists as a job.” (job_management.html)
+
+If you need the job to persist and be visible in the UI, create it first with `databricks jobs create` (or `jobs.create` via the SDK/REST API) and then trigger it with `databricks jobs run-now` (or `jobs.run_now`).",,True,Explains the temporary job and why it is absent from the UI.,1.0,0.8041661342125752,0.899309511321758,1.0,0.2,1.0,1.0,1.0,1.0,1.0,537.562,2466,256,2212.42
+33,monitor_job,paraphrase,True,I need a more detailed report on hello-job than the Jobs list provides. What should I run?,kubectl describe job hello-job.,"To get a full, machine‑readable view of everything Kubernetes knows about **hello‑job**, run:
+
+```bash
+kubectl describe job hello-job
+```
+
+This command prints:
+
+* **Labels / annotations** – what the job is tagged with
+* **Selector** – which pods belong to the job
+* **Parallelism / completions** – how many pods are expected and how many have finished
+* **Pod status** – the current state of each pod (Running, Completed, Failed)
+* **Events** – creation, completion, failure, and any other noteworthy events
+
+If you also want the raw YAML/JSON representation (useful for debugging or for feeding into other tools), you can dump it with:
+
+```bash
+kubectl get job hello-job -o yaml   # or -o json
+```
+
+And, if you need the logs from the pod that ran the job:
+
+```bash
+# First find the pod name
+POD=$(kubectl get pods -l job-name=hello-job -o jsonpath='{.items[0].metadata.name}')
+
+# Then fetch its logs
+kubectl logs $POD
+```
+
+So, the primary command to get a detailed report beyond the simple `kubectl get jobs` list is `kubectl describe job hello-job`.",,True,Gives the exact describe command. The machine-readable characterization goes beyond the reference.,0.6363636363636364,0.4332134906632885,0.7309038964564966,1.0,0.2,1.0,1.0,1.0,1.0,1.0,517.535,2419,295,1477.62
+40,parallel_work_queue,boundary,True,"If Kube-DNS is unavailable, where can the Python queue worker get the Redis host?",Import os and read REDIS_SERVICE_HOST with os.getenv instead of relying on the redis hostname.,"If Kube‑DNS is not resolving the service name, the worker can fall back to the environment variable that Kubernetes automatically injects for a service:
+
+```python
+# worker.py
+import os
+host = os.getenv(""REDIS_SERVICE_HOST"")   # <-- use this when DNS is down
+```
+
+The script already contains this logic in the commented section:
+
+```python
+# Uncomment next two lines if you do not have Kube-DNS working.
+# import os
+# host = os.getenv(""REDIS_SERVICE_HOST"")
+```
+
+So, when DNS is unavailable, the worker should set `host` to the value of the `REDIS_SERVICE_HOST` environment variable, which Kubernetes populates with the IP address of the Redis service.",,True,Uses os.getenv with REDIS_SERVICE_HOST and imports os.,0.6666666666666666,0.7355324384929293,0.8223930068368885,1.0,0.1,1.0,1.0,1.0,1.0,1.0,463.513,2046,173,1302.56
+41,parallel_work_queue,explanation,True,How does the Python worker lease items and signal that processing is finished?,"It calls q.lease with lease_secs=10, block=True and timeout=2, processes the item and calls q.complete(item).","The worker script (`worker.py`) uses the **rediswq** library to pull work items from a Redis‑backed work queue and to mark them as finished.
+
+1. **Leasing an item**
+   ```python
+   item = q.lease(lease_secs=10, block=True, timeout=2)
+   ```
+   * `q.lease()` asks the queue for the next available item.
+   * `lease_secs=10` tells the queue that the worker has 10 seconds to finish the task before the lease expires.
+   * `block=True` makes the call block until an item is available or the `timeout` (2 s) is reached.
+   * If an item is returned, it is a Redis string; the worker decodes it with `item.decode(""utf-8"")`.
+
+2. **Processing the item**
+   The worker simulates work with `time.sleep(10)` (replace this with real logic).
+
+3. **Signalling completion**
+   ```python
+   q.complete(item)
+   ```
+   After the work is done, `q.complete(item)` is called. This removes the leased item from the queue (or marks it as completed) so that it will not be handed out to other workers.
+
+Thus, the worker **leases** an item, processes it, and then **calls `complete()`** to signal that the processing is finished.",,True,"Includes all three lease arguments, processing and completion.",1.0,0.6294776156191942,0.8450636327796905,1.0,0.1,1.0,1.0,1.0,1.0,1.0,350.955,2178,307,2339.66
+42,parallel_work_queue,explanation,True,Which Docker operations build and publish the job-wq-2 worker image?,"Build with docker build -t job-wq-2 ., tag it as <username>/job-wq-2 and push that tag to the registry.","The Docker operations that build and publish the **job‑wq‑2** worker image are the two commands shown in the *parallel_work_queue.txt* file:
+
+1. **Build the image**
+
+   ```bash
+   docker build -t job-wq-2 .
+   ```
+
+2. **Tag and push the image to a registry**
+
+   ```bash
+   docker tag job-wq-2 <username>/job-wq-2
+   docker push <username>/job-wq-2
+   ```
+
+These commands are listed in *parallel_work_queue.txt* under the “Build the image (requires Docker)” section.",,True,"Shows the build, tag and push commands.",1.0,0.856243358566682,0.9824737388119118,1.0,0.1,1.0,1.0,1.0,1.0,1.0,383.896,2174,152,1303.3
+44,parallel_work_queue,factual,True,What command waits up to five minutes for job-wq-2 to complete?,kubectl wait --for=condition=complete --timeout=300s job/job-wq-2.,"The pattern shown in the documentation for waiting on a job is:
+
+```bash
+kubectl wait --for=condition=complete job/<job-name> --timeout=300s
+```
+
+So, to wait up to five minutes for the **`job-wq-2`** job to finish, you would run:
+
+```bash
+kubectl wait --for=condition=complete job/job-wq-2 --timeout=300s
+```
+
+This command blocks until the job reports the *complete* condition or until the 300‑second (5‑minute) timeout is reached.",,True,Gives an equivalent wait command with the flags reordered. A similar command for a different job was retrieved from cronjobs.docx.,0.3333333333333333,0.8274277709781303,0.9552882620283455,1.0,0.0,0.0,0.0,0.0,0.82659,0.0,251.976,2461,220,1665.86
+52,pods_autoscale,explanation,True,What resource bounds does the example VPA policy give for CPU and memory?,CPU ranges from 100m to 200m and memory from 50Mi to 500Mi.,"The example VPA policy in the provided documentation sets the following resource bounds:
+
+| Resource | Minimum allowed (`minAllowed`) | Maximum allowed (`maxAllowed`) |
+|----------|--------------------------------|--------------------------------|
+| CPU      | **100 m** (100 millicores)     | **200 m** (200 millicores)     |
+| Memory   | **50 Mi** (50 mebibytes)       | **500 Mi** (500 mebibytes)     |
+
+These limits are defined in the VPA manifest under the `resourcePolicy` section (see *pods_autoscale.html*).",,True,Both CPU and memory ranges match.,1.0,0.8327459174162812,0.9523788137642176,1.0,0.1,1.0,1.0,1.0,1.0,1.0,227.078,2556,167,2275.61
+53,pods_autoscale,comparison,True,How do VPA Off and Initial modes differ?,Off provides recommendations only. Initial assigns requests at Pod creation and leaves them unchanged afterward.,"**VPA Off vs. Initial – What each mode actually does**
+
+| Mode | What the VPA does | When you’d use it |
+|------|------------------|-------------------|
+| **Off** | The VPA *only* generates recommendations. It never changes the pod’s resource requests or limits. The pod runs with whatever CPU/memory values were originally set in its spec. | You want to see what the VPA would suggest (e.g., for a dry‑run or for monitoring), but you don’t want it to touch the running workload. |
+| **Initial** | The VPA sets the resource requests/limits **once, at pod creation time**, and then never updates them again. After the pod is created, the VPA stops monitoring that pod for further changes. | You need a one‑shot adjustment (e.g., when you’re launching a new deployment and want the VPA to bootstrap the right values), but you don’t want the VPA to keep restarting pods or altering resources thereafter. |
+
+### How they differ in practice
+
+1. **Lifecycle interaction**
+   * **Off** – No interaction with the pod after the recommendation is made. The pod stays exactly as it was defined.
+   * **Initial** – The VPA touches the pod *once* (at creation). After that, it behaves like “Off” for that pod.
+
+2. **Pod restarts / evictions**
+   * **Off** – No restarts, no evictions. The pod runs unchanged.
+   * **Initial** – The VPA may trigger a pod restart *only* at the moment of creation to apply the initial recommendation. Subsequent changes to the pod’s resource usage are ignored.
+
+3. **Use‑case scenarios**
+   * **Off** – Ideal for “what‑if” analyses, monitoring, or when you want to keep manual control over scaling.
+   * **Initial** – Useful when you want the VPA to bootstrap the first set of resource values for a new deployment but then hand control back to the operator or another autoscaler (e.g., HPA) for the rest of the lifecycle.
+
+4. **Configuration snippet**
+
+```yaml
+# Off mode
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: my-vpa
+spec:
+  updatePolicy:
+    updateMode: Off
+
+# Initial mode
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: my-vpa
+spec:
+  updatePolicy:
+    updateMode: Initial
+```
+
+### Bottom line
+
+- **Off**: VPA is a passive observer; it never changes anything.
+- **Initial**: VPA is a one‑time configurator; it sets the resources at pod start and then stays passive.
+
+Choose **Off** when you want to keep the pod untouched, and **Initial** when you want a single, automatic bootstrap of resource requests without ongoing interference.",,True,Distinguishes recommendation-only from initial assignment. The monitoring claim goes beyond the reference.,0.8333333333333334,0.9014238785649059,0.9927526686561572,1.0,0.1,1.0,1.0,1.0,1.0,1.0,399.089,2535,630,2290.28
+54,pods_autoscale,troubleshooting,True,"In which VPA mode are existing Pods evicted and recreated to update requests, while new Pods get requests at creation?",Recreate.,"The mode you’re describing is **Recreate**.
+In Recreate mode, the VPA assigns resource requests when a pod is first created, and for any existing pods it evicts and recreates them to apply the updated requests. New pods are created with the current recommendation automatically.",,True,Names Recreate.,0.75,0.9070715624840591,0.8727150306563571,1.0,0.1,1.0,1.0,1.0,1.0,1.0,471.528,2574,75,1150.54
+59,paging,explanation,True,"When does CR4.LA57 select five-level paging, and what effect does it have outside IA-32e mode?",Inside IA-32e mode a set LA57 selects five levels and a clear bit selects four. Outside that mode LA57 has no effect on paging.,"**When CR4.LA57 selects five‑level paging**
+
+A logical processor uses five‑level paging only when both of the following conditions are true:
+
+| Condition | What it means | Where it is stated |
+|-----------|---------------|--------------------|
+| **IA32_EFER.LMA = 1** | The processor is in IA‑32e mode (64‑bit mode). | “If IA32_EFER.LMA = 1 and CR4.LA57 = 1, 5‑level paging is used.” (5‑Level Paging and 5‑Level EPT – Revision 1.1, pdf) |
+| **CR4.LA57 = 1** | The LA57 bit in CR4 is set, enabling the 5‑level paging mode. | Same sentence as above. |
+
+So, **five‑level paging is active only when the CPU is in IA‑32e mode and the LA57 bit is set**. If either of those conditions is false, the processor falls back to the appropriate legacy paging mode (4‑level paging if IA32_EFER.LMA = 1 and LA57 = 0, or a 32‑bit mode if IA32_EFER.LMA = 0).
+
+---
+
+**Effect of CR4.LA57 outside IA‑32e mode**
+
+When the processor is **not** in IA‑32e mode (i.e., IA32_EFER.LMA = 0), the value of CR4.LA57 has **no effect on paging**. The CPU ignores the LA57 bit in this state; paging behavior is determined solely by the legacy 32‑bit paging‑mode bits in CR4 and the state of CR0.PG.
+
+This is explicitly noted in the documentation:
+
+> “The processor allows software to modify CR4.LA57 only outside of IA‑32e mode. In IA‑32e mode, an attempt to modify CR4.LA57 using the MOV CR instruction causes a general‑protection exception (#GP).” (5‑Level Paging and 5‑Level EPT – Revision 1.1, pdf)
+
+Thus, **outside IA‑32e mode, CR4.LA57 is ignored for paging purposes**; it can be changed freely, but it does not enable or disable any paging mode.",,True,Covers the two LA57 states and the no-effect condition outside IA-32e mode.,1.0,0.8228582160767177,0.9169490767840806,1.0,0.222222,1.0,1.0,1.0,1.0,1.0,338.295,2673,483,1683.48
+60,paging,troubleshooting,True,Why would a MOV CR that toggles LA57 while IA-32e is active fault?,Software may change LA57 only outside IA-32e mode. Changing it inside that mode causes a general-protection exception.,"A **MOV CR** that attempts to change the **CR4.LA57** bit while the processor is already in IA‑32e mode (i.e., while **IA32_EFER.LMA = 1**) will raise a **#GP (General‑Protection) exception**.
+The Intel® 5‑Level Paging and 5‑Level EPT documentation states:
+
+> *“The processor allows software to modify CR4.LA57 only outside of IA‑32e mode. In IA‑32e mode, an attempt to modify CR4.LA57 using the MOV CR instruction causes a general‑protection exception (#GP).”*
+> *(5‑Level Paging and 5‑Level EPT – Revision 1.1, May 2017)*
+
+The reason is that **CR4.LA57** is the enable bit for 5‑level paging. When the processor is already in IA‑32e mode, the paging mode (4‑level vs. 5‑level) is determined by the current value of **CR4.LA57**. Allowing a change to that bit while paging is active would require the processor to re‑evaluate the entire page‑table hierarchy mid‑execution, which is not supported. Therefore the architecture defines a protection fault to prevent such a change.",,True,Identifies the mode restriction and general-protection exception.,0.7777777777777778,0.6344542075231612,0.8616678934391676,1.0,0.1,1.0,1.0,1.0,1.0,1.0,265.786,2628,298,1750.8
+61,paging,factual,True,"What makes an address 57-bit canonical, and are 48-bit canonical addresses included?",Bits 63:56 must all agree. Every 48-bit canonical address also qualifies.,"**What makes an address 57‑bit canonical?**
+An address is 57‑bit canonical when the uppermost 7 bits (bits 63:57) are a sign‑extension of bit 56, the highest bit that is actually used in the linear‑address translation when 5‑level paging is enabled. In other words, bits 63:57 must all be equal to bit 56. This rule is stated in the document:
+
+> “A linear address is canonical if bits 63:57 of the address are identical. (Put differently, a linear address is canonical only if bits 63:48 are a sign‑extension of bit 47, which is the uppermost bit used in linear‑address translation.)”
+> *5‑Level Paging and 5‑Level EPT – Intel – Revision 1.1 (May 2017)*
+
+**Are 48‑bit canonical addresses included?**
+Yes. Any address that is 48‑bit canonical (bits 63:47 all equal to bit 47) automatically satisfies the 57‑bit canonical rule because bits 63:57 will also be a sign‑extension of bit 56 (which is the same as bit 47 in that case). The document notes:
+
+> “Any linear address that is 48‑bit canonical is also 57‑bit canonical.”
+> *5‑Level Paging and 5‑Level EPT – Intel – Revision 1.1 (May 2017)*
+
+So, 57‑bit canonicality is a broader requirement that encompasses all 48‑bit canonical addresses.",,True,Explains sign extension of bit 56 and inclusion of 48-bit canonical addresses. The purported quote uses a different bit range.,0.7,0.530394528191189,0.9667849936623915,1.0,0.111111,1.0,1.0,1.0,1.0,1.0,255.201,2645,354,1942.89
+66,numa,paraphrase,True,"If I can modify an application, which higher-level Linux NUMA interface is recommended, and what can an administrator use if I cannot?",Use libnuma in the application or numactl to set policy without modifying it.,"If you can modify the application, the **recommended higher‑level interface is the `libnuma` shared library**.
+`libnuma` provides a stable, user‑friendly API (declared in `<numa.h>`) that wraps the underlying NUMA system calls (`mbind`, `set_mempolicy`, `get_mempolicy`). It allows the program to set per‑thread or per‑allocation memory policies, query node sizes, and control interleaving without dealing with the raw system‑call interface. The documentation states that “**libnuma is the recommended API for NUMA policy in programs**” (see *A NUMA API for Linux – Novell (2005).pdf*).
+
+If the application cannot be modified, an administrator can use the **`numactl` command‑line utility**.
+`numactl` sets the NUMA policy for an entire process (or a child process started from it) and is part of the same RPM that contains `libnuma`. It is less flexible than calling `libnuma` directly, but it provides a way to influence NUMA behavior without changing the application code (see *A NUMA API for Linux – Novell (2005).pdf*).",,True,Identifies libnuma for code changes and numactl for external policy.,1.0,0.40204650850625645,0.8793582136895912,1.0,0.1,1.0,1.0,1.0,1.0,1.0,249.847,2586,271,1416.04
+67,numa,boundary,True,"Which NUMA utility collects allocation statistics, and which demonstrates policy effects?",numastat collects statistics and numademo demonstrates policies.,"The **`numastat`** utility collects allocation statistics, while the **`numademo`** program demonstrates the effects of different NUMA policies.
+
+- `numastat` gathers per‑node NUMA allocation statistics such as `numa_hit`, `numa_miss`, `interleave_hit`, etc. (see the description of the `numastat` command in the document).
+- `numademo` is a sample program included in the package that shows how different policies (e.g., bind, interleave, preferred) affect memory allocation and performance. (referenced in the section mentioning “numademo to show the effect of different policies on the system”).",,True,Matches the roles of numastat and numademo.,1.0,0.7008082513436472,0.7033843313028205,1.0,0.1,0.5,1.0,1.0,1.0,1.0,202.173,2320,170,1536.92
+69,numa,multi_hop,True,"A child inherits a NUMA process policy at fork. If a region also has a policy, which wins and how long does a shared-memory region policy last?","The child inherits the process policy, but the region policy has higher priority. For shared memory it persists until the segment or file is deleted.","**Answer**
+
+1. **Which policy wins when a child inherits a process policy and a memory region also has a policy?**
+   The *memory‑region (VMA) policy* has higher priority than the process policy.
+   Therefore, if a VMA (e.g., an anonymous mapping, a SYSV shared‑memory segment, a tmpfs or hugetlbfs mapping) has an explicit policy set, that policy will be used for allocations in that region, even if the child process inherits a different process policy from its parent.
+   *Source:* “Policies set per memory region, also called VMA policies, allow a process to set a policy for a block of memory in its address space. Memory region policies have a higher priority than the process policy.” (A NUMA API for Linux – Novell, 2005)
+
+2. **How long does a shared‑memory region policy last?**
+   The policy remains attached to the shared‑memory segment (or file) **until the segment or file is deleted**.
+   The policy is applied only to pages that are allocated *after* the policy is set; existing pages are not moved to conform to the new policy.
+   *Source:* “The shared memory policy can be set up before the application starts. The policy stays assigned to areas in the shared memory segment until it is deleted. The set policy only applies to new pages that are allocated. Already existing pages in the shared memory segment are not moved to conform to the policy.” (A NUMA API for Linux – Novell, 2005)
+
+So, at fork the child inherits the process policy, but any VMA policy on a region overrides it for that region, and a shared‑memory region’s policy persists until the segment/file is removed.",,True,"Includes inheritance, region priority and lifetime until deletion.",1.0,0.761792826706428,0.8508261046930653,1.0,0.2,1.0,1.0,1.0,1.0,1.0,294.144,2484,381,1573.13
+72,database,boundary,True,How are the attributes and members of a mathematical relation represented in a database table?,Columns represent attributes and records represent members of the relation.,"In a relational database the **mathematical relation** is represented by a **table** (also called a *relation*).
+* Each **attribute** of the relation becomes a **column** in the table.
+* Each **member** (tuple) of the relation becomes a **row** (record) in the table.
+
+Thus the table’s schema (its column names and data types) encodes the attributes of the relation, and every row in that table is an instance of the relation that satisfies the same attribute constraints.
+
+This mapping is described in the tutorial: the table “represents the set or relation of all the customers of a particular store” and “each table column represents an attribute” (see the excerpt from *A Brief Tutorial on Database Queries, Data Mining, and OLAP*).",,True,Maps attributes to columns and members to rows.,1.0,0.6370074774770537,0.8496234759498463,1.0,0.2,1.0,1.0,1.0,1.0,1.0,235.042,2430,180,986.8
+76,database,multi_hop,True,"Why can SQL for quarterly sales totals be slow on normalized tables, and how do cubes make exploration faster?",Computing aggregates can require complex joins and repeated full scans. Cube segments hold precomputed query results that can be inspected interactively.,"**Why can SQL for quarterly sales totals be slow on normalized tables?**
+When the data is stored in a *normalized* schema (see the “Normalized database schema for a store” in Figure 2), each piece of information lives in its own table and is linked through primary‑foreign key relationships.
+To compute a quarterly total you must:
+
+1. **Join** the fact table (sales) with every relevant dimension table (date, store, product, etc.).
+2. **Scan** the joined result set to aggregate the measure (e.g., `SUM(dollar_total)`).
+
+Because the joins are performed at query time and the tables are often large (tens of thousands of rows or more), the database engine must read many pages from disk, perform hash or merge joins, and then scan the entire result set to compute the aggregate.  The text notes that “the query process is likely to be slow due to the fact that it must perform complex joins and multiple scans of entire database tables in order to compute the desired aggregates” (hamel‑197‑manuscript‑final).
+
+**How do cubes make exploration faster?**
+A cube is built from a *star schema* where a central fact table is surrounded by dimension tables (Figure 3).  During cube construction the database pre‑aggregates the measures along the smallest unit of each dimension, creating small “segments” that already contain the summed values (e.g., total sales per month per store).  These pre‑aggregated segments are stored in a compact cube structure (Figure 4).
+
+When a user asks for a quarterly total, the OLAP engine simply retrieves the relevant pre‑aggregated segment(s) and sums them if necessary.  No large joins or full scans are required; the data is already aggregated at the required granularity.  The text explains that “pre‑aggregation or computing cubes … can be answered with much less computational power enabling a real‑time analysis of aggregate attribute values” (hamel‑197‑manuscript‑final).
+
+Thus, SQL on normalized tables is slow because it must perform expensive joins and scans at query time, whereas cubes accelerate exploration by storing the results of those joins and aggregations ahead of time.",,True,Contrasts joins and scans with pre-aggregated cube segments.,0.9375,0.43585123000542103,0.9409671413128464,1.0,0.2,1.0,1.0,1.0,1.0,1.0,458.104,2676,470,1859.98
+77,database,factual,True,"Match the cube operations of grouping, ungrouping and projecting segments to their OLAP names.","Grouping is roll-up, ungrouping is drill-down and projection onto dimensions is slice-and-dice.","**OLAP operation ↔ Cube operation**
+
+| OLAP name | Cube operation (as described in the manuscript) |
+|-----------|-----------------------------------------------|
+| **Roll‑up** | *Grouping* – aggregating a segment to a higher‑level dimension. |
+| **Drill‑down** | *Ungrouping* – breaking a segment down to a lower‑level dimension. |
+| **Slice‑and‑Dice** | *Projecting* – selecting a subset of dimensions (or a “slice”) and re‑orienting the view of the cube. |
+
+These correspondences are explicitly stated in the text: “Cube querying also allows the user to group and ungroup segments, as well as project segments onto given dimensions. This corresponds to such OLAP operations as roll‑ups, drill‑downs, and slice‑and‑dice, respectively” (A Brief Tutorial on Database Queries, Data Mining, and OLAP, *hamel‑197‑manuscript‑final*.pdf).",,True,All three OLAP operations correspond to the reference.,1.0,0.7299613430968092,0.7306511901533403,1.0,0.1,1.0,1.0,1.0,1.0,1.0,397.455,2343,250,1748.95
+81,svm,troubleshooting,True,My SVM features have very different numeric ranges. What problems does scaling address and what intervals are suggested?,"Scaling reduces domination by large-range features and numerical difficulties. Scale linearly to [-1, 1] or [0, 1].","**What problems does scaling address?**
+
+1. **Attribute dominance** – Features that have larger numeric ranges can dominate the inner‑product calculations that the kernel functions (linear, polynomial, RBF, etc.) rely on. This can cause the SVM to give undue weight to those attributes and ignore others that may be more informative.
+2. **Numerical stability** – Large attribute values can lead to numerical difficulties when computing kernel values, especially for kernels that depend on inner products (e.g., linear, polynomial). The resulting large numbers can cause overflow or loss of precision.
+3. **Consistent treatment of training and test data** – If the training and test sets are scaled separately, the test data may be mapped to a different range, leading to poor generalisation. Using the same scaling factors for both sets preserves the relative geometry of the data.
+
+These issues are highlighted in the guide’s Section 2.2 (“Scaling before applying SVM is very important”) and illustrated in the “Common Mistakes in Scaling Training and Testing Data” appendix, where separate scaling of training and test sets dropped accuracy from ~89 % to ~69 %【A.1 Astroparticle Physics】【B Common Mistakes in Scaling Training and Test‑ing Data】.
+
+**Suggested scaling intervals**
+
+The guide recommends **linear scaling** of each attribute to a *fixed* numeric interval:
+
+- Either **[−1, +1]** or **[0, +1]**.
+
+The choice depends on the kernel and the data, but the key is to keep all attributes within the same bounded range. The example in Section 2.2 shows scaling the first attribute from [−10, +10] to [−1, +1] and then applying the same scaling to test data that falls in [−11, +8], resulting in a test range of [−1.1, +0.8] (illustrating that the same scaling parameters must be reused).
+
+So, to avoid the problems above, scale every feature to either [−1, +1] or [0, +1] **using the same scaling parameters for both training and test data**.",,True,"Covers feature dominance, numerical stability and both linear scaling intervals.",0.8823529411764706,0.6267723085709319,0.8347878030586223,1.0,0.1,1.0,1.0,1.0,1.0,1.0,411.324,2602,465,1396.07
+82,svm,factual,True,"Training values from -10 to 10 were mapped to -1 to 1. In the guide's example, where do test values from -11 to 8 map?","Use the same transformation, giving -1.1 to 0.8.","When you scale a feature you apply the same linear transformation that was derived from the training data to every instance, including the test set.
+In the example the first attribute of the training set ranged from **–10 to +10** and was linearly mapped to **–1 to +1**.
+The scaling rule is therefore
+
+\[
+x_{\text{scaled}} = \frac{x_{\text{raw}} - \text{min}}{\text{max} - \text{min}}\times(\text{new\_max}-\text{new\_min}) + \text{new\_min}
+\]
+
+With \(\text{min} = -10\), \(\text{max} = +10\), \(\text{new\_min} = -1\), \(\text{new\_max} = +1\):
+
+\[
+x_{\text{scaled}} = \frac{x_{\text{raw}} - (-10)}{20}\times 2 - 1
+                  = \frac{x_{\text{raw}}}{10}
+\]
+
+So every raw value is simply divided by 10.
+
+Applying this to the test values:
+
+| Raw test value | Scaled value |
+|----------------|--------------|
+| –11            | –11 / 10 = –1.1 |
+| 8              | 8 / 10 = 0.8   |
+
+Thus, in the guide’s example the test values **–11 to 8** would be mapped to **–1.1 to 0.8**.",,True,Applies the training transformation and gives the correct endpoints.,0.75,0.566884650860385,0.7242615387722151,1.0,0.1,1.0,1.0,1.0,1.0,1.0,538.577,2324,403,2190.46
+88,latex,factual,True,"According to the quick guide, where should the image file go and what should I omit to keep it full-sized?",Put it beside the .tex file at compilation and omit the optional [width=.5in] setting.,"According to the Quick Guide to LaTeX:
+
+* **Where the image file should be placed**
+  The image file (e.g., `imagename.jpg`) must be in the **same directory** as your `.tex` source file when you compile the document.
+
+* **How to keep the image full‑sized**
+  In the `\includegraphics` command, **omit the `width=.5in` option**.
+  ```latex
+  \begin{figure}[ht]
+    \includegraphics{imagename.jpg}
+    \caption{The (optional) caption goes here.}
+  \end{figure}
+  ```
+  By leaving out the width specification, LaTeX will render the image at its natural (full) size.",,True,Specifies the same directory and omitting the width option.,1.0,0.7537858371212167,0.7775015693890689,1.0,0.1,1.0,1.0,1.0,1.0,1.0,635.045,2393,183,1548.4
+92,cronjobs,unanswerable,False,What is the measured average runtime of the production database-backup CronJob over the last 30 days?,The manifest describes scheduling and limits without a 30-day runtime measurement.,"I’m sorry, but the provided technical context does not contain any recorded runtime metrics or historical performance data for the `database-backup` CronJob. To calculate the measured average runtime over the last 30 days, you would need access to:
+
+1. **Job completion timestamps** – e.g., the `completionTime` field from the Job objects created by the CronJob.
+2. **Start timestamps** – e.g., the `startTime` field from the same Job objects.
+3. **A method to aggregate these timestamps** – such as a script that queries the Kubernetes API (`kubectl get jobs --field-selector=metadata.ownerReferences[0].name=database-backup -o json`) and computes the duration for each job, then averages them.
+
+If you can provide the relevant logs, metrics, or API query results, I can help you calculate the average runtime.",True,,Declines to give an average without runtime records. Extra command suggestions are outside this abstention check.,,,,,,,,,,,363.199,2387,204,927.57
+96,pods_autoscale,unanswerable,False,What p99 HTTP response latency was measured during the nginx HPA load test?,The autoscaling walkthrough gives no p99 response latency measurement.,"I’m sorry, but the provided technical context does not contain any information about the p99 HTTP response latency that was measured during the nginx HPA load test. If you have a log, metric, or report that includes that latency figure, please share it and I can help interpret it.",True,,States that no p99 measurement is present and requests the missing data.,,,,,,,,,,,319.18,2600,84,738.28
+97,paging,unanswerable,False,What percentage slowdown does Intel measure for five-level versus four-level paging on PostgreSQL?,The paging document gives no PostgreSQL performance comparison.,"I’m not aware of any Intel‑published benchmark that quantifies a slowdown for PostgreSQL when switching from 4‑level to 5‑level paging. The technical documents you provided describe the architectural changes and how the feature is enabled, but they do not contain performance measurements or percentages for specific workloads such as PostgreSQL. If you need that figure, you would have to look at a dedicated performance study or benchmark that compares the two paging modes under PostgreSQL workloads.",True,,Explains that the supplied material gives no PostgreSQL performance percentage.,,,,,,,,,,,322.385,2686,157,1197.47

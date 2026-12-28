@@ -18,13 +18,13 @@ def signature(data):
     return hashlib.sha256(json.dumps(data,sort_keys=True).encode()).hexdigest()
 
 
-def append(name,row):
-    with (OUT/name).open("a",encoding="utf8") as f:
+def append(name,row,directory=OUT):
+    with (directory/name).open("a",encoding="utf8") as f:
         f.write(json.dumps(row,ensure_ascii=False)+"\n")
 
 
-def load(name):
-    path = OUT/name
+def load(name,directory=OUT):
+    path = directory/name
     return [json.loads(line) for line in path.read_bytes().splitlines()] if path.exists() else []
 
 

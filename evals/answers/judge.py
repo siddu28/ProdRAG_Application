@@ -24,10 +24,11 @@ class LocalBGE(BaseRagasEmbedding):
 
 
 class Judge(InstructorBaseRagasLLM):
-    def __init__(self):
+    def __init__(self,directory=OUT):
+        self.directory = directory
         self.client = connection(True)
         self.exhausted = False
-        self.cache = {r["key"]:r["result"] for r in load("judge_calls.jsonl")}
+        self.cache = {r["key"]:r["result"] for r in load("judge_calls.jsonl",directory)}
 
     def generate(self,prompt,response_model):
         args = dict(model=JUDGE,temperature=0,reasoning_effort="low",
@@ -41,7 +42,7 @@ class Judge(InstructorBaseRagasLLM):
             text,stats = request(self.client,**args)
             self.exhausted = stats["remaining_requests"]=="0"
             result = response_model.model_validate_json(text).model_dump(mode="json")
-            append("judge_calls.jsonl",dict(key=key,result=result,**stats))
+            append("judge_calls.jsonl",dict(key=key,result=result,**stats),self.directory)
             self.cache[key] = result
             print(response_model.__name__,stats["remaining_requests"],flush=True)
         return response_model.model_validate(self.cache[key])
@@ -55,8 +56,12 @@ async def main():
     rows = json.loads((OUT/"inputs.json").read_bytes())
     inputs = {signature(s):s for s in (rows if "--full" in sys.argv else select(rows))}
     answers = active_answers(inputs,load("answers.jsonl"))
-    done = {(r["key"],r["metric"],r["judge"]) for r in load("scores.jsonl")}
-    judge,emb = Judge(),LocalBGE()
+    await evaluate(inputs,answers,OUT)
+
+
+async def evaluate(inputs,answers,directory):
+    done = {(r["key"],r["metric"],r["judge"]) for r in load("scores.jsonl",directory)}
+    judge,emb = Judge(directory),LocalBGE()
     metrics = [
         ("faithfulness",Faithfulness(llm=judge),("user_input","response","retrieved_contexts")),
         ("correctness",AnswerCorrectness(llm=judge,embeddings=emb),("user_input","response","reference")),
@@ -69,10 +74,10 @@ async def main():
         for metric,scorer,fields in metrics:
             if metric=="context_precision" and "--judge-precision" not in sys.argv:
                 continue
-            await score_group(group,inputs,done,metric,scorer,fields)
+            await score_group(group,inputs,done,metric,scorer,fields,directory)
 
 
-async def score_group(answers,inputs,done,metric,scorer,fields):
+async def score_group(answers,inputs,done,metric,scorer,fields,directory):
     for answer in answers:
         s = inputs[answer["input_hash"]]
         if not s["answerable"] or (answer["key"],metric,JUDGE) in done:
@@ -83,7 +88,7 @@ async def score_group(answers,inputs,done,metric,scorer,fields):
         value = float(result.value)
         if not math.isfinite(value):
             raise ValueError(f"Invalid {metric} score")
-        append("scores.jsonl",dict(key=answer["key"],judge=JUDGE,metric=metric,value=value))
+        append("scores.jsonl",dict(key=answer["key"],judge=JUDGE,metric=metric,value=value),directory)
         print(s["id"],s["label"],metric,round(value,4),flush=True)
 
 
