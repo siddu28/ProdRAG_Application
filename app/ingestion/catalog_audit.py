@@ -95,7 +95,7 @@ def seed(db, entries, profile):
                           WHERE owner_id IS NOT DISTINCT FROM %s AND source_group=%s AND filename=%s
                           FOR UPDATE""", item.identity).fetchone()["document_id"]
         version = db.execute("""SELECT content_hash, raw_key, chunks, profile FROM document_versions
-                               WHERE document_id=%s ORDER BY version_number DESC LIMIT 1""",
+                               WHERE document_id=%s AND NOT staged ORDER BY version_number DESC LIMIT 1""",
                              (doc,)).fetchone()
         values = (item.digest, item.key, item.chunks, profile)
         if version:

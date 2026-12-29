@@ -134,21 +134,51 @@ def delete_chat():
             new_chat()
 
 
-def process_documents(files):
+def process_documents(files, choice=None):
+    reviews = state.setdefault("upload_reviews", {})
     for file in files:
         if file.size > 10 * 1024 * 1024:
             st.error(f"{file.name} exceeds 10 MB.")
             continue
-        with st.spinner(f"Indexing {file.name}..."):
+        with st.spinner(f"Checking {file.name}..."):
             try:
                 r = requests.post(f"{base_url}/documents", headers=headers(),
+                                  params={"choice": choice},
                                   files={"file": (file.name, file.getvalue())}, timeout=300)
+                data = r.json()
+                reviews.pop(file.file_id, None)
                 if r.ok:
-                    state.files[file.name] = r.json()["chunks"]
+                    name = data["name"]
+                    if data.get("action") == "duplicate":
+                        location = "pending" if data["staged"] else "indexed"
+                        st.info(f"Already saved as {name} (v{data['version']}, {location}). Skipped indexing.")
+                    elif data.get("staged"):
+                        st.success(f"Saved v{data['version']} of {name} for review. Search still uses the indexed version.")
+                    else:
+                        state.files[name] = data["chunks"]
+                        st.success(f"Indexed {name}.")
+                elif r.status_code == 409 and isinstance(data.get("detail"), dict):
+                    reviews[file.file_id] = data["detail"]["matches"]
                 else:
-                    st.error(r.json().get("detail", "Indexing failed."))
+                    st.error(data.get("detail", "Indexing failed."))
             except (requests.RequestException, ValueError):
                 st.error("Could not index the file. Check the backend and retry.")
+
+
+def review_uploads(files):
+    for file in files:
+        matches = state.get("upload_reviews", {}).get(file.file_id)
+        if not matches:
+            continue
+        st.warning(f"Is {file.name} a revision of an existing document?")
+        for match in matches:
+            st.caption(f"{match['name']} · {match['reason']} · cosine {match['similarity']:.3f}")
+            if st.button(f"Save revision of {match['name']}", key=file.file_id + match["target"]):
+                process_documents([file], match["target"])
+                break
+        else:
+            if st.button("Index separately", key="separate-" + file.file_id):
+                process_documents([file], "separate")
 
 
 def manage_memories():
@@ -225,6 +255,7 @@ with st.sidebar:
                                  accept_multiple_files=True, key=f"files-{state.username}")
         if st.button("Process Documents", type="primary", width="stretch", disabled=not files):
             process_documents(files)
+        review_uploads(files)
         for name, count in state.files.items():
             st.caption(f"{name} / {count} chunks indexed")
         st.caption("The sample library is ready. Uploads apply to all chats in your account and stay on local disk after chat deletion.")

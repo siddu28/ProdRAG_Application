@@ -23,7 +23,7 @@ Each original had a processed JSON file in the bge256_v1 profile. The audit foun
 
 ## Catalog contract
 
-The PostgreSQL 16 migration adds two tables alongside the existing documents table. The app continues to use its existing queries. No runtime code reads the catalog or updates it automatically yet.
+The PostgreSQL 16 migration adds two tables alongside the existing documents table. Phase 1 created a snapshot. Phase 2 updates the catalog for private uploads.
 
 | Field | Meaning |
 |---|---|
@@ -61,7 +61,7 @@ $env:LOCAL_RAG = 'true'
 
 Append `--seed` to apply document_catalog.sql and import missing baseline records in one PostgreSQL transaction. The first run added nine records and a repeat added zero. A changed existing record stops the transaction. Missing sources are never deleted from the catalog. The snapshot cannot recover previously overwritten versions or track future changes automatically. There is no distributed lock across filesystem, Qdrant and PostgreSQL.
 
-The legacy path stays available by leaving these tables unused. No collection or cache rollback is needed. Avoid deleting the catalog once future versions reference it.
+The legacy profile keeps its original upload behavior. Keep the catalog and staged files together when backing up the BGE profile.
 
 Run the tests including the isolated rollback-only PostgreSQL schema with
 
@@ -70,4 +70,35 @@ $env:TEST_CATALOG_DB = '1'
 .\.venv-local\Scripts\python.exe -m unittest discover -s tests -p test_catalog_audit.py -v
 ```
 
-**Phase 2** will classify incoming files within the authorized scope using full hashes, explicit identifiers and candidate matches. Similarity alone must never retire an existing source.
+## Phase 2 · Private upload classification
+
+The local BGE upload endpoint now takes an account-scoped PostgreSQL transaction lock and compares only the authenticated owner's uploads. Shared sample ingestion and legacy-profile uploads remain unchanged. On an existing installation run the baseline seed before enabling this flow. API startup applies the additive schema including the staged flag.
+
+| Signal | Outcome |
+|---|---|
+| Full SHA-256 matches an existing nonfailed version | Return the existing version even under another filename. Skip parsing, embeddings, indexing and cache invalidation. |
+| Single clear match by identical filename, explicit document or policy ID, or a higher numeric version suffix with the same normalized stem | Add a pending revision linked to the prior record. |
+| Multiple candidates, conflicting IDs on a matching name, older suffix, similar filename, matching title or high semantic similarity | Ask the user to choose a revision target or a separate upload. A separate document needs its own filename. |
+| No match | Index normally, register a baseline and invalidate the owner's answer cache. |
+
+The local sequence records arrival order. A publisher's v10 following v2 can be the second observed version. No publication or effective date is inferred. The supersedes field on a staged row identifies its proposed predecessor only.
+
+The classifier compares the latest nonfailed version per document. It samples up to 450 characters each from the first, middle and last guarded chunks and uses normalized BGE passage vectors. Cosine of at least 0.90 triggers review. This is an initial heuristic. Similar templates can produce false positives and small changes outside the samples can be missed. The classifier embeds the comparison samples again on each distinct upload, so cost grows with the private library. There are no additional generative calls.
+
+POST /documents returns an action of new, duplicate or revision. Ambiguity returns HTTP 409 with candidate version IDs. The UI resubmits the file with choice set to the selected version ID or separate. The server rechecks ownership and candidates. Unconfirmed files remain temporary.
+
+The original revision and its masked chunk JSON live under storage/staged/raw and storage/staged/processed/bge256_v1 respectively, addressed by raw_key. Staged rows have staged=true. They never write Qdrant points, change the indexed document count or invalidate cached answers. The audit checks the indexed corpus only. Protect staged originals like existing raw uploads because they can contain personal information. Filesystem writes, Qdrant and PostgreSQL do not share a transaction. A failed write can require orphan cleanup.
+
+Inspect a single account by binding its UUID to the owner parameter in your SQL client.
+
+```sql
+SELECT c.filename, v.version_number, v.status, v.staged, v.uploaded_at,
+       v.version_id, v.supersedes
+FROM document_catalog c JOIN document_versions v USING(document_id)
+WHERE c.owner_id = :owner
+ORDER BY c.filename, v.version_number;
+```
+
+**Try it** with a new HR_v1.txt, a byte-for-byte renamed copy, then HR_v2.txt with a changed sentence. Expect one indexed document, one skipped duplicate and a staged second version. Upload the revised text with another small edit under an unrelated name to test the review prompt. A precise way to trigger review is to use the same explicit Title line in both files with distinct filenames and different bodies.
+
+Phase 3 will handle version-aware indexing and publication. Until then, questions still use the original indexed content.

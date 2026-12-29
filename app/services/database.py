@@ -1,5 +1,6 @@
 """Local PostgreSQL storage shared by the REST API and LangGraph."""
 import os
+from pathlib import Path
 from contextlib import contextmanager
 from uuid import uuid4
 
@@ -92,6 +93,8 @@ def start():
     pool.open(wait=True)
     with pool.connection() as db:
         db.execute(SCHEMA, prepare=False)
+        catalog = Path(__file__).parents[1] / "ingestion" / "document_catalog.sql"
+        db.execute(catalog.read_text(encoding="utf-8"), prepare=False)
         db.execute("DELETE FROM sessions WHERE expires_at<=now()")
         db.execute("DELETE FROM browser_tickets WHERE expires_at<=now()")
 
@@ -129,11 +132,15 @@ def record(db, thread, question, result):
     return next(row["id"] for row in rows if row["role"] == "user")
 
 
+def record_upload(db, user_id, name, count):
+    db.execute("""INSERT INTO documents(user_id,filename,chunks,revision) VALUES(%s,%s,%s,%s)
+               ON CONFLICT(user_id, filename) DO UPDATE SET chunks=excluded.chunks,
+               revision=excluded.revision, updated_at=now()""", (user_id, name, count, uuid4()))
+
+
 def uploaded(user_id, name, count):
     with pool.connection() as db:
-        db.execute("""INSERT INTO documents(user_id,filename,chunks,revision) VALUES(%s,%s,%s,%s)
-                   ON CONFLICT(user_id, filename) DO UPDATE SET chunks=excluded.chunks,
-                   revision=excluded.revision, updated_at=now()""", (user_id, name, count, uuid4()))
+        record_upload(db, user_id, name, count)
 
 
 def revision(user_id):

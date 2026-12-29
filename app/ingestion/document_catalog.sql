@@ -36,3 +36,5 @@ CREATE TABLE IF NOT EXISTS document_versions (
 CREATE UNIQUE INDEX IF NOT EXISTS one_active_document_version
     ON document_versions(document_id) WHERE status = 'active';
 CREATE INDEX IF NOT EXISTS document_version_hash ON document_versions(content_hash);
+-- Existing Phase 1 entries are already searchable, even while pending review.
+ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS staged boolean NOT NULL DEFAULT false;
