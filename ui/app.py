@@ -151,7 +151,8 @@ def process_documents(files, choice=None):
                     name = data["name"]
                     if data.get("action") == "duplicate":
                         location = "pending" if data["staged"] else "indexed"
-                        st.info(f"Already saved as {name} (v{data['version']}, {location}). Skipped indexing.")
+                        reason = "Same normalized text" if data.get("match") == "normalized" else "Identical file"
+                        st.info(f"{reason} as {name} (v{data['version']}, {location}). Skipped indexing.")
                     elif data.get("staged"):
                         st.success(f"Saved v{data['version']} of {name} for review. Search still uses the indexed version.")
                     else:

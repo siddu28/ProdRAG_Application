@@ -38,3 +38,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS one_active_document_version
 CREATE INDEX IF NOT EXISTS document_version_hash ON document_versions(content_hash);
 -- Existing Phase 1 entries are already searchable, even while pending review.
 ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS staged boolean NOT NULL DEFAULT false;
+ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS normalized_content_hash text
+    CHECK (normalized_content_hash ~ '^[0-9a-f]{64}$');
+CREATE INDEX IF NOT EXISTS document_version_normalized_hash
+    ON document_versions(normalized_content_hash) WHERE normalized_content_hash IS NOT NULL;

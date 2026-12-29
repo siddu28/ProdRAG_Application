@@ -58,7 +58,7 @@ def store_file(data, bucket_name: str, destination_blob_name: str, is_json: bool
             logfire.error(f"GCS Upload Failed: {e}")
             raise e
 
-def prepare_chunks(file_path, filename, private_upload):
+def extract_text(file_path, filename):
     with logfire.span("Extract document text"):
         # 2. Extract Text based on extension
         ext = filename.lower().split('.')[-1]
@@ -78,11 +78,20 @@ def prepare_chunks(file_path, filename, private_upload):
     if not full_text or not full_text.strip():
         logfire.warning(f"No text extracted from {filename}")
         return
+    return full_text
 
+
+def prepare_chunks(file_path, filename, private_upload):
+    full_text = extract_text(file_path, filename)
+    if not full_text:
+        return
     if private_upload:
         from app.guardrails.frameworks import upload_text
         full_text = upload_text(full_text)
+    return split_chunks(full_text)
 
+
+def split_chunks(full_text):
     with logfire.span("Split document into chunks"):
         # 3. Chunk Text
         if settings.TOKEN_INDEX:

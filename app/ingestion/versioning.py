@@ -10,6 +10,7 @@ import numpy as np
 from fastapi import HTTPException
 
 from app.config import settings
+from app.ingestion.content_hash import normalized_hash
 from app.services import database
 from app.services.retrieval.embedding import embed_texts
 
@@ -94,7 +95,7 @@ def decide(matches, choice):
     return None
 
 
-def register(db, user, name, digest, key, chunks, previous, version_id):
+def register(db, user, name, digest, text_digest, key, chunks, previous, version_id):
     if previous:
         document = previous["document_id"]
         number = previous["version_number"] + 1
@@ -104,32 +105,51 @@ def register(db, user, name, digest, key, chunks, previous, version_id):
                               (user, name)).fetchone()["document_id"]
         number = 1
     db.execute("""INSERT INTO document_versions(version_id,document_id,version_number,
-                  content_hash,raw_key,chunks,profile,uploaded_at,supersedes,staged)
-                  VALUES (%s,%s,%s,%s,%s,%s,%s,now(),%s,%s)""",
-               (version_id, document, number, digest, key, len(chunks), settings.PROFILE,
+                  content_hash,normalized_content_hash,raw_key,chunks,profile,uploaded_at,supersedes,staged)
+                  VALUES (%s,%s,%s,%s,%s,%s,%s,%s,now(),%s,%s)""",
+               (version_id, document, number, digest, text_digest, key, len(chunks), settings.PROFILE,
                 previous["version_id"] if previous else None, bool(previous)))
     return number
 
 
+def find_duplicate(db, user, *, binary=None, normalized=None):
+    duplicate = db.execute("""SELECT c.filename,v.chunks,v.version_number,v.staged
+        FROM document_catalog c JOIN document_versions v USING(document_id)
+        WHERE c.owner_id=%s AND (v.content_hash=%s OR v.normalized_content_hash=%s)
+          AND v.status <> 'failed'
+        ORDER BY v.staged, v.recorded_at DESC LIMIT 1""", (user, binary, normalized)).fetchone()
+    if duplicate:
+        return dict(action="duplicate", name=duplicate["filename"], chunks=duplicate["chunks"],
+                    match="binary" if binary else "normalized",
+                    version=duplicate["version_number"], staged=duplicate["staged"])
+
+
 def classify_upload(db, user, name, digest, path, workspace, choice):
-    from app.ingestion.processor import prepare_chunks, index_chunks
+    from app.guardrails.frameworks import upload_text
+    from app.ingestion.processor import extract_text, split_chunks, index_chunks
 
     # Serialize file decisions for one owner, including simultaneous renamed uploads.
     db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", ("upload:" + str(user),))
-    duplicate = db.execute("""SELECT c.filename,v.chunks,v.version_number,v.staged
-        FROM document_catalog c JOIN document_versions v USING(document_id)
-        WHERE c.owner_id=%s AND v.content_hash=%s AND v.status <> 'failed'
-        ORDER BY v.version_number DESC LIMIT 1""", (user, digest)).fetchone()
+    duplicate = find_duplicate(db, user, binary=digest)
     if duplicate:
-        return dict(action="duplicate", name=duplicate["filename"], chunks=duplicate["chunks"],
-                    version=duplicate["version_number"], staged=duplicate["staged"])
+        return duplicate
+    original = extract_text(str(path), name)
+    if not original:
+        raise HTTPException(422, "No readable text found. Scanned PDFs require OCR.")
+    guarded = upload_text(original)
+    with logfire.span("Check normalized document content"):
+        text_digest = normalized_hash(path, original)
+        if text_digest:
+            duplicate = find_duplicate(db, user, normalized=text_digest)
+            if duplicate:
+                return duplicate
 
     rows = db.execute("""SELECT DISTINCT ON(c.document_id) c.owner_id,c.filename,c.document_id,
         v.version_id,v.version_number,v.raw_key,v.staged
         FROM document_catalog c JOIN document_versions v USING(document_id)
         WHERE c.owner_id=%s AND v.status <> 'failed'
         ORDER BY c.document_id,v.version_number DESC""", (user,)).fetchall()
-    chunks = prepare_chunks(str(path), name, True)
+    chunks = split_chunks(guarded)
     if not chunks:
         raise HTTPException(422, "No readable text found. Scanned PDFs require OCR.")
     with logfire.span("Compare document identity", candidates=len(rows)):
@@ -159,7 +179,7 @@ def classify_upload(db, user, name, digest, path, workspace, choice):
         if count != len(chunks):
             raise ValueError("Incomplete index")
         database.record_upload(db, user, name, count)
-    number = register(db, user, name, digest, key, chunks, previous, version_id)
+    number = register(db, user, name, digest, text_digest, key, chunks, previous, version_id)
     return dict(action="revision" if previous else "new", name=previous["filename"] if previous else name,
                 chunks=len(chunks), version=number, staged=bool(previous))
 

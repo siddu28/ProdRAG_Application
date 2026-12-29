@@ -9,7 +9,36 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 
+from app.ingestion.content_hash import normalized_hash
 from app.ingestion.versioning import decide, evidence, filename_key
+
+
+class ContentTests(unittest.TestCase):
+    def test_prose(self):
+        path = Path("Policy.pdf")
+        digest = normalized_hash(path, "Employees receive 15 days of annual leave.")
+        self.assertEqual(digest, normalized_hash(path, "Employees    receive 15 days\nof annual leave."))
+        for changed in ("Employees receive 25 days of annual leave.",
+                        "Employees receive 15 days of Annual leave.",
+                        "Employees receive 15 days of annual leave!"):
+            self.assertNotEqual(digest, normalized_hash(path, changed))
+        self.assertIsNone(normalized_hash(path, " \n"))
+        self.assertNotEqual(normalized_hash(path, "page one\n\npage two"),
+                            normalized_hash(path, "page one\n\npage three"))
+
+    def test_structured(self):
+        pairs = [
+            ("txt", "if valid:\n  run()", "if valid:\n    run()"),
+            ("txt", "spec:\n  replicas: 2", "spec:\nreplicas: 2"),
+            ("txt", "A  B\n1  2", "A B\n1 2"),
+            ("md", "a  \nb", "a\nb"),
+            ("csv", "A, B", "A,B"),
+            ("html", "<pre>  a</pre>", "<pre>a</pre>"),
+        ]
+        for ext, first, second in pairs:
+            path = Path("doc." + ext)
+            with patch.object(Path, "read_bytes", side_effect=[first.encode(), second.encode()]):
+                self.assertNotEqual(normalized_hash(path, first), normalized_hash(path, second))
 
 
 class MatchTests(unittest.TestCase):
@@ -76,9 +105,17 @@ class UploadTests(unittest.TestCase):
                 original = "Employees receive 15 days of annual paid leave every year."
                 changed = original.replace("15", "20")
                 self.assertEqual(upload(a, "HR_v1.txt", original)["action"], "new")
-                self.assertEqual(upload(a, "copy.txt", original)["action"], "duplicate")
+                self.assertEqual(upload(a, "copy.txt", original)["match"], "binary")
                 self.assertEqual(scan.call_count, 1)
+                with (patch.object(processor, "split_chunks", side_effect=AssertionError),
+                      patch("app.ingestion.versioning.embed_texts", side_effect=AssertionError)):
+                    spaced = original.replace("receive ", "receive   ").replace("days of", "days\nof")
+                    self.assertEqual(upload(a, "renamed.txt", spaced)["match"], "normalized")
+                self.assertEqual(scan.call_count, 2)
                 self.assertEqual(upload(a, "HR_v2.txt", changed)["version"], 2)
+                staged = upload(a, "copy.txt", changed.replace("20", " 20"))
+                self.assertTrue(staged["staged"])
+                self.assertEqual(staged["match"], "normalized")
                 self.assertTrue(upload(a, "HR_v2.txt", changed + " Details follow.")["staged"])
                 self.assertEqual(client.upsert.call_count, 1)
                 similar = changed + " Details follow. See HR."
@@ -90,10 +127,18 @@ class UploadTests(unittest.TestCase):
                 self.assertEqual(upload(a, "Other.txt", similar + " Check.", "separate")["action"], "new")
                 with self.assertRaises(HTTPException):
                     upload(b, "Private.txt", similar, match["target"])
-                self.assertEqual(upload(b, "HR_v1.txt", original)["action"], "new")
+                self.assertEqual(upload(b, "HR_v1.txt", original.replace("15", "  15"))["action"], "new")
                 self.assertEqual(client.upsert.call_count, 3)
                 self.assertEqual(db.execute("SELECT count(*) FROM documents").fetchone()["count"], 3)
                 self.assertEqual(db.execute("""SELECT count(*) FROM document_versions
                     WHERE staged AND supersedes IS NOT NULL""").fetchone()["count"], 3)
                 self.assertEqual(len(list(Path("storage/staged/raw").rglob("*.txt"))), 3)
+                from app.ingestion.content_hash import backfill
+                db.execute("UPDATE document_versions SET normalized_content_hash=NULL")
+                self.assertEqual(backfill(db), (6, 6))
+                self.assertEqual(backfill(db), (0, 0))
+                self.assertEqual(upload(a, "again.txt", spaced)["match"], "normalized")
+                scan.side_effect = lambda _: "Employee <NAME> receives 10 days."
+                self.assertEqual(upload(b, "notes.txt", "Employee Alice receives 10 days.", "separate")["action"], "new")
+                self.assertEqual(upload(b, "notes.txt", "Employee Barry receives 10 days.")["action"], "revision")
 

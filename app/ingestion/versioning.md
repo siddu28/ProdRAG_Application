@@ -77,6 +77,7 @@ The local BGE upload endpoint now takes an account-scoped PostgreSQL transaction
 | Signal | Outcome |
 |---|---|
 | Full SHA-256 matches an existing nonfailed version | Return the existing version even under another filename. Skip parsing, embeddings, indexing and cache invalidation. |
+| Same normalized content hash within the same account and format | After extraction and privacy checks, skip splitting, embeddings, indexing and cache invalidation. |
 | Single clear match by identical filename, explicit document or policy ID, or a higher numeric version suffix with the same normalized stem | Add a pending revision linked to the prior record. |
 | Multiple candidates, conflicting IDs on a matching name, older suffix, similar filename, matching title or high semantic similarity | Ask the user to choose a revision target or a separate upload. A separate document needs its own filename. |
 | No match | Index normally, register a baseline and invalidate the owner's answer cache. |
@@ -100,5 +101,33 @@ ORDER BY c.filename, v.version_number;
 ```
 
 **Try it** with a new HR_v1.txt, a byte-for-byte renamed copy, then HR_v2.txt with a changed sentence. Expect one indexed document, one skipped duplicate and a staged second version. Upload the revised text with another small edit under an unrelated name to test the review prompt. A precise way to trigger review is to use the same explicit Title line in both files with distinct filenames and different bodies.
+
+## Phase 2.1 · Normalized content hashing
+
+Each version has two separate fingerprints in PostgreSQL. The existing content_hash covers all original bytes. The new normalized_content_hash covers the complete canonical text, including a policy version, format and normalization mode in its SHA-256 input. Both are per document version. The three-chunk BGE sample is used only after both checks miss.
+
+For private BGE uploads the server first checks file bytes within the authenticated account. On a miss, it extracts text and runs the existing privacy and safety checks. It fingerprints original text before masking can make distinct values look identical. Only guarded text reaches the splitter and embedding model. No canonical text is persisted by this check. A duplicate response identifies the match as binary or normalized, including when the matching version is staged.
+
+For ordinary prose in TXT, PDF, DOCX and PPTX, Unicode NFC and whitespace folding make repeated blanks and line wrapping equivalent. Case, punctuation and numbers remain significant. The conservative structure detector keeps literal text for suspected code, indentation and tables. Markdown, CSV and HTML retain source whitespace. Text files use strict UTF-8 with optional BOM and normalized line endings. Invalid UTF-8 skips the text hash. Comparisons stay within a file extension.
+
+This is a text-only heuristic. Extraction may miss images, annotations, fonts and layout changes. Formatting-sensitive content can trigger review or a pending revision even for small edits. Preserve originals separately if visual differences matter.
+
+### Backfill
+
+Run after seeding an older catalog. This command verifies the binary hash of every missing nonfailed version against its raw file, including staged originals, and fills only missing normalized hashes in one transaction. No Qdrant or cache writes occur. If the originals have drifted, resolve the mismatch before retrying.
+
+```powershell
+$env:LOCAL_RAG = 'true'
+.\.venv-local\Scripts\python.exe -m app.ingestion.content_hash
+```
+
+To check coverage without exposing individual hashes, run
+
+```sql
+SELECT count(*) AS versions, count(normalized_content_hash) AS fingerprinted
+FROM document_versions WHERE status <> 'failed';
+```
+
+Try uploading a sentence in a TXT file, then a renamed copy with an extra space between words. Expect a normalized duplicate. Change 15 to 25 under the original name and expect a pending revision.
 
 Phase 3 will handle version-aware indexing and publication. Until then, questions still use the original indexed content.
