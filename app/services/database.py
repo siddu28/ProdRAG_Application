@@ -60,6 +60,7 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS memory_version bigint NOT NULL DEFAUL
 ALTER TABLE users ADD COLUMN IF NOT EXISTS auto_memory boolean NOT NULL DEFAULT true;
 ALTER TABLE user_memories ADD COLUMN IF NOT EXISTS automatic boolean NOT NULL DEFAULT false;
 ALTER TABLE user_memories ADD COLUMN IF NOT EXISTS preference_key text;
+ALTER TABLE user_memories ADD COLUMN IF NOT EXISTS episode_data jsonb;
 CREATE UNIQUE INDEX IF NOT EXISTS automatic_preferences ON user_memories(user_id, preference_key)
     WHERE preference_key IS NOT NULL;
 CREATE TABLE IF NOT EXISTS documents (
@@ -122,9 +123,10 @@ def record(db, thread, question, result):
     db.execute("""UPDATE conversations SET updated_at=now(),
                title=CASE WHEN NOT EXISTS (SELECT 1 FROM messages WHERE conversation_id=%s)
                THEN left(%s, 80) ELSE title END WHERE id=%s""", (thread, question, thread))
-    db.execute("""INSERT INTO messages(conversation_id,role,content,metadata)
-               VALUES (%s,'user',%s,'{}'),(%s,'assistant',%s,%s)""",
+    rows = db.execute("""INSERT INTO messages(conversation_id,role,content,metadata)
+               VALUES (%s,'user',%s,'{}'),(%s,'assistant',%s,%s) RETURNING id,role""",
                (thread, question, thread, result["answer"], Jsonb(meta)))
+    return next(row["id"] for row in rows if row["role"] == "user")
 
 
 def uploaded(user_id, name, count):

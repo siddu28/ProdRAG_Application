@@ -135,10 +135,15 @@ def process_file(file_path: str, filename: str, source_type: str, workspace: str
                     ))
                 
                 with logfire.span("Upsert vectors into Qdrant"):
-                    qdrant_client.upsert(
-                        collection_name=settings.QDRANT_COLLECTION,
-                        points=points
-                    )
+                    if settings.HYBRID:
+                        from app.services.retrieval.hybrid import named_points
+                        with logfire.span("Encode BM25 passages", chunks=len(points)):
+                            named = named_points(points)
+                        # Keep new uploads available on the dense rollback path.
+                        qdrant_client.upsert(settings.DENSE_COLLECTION, points=points, wait=True)
+                        qdrant_client.upsert(settings.HYBRID_COLLECTION, points=named, wait=True)
+                    else:
+                        qdrant_client.upsert(collection_name=settings.QDRANT_COLLECTION, points=points)
                 logfire.info(f"Indexed {len(points)} points to Qdrant")
                 return len(points)
 
@@ -154,6 +159,8 @@ def run_universal_ingestion(base_dir: str, explicit_source_type: str = None, wip
     If it has no subfolders, uses the explicit_source_type or infers from the folder name.
     """
     with logfire.span("Universal Ingestion Started", base_directory=base_dir):
+        if settings.HYBRID and (wipe or not qdrant_client.collection_exists(settings.HYBRID_COLLECTION)):
+            raise RuntimeError("Stage the hybrid collection from the dense profile before ingesting.")
         # Handle Collection Wipe
         if wipe:
             with logfire.span("Wiping Collection"):

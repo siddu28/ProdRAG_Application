@@ -53,13 +53,29 @@ def search_and_rank(query, state, progress, on_score=None):
                 check.set_attribute("excluded", len(raw_results) - len(safe))
                 raw_results = safe
         if raw_results:
-            progress(f"Found {len(raw_results)} chunks. Ranking by relevance")
+            progress(f"Found {len(raw_results)} screened candidates")
         else:
             progress("No matching chunks found")
         logfire.info(f"Retrieved {len(raw_results)} candidates from Vector DB")
         
         doc_contents = [f"{doc['source']}\n{doc['content']}" for doc in raw_results]
         
+        if settings.HYBRID:
+            mode = settings.RERANK_MODE
+            skip = mode == "off" or (mode == "selective" and not (raw_results and raw_results[0]["disagree"]))
+            # Fusion scores and MiniLM logits are not calibrated TinyBERT confidence.
+            # Leave on_score unset so the responder requests a grounding check.
+            with logfire.span("Hybrid ranking decision", mode=mode, skipped=skip,
+                              candidates=len(doc_contents)):
+                if skip or not doc_contents:
+                    progress("Using retrieval order without reranking")
+                    return doc_contents[:settings.FINAL_K]
+                if mode in ("mini", "selective"):
+                    from app.services.retrieval.ranking_service import rerank_mini
+                    progress("Reranking with MiniLM")
+                    return rerank_mini(query, doc_contents[:20], settings.FINAL_K)
+                doc_contents = doc_contents[:20]
+        progress("Reranking with FlashRank")
         with logfire.span("Semantic Reranking", candidates=len(doc_contents)) as span:
             reranked_contents = rerank_documents(query, doc_contents, top_n=settings.FINAL_K, on_score=on_score)
             span.message = f"Semantic Reranking · {len(doc_contents)} candidates → {len(reranked_contents)} chunks"

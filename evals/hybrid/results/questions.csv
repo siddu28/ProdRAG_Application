@@ -1,0 +1,421 @@
+id,category,question,stage,k,answerable,recall,precision,hit,mrr,ndcg,evidence_coverage,complete
+1,factual,"Which component persists Kubernetes cluster state, and what type of store does it provide?",dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+1,factual,"Which component persists Kubernetes cluster state, and what type of store does it provide?",dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+1,factual,"Which component persists Kubernetes cluster state, and what type of store does it provide?",dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+1,factual,"Which component persists Kubernetes cluster state, and what type of store does it provide?",flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+1,factual,"Which component persists Kubernetes cluster state, and what type of store does it provide?",flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+1,factual,"Which component persists Kubernetes cluster state, and what type of store does it provide?",flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+2,explanation,Why is the Kubernetes API server described as the cluster gatekeeper?,dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+2,explanation,Why is the Kubernetes API server described as the cluster gatekeeper?,dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+2,explanation,Why is the Kubernetes API server described as the cluster gatekeeper?,dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+2,explanation,Why is the Kubernetes API server described as the cluster gatekeeper?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+2,explanation,Why is the Kubernetes API server described as the cluster gatekeeper?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+2,explanation,Why is the Kubernetes API server described as the cluster gatekeeper?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+3,comparison,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+3,comparison,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+3,comparison,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+3,comparison,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+3,comparison,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+3,comparison,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+4,troubleshooting,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,dense,5,True,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+4,troubleshooting,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,dense,10,True,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+4,troubleshooting,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,dense,30,True,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+4,troubleshooting,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,flashrank,5,True,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+4,troubleshooting,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,flashrank,10,True,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+4,troubleshooting,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,flashrank,30,True,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+5,boundary,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+5,boundary,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+5,boundary,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+5,boundary,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+5,boundary,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+5,boundary,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+7,paraphrase,How should I address a service by its full internal DNS name in the architecture example?,dense,5,True,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+7,paraphrase,How should I address a service by its full internal DNS name in the architecture example?,dense,10,True,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+7,paraphrase,How should I address a service by its full internal DNS name in the architecture example?,dense,30,True,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+7,paraphrase,How should I address a service by its full internal DNS name in the architecture example?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+7,paraphrase,How should I address a service by its full internal DNS name in the architecture example?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+7,paraphrase,How should I address a service by its full internal DNS name in the architecture example?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+8,explanation,Why can containers in one Kubernetes Pod communicate over localhost?,dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+8,explanation,Why can containers in one Kubernetes Pod communicate over localhost?,dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+8,explanation,Why can containers in one Kubernetes Pod communicate over localhost?,dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+8,explanation,Why can containers in one Kubernetes Pod communicate over localhost?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+8,explanation,Why can containers in one Kubernetes Pod communicate over localhost?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+8,explanation,Why can containers in one Kubernetes Pod communicate over localhost?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+10,comparison,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,dense,5,True,0.5,0.2,1.0,0.2,0.23719771276929622,1.0,1.0
+10,comparison,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,dense,10,True,0.5,0.1,1.0,0.2,0.23719771276929622,1.0,1.0
+10,comparison,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,dense,30,True,1.0,0.06666666666666667,1.0,0.2,0.4028934785345258,1.0,1.0
+10,comparison,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,flashrank,5,True,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+10,comparison,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,flashrank,10,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+10,comparison,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,flashrank,30,True,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+11,troubleshooting,Why can't I edit a Job's Pod template after creating the Job?,dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+11,troubleshooting,Why can't I edit a Job's Pod template after creating the Job?,dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+11,troubleshooting,Why can't I edit a Job's Pod template after creating the Job?,dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+11,troubleshooting,Why can't I edit a Job's Pod template after creating the Job?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+11,troubleshooting,Why can't I edit a Job's Pod template after creating the Job?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+11,troubleshooting,Why can't I edit a Job's Pod template after creating the Job?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+12,comparison,What do completions and parallelism control in a Kubernetes Job?,dense,5,True,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+12,comparison,What do completions and parallelism control in a Kubernetes Job?,dense,10,True,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+12,comparison,What do completions and parallelism control in a Kubernetes Job?,dense,30,True,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+12,comparison,What do completions and parallelism control in a Kubernetes Job?,flashrank,5,True,1.0,0.2,1.0,0.25,0.43067655807339306,1.0,1.0
+12,comparison,What do completions and parallelism control in a Kubernetes Job?,flashrank,10,True,1.0,0.1,1.0,0.25,0.43067655807339306,1.0,1.0
+12,comparison,What do completions and parallelism control in a Kubernetes Job?,flashrank,30,True,1.0,0.03333333333333333,1.0,0.25,0.43067655807339306,1.0,1.0
+13,factual,When does the CronJob guide say @weekly and @monthly fire?,dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+13,factual,When does the CronJob guide say @weekly and @monthly fire?,dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+13,factual,When does the CronJob guide say @weekly and @monthly fire?,dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+13,factual,When does the CronJob guide say @weekly and @monthly fire?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+13,factual,When does the CronJob guide say @weekly and @monthly fire?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+13,factual,When does the CronJob guide say @weekly and @monthly fire?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+17,factual,Which stable API group and version is used for the Kubernetes Job in the guide?,dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+17,factual,Which stable API group and version is used for the Kubernetes Job in the guide?,dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+17,factual,Which stable API group and version is used for the Kubernetes Job in the guide?,dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+17,factual,Which stable API group and version is used for the Kubernetes Job in the guide?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+17,factual,Which stable API group and version is used for the Kubernetes Job in the guide?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+17,factual,Which stable API group and version is used for the Kubernetes Job in the guide?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+18,troubleshooting,Why is Always an invalid restart policy for a Job Pod?,dense,5,True,0.5,0.2,1.0,1.0,0.6131471927654584,1.0,1.0
+18,troubleshooting,Why is Always an invalid restart policy for a Job Pod?,dense,10,True,0.5,0.1,1.0,1.0,0.6131471927654584,1.0,1.0
+18,troubleshooting,Why is Always an invalid restart policy for a Job Pod?,dense,30,True,1.0,0.06666666666666667,1.0,1.0,0.766433990956823,1.0,1.0
+18,troubleshooting,Why is Always an invalid restart policy for a Job Pod?,flashrank,5,True,0.5,0.2,1.0,1.0,0.6131471927654584,1.0,1.0
+18,troubleshooting,Why is Always an invalid restart policy for a Job Pod?,flashrank,10,True,1.0,0.2,1.0,1.0,0.8315546295836225,1.0,1.0
+18,troubleshooting,Why is Always an invalid restart policy for a Job Pod?,flashrank,30,True,1.0,0.06666666666666667,1.0,1.0,0.8315546295836225,1.0,1.0
+19,boundary,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,dense,5,True,1.0,0.4,1.0,1.0,0.9197207891481876,1.0,1.0
+19,boundary,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,dense,10,True,1.0,0.2,1.0,1.0,0.9197207891481876,1.0,1.0
+19,boundary,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,dense,30,True,1.0,0.06666666666666667,1.0,1.0,0.9197207891481876,1.0,1.0
+19,boundary,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,flashrank,5,True,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+19,boundary,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,flashrank,10,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+19,boundary,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,flashrank,30,True,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+20,comparison,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",dense,5,True,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+20,comparison,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",dense,10,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+20,comparison,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",dense,30,True,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+20,comparison,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",flashrank,5,True,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+20,comparison,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",flashrank,10,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+20,comparison,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",flashrank,30,True,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+21,troubleshooting,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+21,troubleshooting,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+21,troubleshooting,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+21,troubleshooting,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+21,troubleshooting,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+21,troubleshooting,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+22,factual,Which four SDK languages are listed in the Databricks tools comparison?,dense,5,True,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+22,factual,Which four SDK languages are listed in the Databricks tools comparison?,dense,10,True,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+22,factual,Which four SDK languages are listed in the Databricks tools comparison?,dense,30,True,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+22,factual,Which four SDK languages are listed in the Databricks tools comparison?,flashrank,5,True,1.0,0.2,1.0,0.3333333333333333,0.5,1.0,1.0
+22,factual,Which four SDK languages are listed in the Databricks tools comparison?,flashrank,10,True,1.0,0.1,1.0,0.3333333333333333,0.5,1.0,1.0
+22,factual,Which four SDK languages are listed in the Databricks tools comparison?,flashrank,30,True,1.0,0.03333333333333333,1.0,0.3333333333333333,0.5,1.0,1.0
+23,factual,"What command prints details for a single Databricks job, and in what format?",dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+23,factual,"What command prints details for a single Databricks job, and in what format?",dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+23,factual,"What command prints details for a single Databricks job, and in what format?",dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+23,factual,"What command prints details for a single Databricks job, and in what format?",flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+23,factual,"What command prints details for a single Databricks job, and in what format?",flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+23,factual,"What command prints details for a single Databricks job, and in what format?",flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+24,explanation,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+24,explanation,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+24,explanation,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+24,explanation,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+24,explanation,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+24,explanation,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+25,multi_hop,How can I create a Databricks job from a JSON file and later remove it from the CLI?,dense,5,True,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+25,multi_hop,How can I create a Databricks job from a JSON file and later remove it from the CLI?,dense,10,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+25,multi_hop,How can I create a Databricks job from a JSON file and later remove it from the CLI?,dense,30,True,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+25,multi_hop,How can I create a Databricks job from a JSON file and later remove it from the CLI?,flashrank,5,True,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+25,multi_hop,How can I create a Databricks job from a JSON file and later remove it from the CLI?,flashrank,10,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+25,multi_hop,How can I create a Databricks job from a JSON file and later remove it from the CLI?,flashrank,30,True,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+28,factual,How does the monitoring lab start Minikube with Docker?,dense,5,True,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+28,factual,How does the monitoring lab start Minikube with Docker?,dense,10,True,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+28,factual,How does the monitoring lab start Minikube with Docker?,dense,30,True,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+28,factual,How does the monitoring lab start Minikube with Docker?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+28,factual,How does the monitoring lab start Minikube with Docker?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+28,factual,How does the monitoring lab start Minikube with Docker?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+29,boundary,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",dense,5,True,0.5,0.2,1.0,1.0,0.6131471927654584,1.0,1.0
+29,boundary,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",dense,10,True,1.0,0.2,1.0,1.0,0.7903864795495061,1.0,1.0
+29,boundary,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",dense,30,True,1.0,0.06666666666666667,1.0,1.0,0.7903864795495061,1.0,1.0
+29,boundary,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",flashrank,5,True,1.0,0.4,1.0,1.0,0.8772153153380493,1.0,1.0
+29,boundary,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",flashrank,10,True,1.0,0.2,1.0,1.0,0.8772153153380493,1.0,1.0
+29,boundary,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",flashrank,30,True,1.0,0.06666666666666667,1.0,1.0,0.8772153153380493,1.0,1.0
+30,explanation,What does the hello-job container execute and which image does it use?,dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+30,explanation,What does the hello-job container execute and which image does it use?,dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+30,explanation,What does the hello-job container execute and which image does it use?,dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+30,explanation,What does the hello-job container execute and which image does it use?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+30,explanation,What does the hello-job container execute and which image does it use?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+30,explanation,What does the hello-job container execute and which image does it use?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+31,troubleshooting,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",dense,5,True,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+31,troubleshooting,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",dense,10,True,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+31,troubleshooting,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",dense,30,True,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+31,troubleshooting,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",flashrank,5,True,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+31,troubleshooting,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",flashrank,10,True,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+31,troubleshooting,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",flashrank,30,True,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+32,comparison,How should I interpret DURATION compared with AGE in the Jobs listing?,dense,5,True,1.0,0.2,1.0,0.3333333333333333,0.5,1.0,1.0
+32,comparison,How should I interpret DURATION compared with AGE in the Jobs listing?,dense,10,True,1.0,0.1,1.0,0.3333333333333333,0.5,1.0,1.0
+32,comparison,How should I interpret DURATION compared with AGE in the Jobs listing?,dense,30,True,1.0,0.03333333333333333,1.0,0.3333333333333333,0.5,1.0,1.0
+32,comparison,How should I interpret DURATION compared with AGE in the Jobs listing?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+32,comparison,How should I interpret DURATION compared with AGE in the Jobs listing?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+32,comparison,How should I interpret DURATION compared with AGE in the Jobs listing?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+34,troubleshooting,How do I identify an errored Pod belonging to failed-job and read its logs?,dense,5,True,1.0,0.2,1.0,0.25,0.43067655807339306,1.0,1.0
+34,troubleshooting,How do I identify an errored Pod belonging to failed-job and read its logs?,dense,10,True,1.0,0.1,1.0,0.25,0.43067655807339306,1.0,1.0
+34,troubleshooting,How do I identify an errored Pod belonging to failed-job and read its logs?,dense,30,True,1.0,0.03333333333333333,1.0,0.25,0.43067655807339306,1.0,1.0
+34,troubleshooting,How do I identify an errored Pod belonging to failed-job and read its logs?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+34,troubleshooting,How do I identify an errored Pod belonging to failed-job and read its logs?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+34,troubleshooting,How do I identify an errored Pod belonging to failed-job and read its logs?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+35,paraphrase,How can I watch a long-running Pod's output as it arrives?,dense,5,True,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+35,paraphrase,How can I watch a long-running Pod's output as it arrives?,dense,10,True,0.5,0.1,1.0,0.125,0.19342640361727081,0.5353535353535354,0.0
+35,paraphrase,How can I watch a long-running Pod's output as it arrives?,dense,30,True,0.5,0.03333333333333333,1.0,0.125,0.19342640361727081,0.5353535353535354,0.0
+35,paraphrase,How can I watch a long-running Pod's output as it arrives?,flashrank,5,True,0.5,0.2,1.0,1.0,0.6131471927654584,0.5353535353535354,0.0
+35,paraphrase,How can I watch a long-running Pod's output as it arrives?,flashrank,10,True,0.5,0.1,1.0,1.0,0.6131471927654584,0.5353535353535354,0.0
+35,paraphrase,How can I watch a long-running Pod's output as it arrives?,flashrank,30,True,0.5,0.03333333333333333,1.0,1.0,0.6131471927654584,0.5353535353535354,0.0
+36,multi_hop,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",dense,5,True,0.6666666666666666,0.4,1.0,1.0,0.7039180890341347,1.0,1.0
+36,multi_hop,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",dense,10,True,0.6666666666666666,0.2,1.0,1.0,0.7039180890341347,1.0,1.0
+36,multi_hop,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",dense,30,True,1.0,0.1,1.0,1.0,0.8307351058665282,1.0,1.0
+36,multi_hop,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",flashrank,5,True,1.0,0.6,1.0,1.0,0.9674679834891693,1.0,1.0
+36,multi_hop,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",flashrank,10,True,1.0,0.3,1.0,1.0,0.9674679834891693,1.0,1.0
+36,multi_hop,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",flashrank,30,True,1.0,0.1,1.0,1.0,0.9674679834891693,1.0,1.0
+37,factual,Which prerequisites does the parallel work queue tutorial list?,dense,5,True,0.5,0.2,1.0,0.2,0.23719771276929622,0.46153846153846156,0.0
+37,factual,Which prerequisites does the parallel work queue tutorial list?,dense,10,True,0.5,0.1,1.0,0.2,0.23719771276929622,0.46153846153846156,0.0
+37,factual,Which prerequisites does the parallel work queue tutorial list?,dense,30,True,1.0,0.06666666666666667,1.0,0.2,0.39824053785850433,1.0,1.0
+37,factual,Which prerequisites does the parallel work queue tutorial list?,flashrank,5,True,1.0,0.4,1.0,0.3333333333333333,0.5437713091520254,1.0,1.0
+37,factual,Which prerequisites does the parallel work queue tutorial list?,flashrank,10,True,1.0,0.2,1.0,0.3333333333333333,0.5437713091520254,1.0,1.0
+37,factual,Which prerequisites does the parallel work queue tutorial list?,flashrank,30,True,1.0,0.06666666666666667,1.0,0.3333333333333333,0.5437713091520254,1.0,1.0
+38,troubleshooting,Which manifests start Redis and expose it for the work queue example?,dense,5,True,1.0,0.4,1.0,1.0,0.8503449055347546,1.0,1.0
+38,troubleshooting,Which manifests start Redis and expose it for the work queue example?,dense,10,True,1.0,0.2,1.0,1.0,0.8503449055347546,1.0,1.0
+38,troubleshooting,Which manifests start Redis and expose it for the work queue example?,dense,30,True,1.0,0.06666666666666667,1.0,1.0,0.8503449055347546,1.0,1.0
+38,troubleshooting,Which manifests start Redis and expose it for the work queue example?,flashrank,5,True,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+38,troubleshooting,Which manifests start Redis and expose it for the work queue example?,flashrank,10,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+38,troubleshooting,Which manifests start Redis and expose it for the work queue example?,flashrank,30,True,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+39,multi_hop,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",dense,5,True,1.0,0.4,1.0,1.0,0.8772153153380493,1.0,1.0
+39,multi_hop,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",dense,10,True,1.0,0.2,1.0,1.0,0.8772153153380493,1.0,1.0
+39,multi_hop,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",dense,30,True,1.0,0.06666666666666667,1.0,1.0,0.8772153153380493,1.0,1.0
+39,multi_hop,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",flashrank,5,True,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+39,multi_hop,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",flashrank,10,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+39,multi_hop,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",flashrank,30,True,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+43,multi_hop,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",dense,5,True,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+43,multi_hop,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",dense,10,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+43,multi_hop,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",dense,30,True,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+43,multi_hop,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",flashrank,5,True,1.0,0.4,1.0,1.0,0.8772153153380493,1.0,1.0
+43,multi_hop,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",flashrank,10,True,1.0,0.2,1.0,1.0,0.8772153153380493,1.0,1.0
+43,multi_hop,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",flashrank,30,True,1.0,0.06666666666666667,1.0,1.0,0.8772153153380493,1.0,1.0
+45,paraphrase,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",dense,5,True,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+45,paraphrase,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",dense,10,True,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+45,paraphrase,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",dense,30,True,1.0,0.03333333333333333,1.0,0.041666666666666664,0.21533827903669653,1.0,1.0
+45,paraphrase,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",flashrank,5,True,1.0,0.2,1.0,0.25,0.43067655807339306,1.0,1.0
+45,paraphrase,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",flashrank,10,True,1.0,0.1,1.0,0.25,0.43067655807339306,1.0,1.0
+45,paraphrase,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",flashrank,30,True,1.0,0.03333333333333333,1.0,0.25,0.43067655807339306,1.0,1.0
+46,comparison,What is the difference between Kubernetes HPA and VPA?,dense,5,True,0.3333333333333333,0.2,1.0,0.3333333333333333,0.23463936301137822,0.11077844311377245,0.0
+46,comparison,What is the difference between Kubernetes HPA and VPA?,dense,10,True,1.0,0.3,1.0,0.3333333333333333,0.5498407734605132,1.0,1.0
+46,comparison,What is the difference between Kubernetes HPA and VPA?,dense,30,True,1.0,0.1,1.0,0.3333333333333333,0.5498407734605132,1.0,1.0
+46,comparison,What is the difference between Kubernetes HPA and VPA?,flashrank,5,True,0.6666666666666666,0.4,1.0,0.25,0.38364913903790027,0.6107784431137725,0.0
+46,comparison,What is the difference between Kubernetes HPA and VPA?,flashrank,10,True,0.6666666666666666,0.2,1.0,0.25,0.38364913903790027,0.6107784431137725,0.0
+46,comparison,What is the difference between Kubernetes HPA and VPA?,flashrank,30,True,1.0,0.1,1.0,0.25,0.5069049782306237,1.0,1.0
+47,factual,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+47,factual,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+47,factual,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+47,factual,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+47,factual,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+47,factual,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+48,troubleshooting,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+48,troubleshooting,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+48,troubleshooting,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+48,troubleshooting,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+48,troubleshooting,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+48,troubleshooting,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+49,explanation,How does HPA respond when observed metrics move above or below configured thresholds?,dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+49,explanation,How does HPA respond when observed metrics move above or below configured thresholds?,dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+49,explanation,How does HPA respond when observed metrics move above or below configured thresholds?,dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+49,explanation,How does HPA respond when observed metrics move above or below configured thresholds?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+49,explanation,How does HPA respond when observed metrics move above or below configured thresholds?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+49,explanation,How does HPA respond when observed metrics move above or below configured thresholds?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+50,factual,What replica range and CPU utilization target does the hpa-deploy example specify?,dense,5,True,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+50,factual,What replica range and CPU utilization target does the hpa-deploy example specify?,dense,10,True,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+50,factual,What replica range and CPU utilization target does the hpa-deploy example specify?,dense,30,True,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+50,factual,What replica range and CPU utilization target does the hpa-deploy example specify?,flashrank,5,True,1.0,0.2,1.0,0.25,0.43067655807339306,1.0,1.0
+50,factual,What replica range and CPU utilization target does the hpa-deploy example specify?,flashrank,10,True,1.0,0.1,1.0,0.25,0.43067655807339306,1.0,1.0
+50,factual,What replica range and CPU utilization target does the hpa-deploy example specify?,flashrank,30,True,1.0,0.03333333333333333,1.0,0.25,0.43067655807339306,1.0,1.0
+51,boundary,What steps does VPA take from monitoring usage to applying changes?,dense,5,True,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+51,boundary,What steps does VPA take from monitoring usage to applying changes?,dense,10,True,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+51,boundary,What steps does VPA take from monitoring usage to applying changes?,dense,30,True,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+51,boundary,What steps does VPA take from monitoring usage to applying changes?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+51,boundary,What steps does VPA take from monitoring usage to applying changes?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+51,boundary,What steps does VPA take from monitoring usage to applying changes?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+55,factual,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,dense,5,True,1.0,0.2,1.0,0.25,0.43067655807339306,1.0,1.0
+55,factual,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,dense,10,True,1.0,0.1,1.0,0.25,0.43067655807339306,1.0,1.0
+55,factual,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,dense,30,True,1.0,0.03333333333333333,1.0,0.25,0.43067655807339306,1.0,1.0
+55,factual,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+55,factual,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+55,factual,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+56,explanation,How does the four-level IA-32e page walk select entries for a 4-KByte page?,dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+56,explanation,How does the four-level IA-32e page walk select entries for a 4-KByte page?,dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+56,explanation,How does the four-level IA-32e page walk select entries for a 4-KByte page?,dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+56,explanation,How does the four-level IA-32e page walk select entries for a 4-KByte page?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+56,explanation,How does the four-level IA-32e page walk select entries for a 4-KByte page?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+56,explanation,How does the four-level IA-32e page walk select entries for a 4-KByte page?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+57,paraphrase,"If the four-level translation stops one or two levels early, what larger page sizes can result?",dense,5,True,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+57,paraphrase,"If the four-level translation stops one or two levels early, what larger page sizes can result?",dense,10,True,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+57,paraphrase,"If the four-level translation stops one or two levels early, what larger page sizes can result?",dense,30,True,1.0,0.03333333333333333,1.0,0.05,0.227670248696953,1.0,1.0
+57,paraphrase,"If the four-level translation stops one or two levels early, what larger page sizes can result?",flashrank,5,True,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+57,paraphrase,"If the four-level translation stops one or two levels early, what larger page sizes can result?",flashrank,10,True,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+57,paraphrase,"If the four-level translation stops one or two levels early, what larger page sizes can result?",flashrank,30,True,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+58,multi_hop,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",dense,5,True,0.6666666666666666,0.4,1.0,1.0,0.7653606369886217,0.6153846153846154,0.0
+58,multi_hop,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",dense,10,True,0.6666666666666666,0.2,1.0,1.0,0.7653606369886217,0.6153846153846154,0.0
+58,multi_hop,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",dense,30,True,1.0,0.1,1.0,1.0,0.8801699317146395,1.0,1.0
+58,multi_hop,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",flashrank,5,True,0.6666666666666666,0.4,1.0,0.3333333333333333,0.41618115554873086,1.0,1.0
+58,multi_hop,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",flashrank,10,True,0.6666666666666666,0.2,1.0,0.3333333333333333,0.41618115554873086,1.0,1.0
+58,multi_hop,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",flashrank,30,True,1.0,0.1,1.0,0.3333333333333333,0.5309904502747488,1.0,1.0
+62,factual,How large a linear address space can five-level paging access at one time according to Intel?,dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+62,factual,How large a linear address space can five-level paging access at one time according to Intel?,dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+62,factual,How large a linear address space can five-level paging access at one time according to Intel?,dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+62,factual,How large a linear address space can five-level paging access at one time according to Intel?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+62,factual,How large a linear address space can five-level paging access at one time according to Intel?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+62,factual,How large a linear address space can five-level paging access at one time according to Intel?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+63,explanation,Why can access to coherent remote memory on a NUMA machine still take longer?,dense,5,True,0.5,0.2,1.0,1.0,0.6131471927654584,1.0,1.0
+63,explanation,Why can access to coherent remote memory on a NUMA machine still take longer?,dense,10,True,0.5,0.1,1.0,1.0,0.6131471927654584,1.0,1.0
+63,explanation,Why can access to coherent remote memory on a NUMA machine still take longer?,dense,30,True,1.0,0.06666666666666667,1.0,1.0,0.778842958530688,1.0,1.0
+63,explanation,Why can access to coherent remote memory on a NUMA machine still take longer?,flashrank,5,True,1.0,0.4,1.0,1.0,0.9197207891481876,1.0,1.0
+63,explanation,Why can access to coherent remote memory on a NUMA machine still take longer?,flashrank,10,True,1.0,0.2,1.0,1.0,0.9197207891481876,1.0,1.0
+63,explanation,Why can access to coherent remote memory on a NUMA machine still take longer?,flashrank,30,True,1.0,0.06666666666666667,1.0,1.0,0.9197207891481876,1.0,1.0
+64,boundary,How can interleaving help a large streaming memory access on a NUMA system?,dense,5,True,1.0,0.2,1.0,0.3333333333333333,0.5,1.0,1.0
+64,boundary,How can interleaving help a large streaming memory access on a NUMA system?,dense,10,True,1.0,0.1,1.0,0.3333333333333333,0.5,1.0,1.0
+64,boundary,How can interleaving help a large streaming memory access on a NUMA system?,dense,30,True,1.0,0.03333333333333333,1.0,0.3333333333333333,0.5,1.0,1.0
+64,boundary,How can interleaving help a large streaming memory access on a NUMA system?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+64,boundary,How can interleaving help a large streaming memory access on a NUMA system?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+64,boundary,How can interleaving help a large streaming memory access on a NUMA system?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+65,troubleshooting,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+65,troubleshooting,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+65,troubleshooting,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+65,troubleshooting,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+65,troubleshooting,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+65,troubleshooting,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+68,comparison,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+68,comparison,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+68,comparison,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+68,comparison,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+68,comparison,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+68,comparison,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+70,explanation,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+70,explanation,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+70,explanation,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+70,explanation,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+70,explanation,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+70,explanation,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+71,factual,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,dense,5,True,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+71,factual,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,dense,10,True,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+71,factual,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,dense,30,True,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+71,factual,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+71,factual,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+71,factual,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+73,boundary,What table and strict spending cutoff appear in the store owner's sample customer query?,dense,5,True,1.0,0.2,1.0,0.25,0.43067655807339306,1.0,1.0
+73,boundary,What table and strict spending cutoff appear in the store owner's sample customer query?,dense,10,True,1.0,0.1,1.0,0.25,0.43067655807339306,1.0,1.0
+73,boundary,What table and strict spending cutoff appear in the store owner's sample customer query?,dense,30,True,1.0,0.03333333333333333,1.0,0.25,0.43067655807339306,1.0,1.0
+73,boundary,What table and strict spending cutoff appear in the store owner's sample customer query?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+73,boundary,What table and strict spending cutoff appear in the store owner's sample customer query?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+73,boundary,What table and strict spending cutoff appear in the store owner's sample customer query?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+74,troubleshooting,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,dense,5,True,0.5,0.2,1.0,1.0,0.6131471927654584,0.7429245283018868,0.0
+74,troubleshooting,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,dense,10,True,0.5,0.1,1.0,1.0,0.6131471927654584,0.7429245283018868,0.0
+74,troubleshooting,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,dense,30,True,1.0,0.06666666666666667,1.0,1.0,0.766433990956823,1.0,1.0
+74,troubleshooting,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,flashrank,5,True,0.5,0.2,1.0,1.0,0.6131471927654584,0.7429245283018868,0.0
+74,troubleshooting,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,flashrank,10,True,0.5,0.1,1.0,1.0,0.6131471927654584,0.7429245283018868,0.0
+74,troubleshooting,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,flashrank,30,True,1.0,0.06666666666666667,1.0,1.0,0.766433990956823,1.0,1.0
+75,paraphrase,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,dense,5,True,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+75,paraphrase,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,dense,10,True,1.0,0.1,1.0,0.125,0.31546487678572877,1.0,1.0
+75,paraphrase,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,dense,30,True,1.0,0.03333333333333333,1.0,0.125,0.31546487678572877,1.0,1.0
+75,paraphrase,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,flashrank,5,True,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+75,paraphrase,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,flashrank,10,True,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+75,paraphrase,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,flashrank,30,True,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+78,explanation,Why does the author decline to classify OLAP itself as data mining?,dense,5,True,1.0,0.2,1.0,0.25,0.43067655807339306,1.0,1.0
+78,explanation,Why does the author decline to classify OLAP itself as data mining?,dense,10,True,1.0,0.1,1.0,0.25,0.43067655807339306,1.0,1.0
+78,explanation,Why does the author decline to classify OLAP itself as data mining?,dense,30,True,1.0,0.03333333333333333,1.0,0.25,0.43067655807339306,1.0,1.0
+78,explanation,Why does the author decline to classify OLAP itself as data mining?,flashrank,5,True,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+78,explanation,Why does the author decline to classify OLAP itself as data mining?,flashrank,10,True,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+78,explanation,Why does the author decline to classify OLAP itself as data mining?,flashrank,30,True,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+79,paraphrase,"In the SVM beginner workflow, what follows scaling through the final test?",dense,5,True,1.0,0.2,1.0,0.2,0.38685280723454163,1.0,1.0
+79,paraphrase,"In the SVM beginner workflow, what follows scaling through the final test?",dense,10,True,1.0,0.1,1.0,0.2,0.38685280723454163,1.0,1.0
+79,paraphrase,"In the SVM beginner workflow, what follows scaling through the final test?",dense,30,True,1.0,0.03333333333333333,1.0,0.2,0.38685280723454163,1.0,1.0
+79,paraphrase,"In the SVM beginner workflow, what follows scaling through the final test?",flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+79,paraphrase,"In the SVM beginner workflow, what follows scaling through the final test?",flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+79,paraphrase,"In the SVM beginner workflow, what follows scaling through the final test?",flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+80,boundary,How should I turn a three-valued color category into inputs accepted by the SVM guide?,dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+80,boundary,How should I turn a three-valued color category into inputs accepted by the SVM guide?,dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+80,boundary,How should I turn a three-valued color category into inputs accepted by the SVM guide?,dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+80,boundary,How should I turn a three-valued color category into inputs accepted by the SVM guide?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+80,boundary,How should I turn a three-valued color category into inputs accepted by the SVM guide?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+80,boundary,How should I turn a three-valued color category into inputs accepted by the SVM guide?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+83,multi_hop,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",dense,5,True,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+83,multi_hop,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",dense,10,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+83,multi_hop,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",dense,30,True,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+83,multi_hop,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",flashrank,5,True,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+83,multi_hop,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",flashrank,10,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+83,multi_hop,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",flashrank,30,True,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+84,explanation,How does v-fold cross-validation produce one prediction per training instance?,dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+84,explanation,How does v-fold cross-validation produce one prediction per training instance?,dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+84,explanation,How does v-fold cross-validation produce one prediction per training instance?,dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+84,explanation,How does v-fold cross-validation produce one prediction per training instance?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+84,explanation,How does v-fold cross-validation produce one prediction per training instance?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+84,explanation,How does v-fold cross-validation produce one prediction per training instance?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+85,multi_hop,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",dense,5,True,1.0,0.4,1.0,0.5,0.6509209298071326,1.0,1.0
+85,multi_hop,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",dense,10,True,1.0,0.2,1.0,0.5,0.6509209298071326,1.0,1.0
+85,multi_hop,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",dense,30,True,1.0,0.06666666666666667,1.0,0.5,0.6509209298071326,1.0,1.0
+85,multi_hop,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",flashrank,5,True,0.5,0.2,1.0,0.5,0.38685280723454163,0.5,0.0
+85,multi_hop,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",flashrank,10,True,1.0,0.2,1.0,0.5,0.5802792108518124,1.0,1.0
+85,multi_hop,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",flashrank,30,True,1.0,0.06666666666666667,1.0,0.5,0.5802792108518124,1.0,1.0
+86,factual,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+86,factual,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+86,factual,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+86,factual,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+86,factual,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+86,factual,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+87,paraphrase,How do I insert a short mathematical expression into a line of LaTeX prose?,dense,5,True,1.0,0.4,1.0,0.3333333333333333,0.5437713091520254,1.0,1.0
+87,paraphrase,How do I insert a short mathematical expression into a line of LaTeX prose?,dense,10,True,1.0,0.2,1.0,0.3333333333333333,0.5437713091520254,1.0,1.0
+87,paraphrase,How do I insert a short mathematical expression into a line of LaTeX prose?,dense,30,True,1.0,0.06666666666666667,1.0,0.3333333333333333,0.5437713091520254,1.0,1.0
+87,paraphrase,How do I insert a short mathematical expression into a line of LaTeX prose?,flashrank,5,True,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+87,paraphrase,How do I insert a short mathematical expression into a line of LaTeX prose?,flashrank,10,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+87,paraphrase,How do I insert a short mathematical expression into a line of LaTeX prose?,flashrank,30,True,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+89,explanation,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+89,explanation,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+89,explanation,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+89,explanation,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+89,explanation,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+89,explanation,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+90,factual,Which environments does the LaTeX guide use for unordered and ordered lists?,dense,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+90,factual,Which environments does the LaTeX guide use for unordered and ordered lists?,dense,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+90,factual,Which environments does the LaTeX guide use for unordered and ordered lists?,dense,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+90,factual,Which environments does the LaTeX guide use for unordered and ordered lists?,flashrank,5,True,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+90,factual,Which environments does the LaTeX guide use for unordered and ordered lists?,flashrank,10,True,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+90,factual,Which environments does the LaTeX guide use for unordered and ordered lists?,flashrank,30,True,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+91,unanswerable,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,dense,5,False,,,,,,,
+91,unanswerable,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,dense,10,False,,,,,,,
+91,unanswerable,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,dense,30,False,,,,,,,
+91,unanswerable,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,flashrank,5,False,,,,,,,
+91,unanswerable,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,flashrank,10,False,,,,,,,
+91,unanswerable,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,flashrank,30,False,,,,,,,
+93,unanswerable,How many Databricks billing units were consumed by the example job with ID 478701692316314?,dense,5,False,,,,,,,
+93,unanswerable,How many Databricks billing units were consumed by the example job with ID 478701692316314?,dense,10,False,,,,,,,
+93,unanswerable,How many Databricks billing units were consumed by the example job with ID 478701692316314?,dense,30,False,,,,,,,
+93,unanswerable,How many Databricks billing units were consumed by the example job with ID 478701692316314?,flashrank,5,False,,,,,,,
+93,unanswerable,How many Databricks billing units were consumed by the example job with ID 478701692316314?,flashrank,10,False,,,,,,,
+93,unanswerable,How many Databricks billing units were consumed by the example job with ID 478701692316314?,flashrank,30,False,,,,,,,
+94,unanswerable,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,dense,5,False,,,,,,,
+94,unanswerable,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,dense,10,False,,,,,,,
+94,unanswerable,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,dense,30,False,,,,,,,
+94,unanswerable,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,flashrank,5,False,,,,,,,
+94,unanswerable,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,flashrank,10,False,,,,,,,
+94,unanswerable,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,flashrank,30,False,,,,,,,
+95,unanswerable,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,dense,5,False,,,,,,,
+95,unanswerable,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,dense,10,False,,,,,,,
+95,unanswerable,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,dense,30,False,,,,,,,
+95,unanswerable,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,flashrank,5,False,,,,,,,
+95,unanswerable,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,flashrank,10,False,,,,,,,
+95,unanswerable,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,flashrank,30,False,,,,,,,
+98,unanswerable,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,dense,5,False,,,,,,,
+98,unanswerable,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,dense,10,False,,,,,,,
+98,unanswerable,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,dense,30,False,,,,,,,
+98,unanswerable,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,flashrank,5,False,,,,,,,
+98,unanswerable,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,flashrank,10,False,,,,,,,
+98,unanswerable,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,flashrank,30,False,,,,,,,
+99,unanswerable,What random seed did the guide use to partition the Statlog german data for cross-validation?,dense,5,False,,,,,,,
+99,unanswerable,What random seed did the guide use to partition the Statlog german data for cross-validation?,dense,10,False,,,,,,,
+99,unanswerable,What random seed did the guide use to partition the Statlog german data for cross-validation?,dense,30,False,,,,,,,
+99,unanswerable,What random seed did the guide use to partition the Statlog german data for cross-validation?,flashrank,5,False,,,,,,,
+99,unanswerable,What random seed did the guide use to partition the Statlog german data for cross-validation?,flashrank,10,False,,,,,,,
+99,unanswerable,What random seed did the guide use to partition the Statlog german data for cross-validation?,flashrank,30,False,,,,,,,
+100,unanswerable,Which exact TeX Live release does the quick guide require to compile its figure example?,dense,5,False,,,,,,,
+100,unanswerable,Which exact TeX Live release does the quick guide require to compile its figure example?,dense,10,False,,,,,,,
+100,unanswerable,Which exact TeX Live release does the quick guide require to compile its figure example?,dense,30,False,,,,,,,
+100,unanswerable,Which exact TeX Live release does the quick guide require to compile its figure example?,flashrank,5,False,,,,,,,
+100,unanswerable,Which exact TeX Live release does the quick guide require to compile its figure example?,flashrank,10,False,,,,,,,
+100,unanswerable,Which exact TeX Live release does the quick guide require to compile its figure example?,flashrank,30,False,,,,,,,

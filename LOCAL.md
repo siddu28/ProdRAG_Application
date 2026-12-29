@@ -38,7 +38,23 @@ The active setting lives in `storage/retrieval.env` on this machine. Shell varia
 
 The BGE budget includes source headers. The final passage can be clipped. The token profile stores parsed files under `storage/processed/bge256_v1`. Both profiles share originals in `storage/raw`. Each collection has its own Redis exact keys and semantic search scope. Old entries expire after 15 minutes.
 
-To roll back, set `LOCAL_RETRIEVAL_PROFILE=legacy` in `storage/retrieval.env` and restart FastAPI. Restore `LOCAL_RETRIEVAL_PROFILE=bge256_v1` and restart to switch back. Keep both collections. Uploads go only to the active index. Before rollback, reconcile any subsequent uploads in their original account workspaces or those files will be missing from search even if listed in PostgreSQL.
+### Hybrid retrieval trial
+
+The local API reads the following settings from `storage/retrieval.env` on startup. Existing process environment variables take priority.
+
+```dotenv
+LOCAL_RETRIEVAL_PROFILE=bge256_v1
+RETRIEVAL_MODE=hybrid
+RERANK_MODE=off
+```
+
+On a new machine, prepare the dense bge256_v1 library first. Place the [English BM25 stopwords](https://huggingface.co/Qdrant/bm25/resolve/main/english.txt) at `storage/models/bm25/english.txt` with the original line endings. Run `python -m app.ingestion.stage_hybrid` with LOCAL_RAG=true in the local environment before enabling hybrid. This copies the live dense library, validates ID, payload and vector parity and only verifies an existing target. The trial collection is `enterprise_rag_local_bge256_hybrid_v1`. The BM25 average length stays pinned to the Phase 2 corpus value so new uploads use the same normalization. Qdrant computes IDF over the collection.
+
+The API requests up to 30 candidates per branch with the same account visibility filter, then Qdrant fuses them using native RRF. Logfire shows BM25 encoding, the combined search and the reranking decision. Queries without lexical terms use dense retrieval. Passage safety checks precede reranking. Up to ten chunks fit within 2,400 BGE tokens. Without a TinyBERT score, the app requests a grounding review for substantive answers. This can increase Groq calls.
+
+Set RERANK_MODE to off, tiny (FlashRank), mini (MiniLM-L6) or selective (MiniLM when branch leaders differ). Hybrid reranking uses up to 20 screened candidates. Selective mode requests the two leaders separately. MiniLM uses the local model files described in evals/hybrid/phase4.md and falls back to retrieval order on model failure.
+
+**Rollback**. Set RETRIEVAL_MODE=dense and restart FastAPI to use the previous dense collection and FlashRank. Hybrid uploads write both indexes. These writes are sequential. Retry a failed upload and verify parity before switching. Dense-only uploads during rollback need reconciliation before re-enabling hybrid. Collection and reranking mode isolate cache entries. The older legacy profile is independent and does not receive these uploads.
 
 For a first migration from an existing legacy library, pause uploads and run the following in a separate PowerShell window. The command checks legacy metadata, rebuilds from originals, verifies the new points and refuses to overwrite an existing target. Do not rerun on this already migrated machine.
 
@@ -62,7 +78,9 @@ Under public → Views, open `user_conversations` for chat counts and a JSON arr
 
 ### Short-term and long-term memory
 
-**Manage memories → Save memories automatically** defaults to on per account. Local English rules recognize clear introductions, work roles, preferences and reports of resolved problems. New document answers can become experiences when they have sources, a question of at least four words and at least 80 characters of answer text. The rules skip cache hits, responses already using episodes, and some uncertain, temporary or sensitive content. These filters are heuristics and may miss sensitive information. Automatic excerpts omit URL destinations. Use the toggle to stop future automatic saves. Review and forget existing memories separately. No general backfill runs.
+**Manage memories → Save memories automatically** defaults to on per account. English rules save introductions, roles and preferences. Reports of a successful fix, failed attempt or project decision can trigger one background Groq extraction after commit. The worker checks up to two prior turns in the same chat and validates quoted evidence against the transcript. General document answers no longer become episodes just because they are long. Use Save as experience for manual capture.
+
+PostgreSQL stores the original user report, topic, action, status and source message ID in user_memories.episode_data (JSONB), alongside the display text in body. Legacy and manual memories keep their existing text. Near-duplicate checks compare the last 30 structured episodes for that account. Ask "Show my saved experiences" or reopen Manage memories after processing. The Logfire span "Review episodic memory" tracks the decision and the nested model call. Background work is best effort. A full queue, interrupted process, unavailable model or ambiguous evidence can leave a message in the transcript without a saved episode. Turning off automatic saving keeps existing memories and manual controls. No backfill runs.
 
 Try “I prefer Python examples.” and “We fixed the Redis timeout by restarting the worker.” Then start a new conversation and ask “What are my preferences?” and “Have we discussed Redis before?”
 

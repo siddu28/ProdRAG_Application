@@ -33,7 +33,8 @@ def classify(question):
     q = " ".join(question.split())
     if SOCIAL.fullmatch(q):
         return "help"
-    if (is_name_request(q) or PROFILE.fullmatch(q) or history_search.parse(q)
+    if (automatic_memory.RECALL_EPISODE.search(q) or automatic_memory.event_type(q)
+            or is_name_request(q) or PROFILE.fullmatch(q) or history_search.parse(q)
             or automatic_memory.ASK_PREFERENCES.fullmatch(q)):
         return "memory"
     candidates = automatic_memory.extract(q)

@@ -35,6 +35,15 @@ class Settings:
         QDRANT_URL = "http://127.0.0.1:6333"
         QDRANT_API_KEY = None
         QDRANT_COLLECTION = "enterprise_rag_local_bge256_v1" if TOKEN_INDEX else "enterprise_rag_local"
+    DENSE_COLLECTION = QDRANT_COLLECTION
+    HYBRID_COLLECTION = "enterprise_rag_local_bge256_hybrid_v1"
+    RETRIEVAL_MODE = os.getenv("RETRIEVAL_MODE", "dense") if TOKEN_INDEX else "dense"
+    HYBRID = RETRIEVAL_MODE == "hybrid"
+    RERANK_MODE = os.getenv("RERANK_MODE", "off") if HYBRID else "tiny"
+    if RETRIEVAL_MODE not in ("dense", "hybrid") or RERANK_MODE not in ("off", "tiny", "mini", "selective"):
+        raise ValueError("Unsupported RETRIEVAL_MODE or RERANK_MODE")
+    if HYBRID:
+        QDRANT_COLLECTION = HYBRID_COLLECTION
     CANDIDATES = 30 if TOKEN_INDEX else 15
     FINAL_K = 10 if TOKEN_INDEX else 5
 

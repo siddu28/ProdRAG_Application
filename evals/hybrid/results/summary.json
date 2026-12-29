@@ -1,0 +1,115 @@
+{
+  "meta": {
+    "utc": "2026-12-28T18:33:02.348381+00:00",
+    "collection": "eval_recursive_256",
+    "chunks": 348,
+    "corpus_hash": "2bc168abd4c94001f3e3c0781a0cfa7093c6f82ba409df0b9c9f68970a18d9f9",
+    "previous_top10_matches": {
+      "vector_ids": 70,
+      "reranked_ids": 70
+    },
+    "development": 70,
+    "answerable": 63,
+    "size": 256,
+    "overlap": 32,
+    "candidates": 30,
+    "embedding": "BAAI/bge-small-en-v1.5",
+    "reranker": "ms-marco-TinyBERT-L-2-v2",
+    "versions": {
+      "fastembed": "0.8.1",
+      "flashrank": "0.2.10",
+      "qdrant-client": "1.16.2",
+      "langchain-text-splitters": "1.2.0",
+      "tokenizers": "0.23.3"
+    },
+    "development_sha256": "fb85c85de45f6d6af77e94bf7aa25f5d66dd1a5963e3c7ba7ca0e2771ff8bed7",
+    "manifest_sha256": "efe43dc301233789623852088bad2e379e3df65dc6a9f3cf314133173fa9e559"
+  },
+  "timing": {
+    "embed_ms": {
+      "mean": 32.815,
+      "p50": 25.353,
+      "p95": 57.995
+    },
+    "search_ms": {
+      "mean": 115.256,
+      "p50": 74.951,
+      "p95": 330.844
+    },
+    "rerank_ms": {
+      "mean": 220.795,
+      "p50": 207.07,
+      "p95": 325.249
+    },
+    "total_ms": {
+      "mean": 368.995,
+      "p50": 312.327,
+      "p95": 654.915
+    },
+    "dense_ms": {
+      "mean": 148.071,
+      "p50": 108.331,
+      "p95": 371.125
+    }
+  },
+  "scores": {
+    "dense": {
+      "5": {
+        "recall": 0.835979,
+        "precision": 0.215873,
+        "mrr": 0.713228,
+        "ndcg": 0.714269,
+        "hit": 0.904762,
+        "evidence_coverage": 0.871915,
+        "complete": 0.84127
+      },
+      "10": {
+        "recall": 0.878307,
+        "precision": 0.115873,
+        "mrr": 0.717196,
+        "ndcg": 0.730163,
+        "hit": 0.936508,
+        "evidence_coverage": 0.9104,
+        "complete": 0.873016
+      },
+      "30": {
+        "recall": 0.960317,
+        "precision": 0.043386,
+        "mrr": 0.718651,
+        "ndcg": 0.753713,
+        "hit": 0.968254,
+        "evidence_coverage": 0.960879,
+        "complete": 0.952381
+      }
+    },
+    "flashrank": {
+      "5": {
+        "recall": 0.925926,
+        "precision": 0.244444,
+        "mrr": 0.857143,
+        "ndcg": 0.855497,
+        "hit": 0.968254,
+        "evidence_coverage": 0.942683,
+        "complete": 0.904762
+      },
+      "10": {
+        "recall": 0.941799,
+        "precision": 0.125397,
+        "mrr": 0.857143,
+        "ndcg": 0.862034,
+        "hit": 0.968254,
+        "evidence_coverage": 0.95062,
+        "complete": 0.920635
+      },
+      "30": {
+        "recall": 0.960317,
+        "precision": 0.043386,
+        "mrr": 0.857143,
+        "ndcg": 0.868246,
+        "hit": 0.968254,
+        "evidence_coverage": 0.960879,
+        "complete": 0.952381
+      }
+    }
+  }
+}

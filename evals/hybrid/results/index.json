@@ -1,0 +1,148 @@
+{
+  "verified_utc": "2026-12-28T18:37:35.957558+00:00",
+  "source": "eval_recursive_256",
+  "collection": "eval_hybrid_256_32_bm25_v1",
+  "documents": 11,
+  "chunks": 348,
+  "corpus_hash": "2bc168abd4c94001f3e3c0781a0cfa7093c6f82ba409df0b9c9f68970a18d9f9",
+  "size": 256,
+  "overlap": 32,
+  "dense": "BAAI/bge-small-en-v1.5",
+  "dimension": 384,
+  "distance": "Cosine",
+  "versions": {
+    "fastembed": "0.8.1",
+    "flashrank": "0.2.10",
+    "qdrant-client": "1.16.2",
+    "langchain-text-splitters": "1.2.0",
+    "tokenizers": "0.23.3"
+  },
+  "server": "1.15.5",
+  "bm25": {
+    "model": "Qdrant/bm25",
+    "language": "english",
+    "stopwords_sha256": "019f104ba2ed07436d05f9cdd3383034ad66014edc27fc651f837e1a038b6451",
+    "k": 1.2,
+    "b": 0.75,
+    "avg_len": 84.27011494252874,
+    "modifier": "idf",
+    "nonzero_terms": {
+      "min": 5,
+      "max": 97,
+      "total": 17802
+    }
+  },
+  "verified_payloads_and_vectors": 348,
+  "probes": [
+    {
+      "query": "Kubernetes autoscaling",
+      "dense": [
+        115,
+        32,
+        118,
+        105,
+        106,
+        122,
+        31,
+        94,
+        95,
+        114
+      ],
+      "sparse": [
+        105,
+        123,
+        107,
+        106,
+        108,
+        32,
+        122,
+        112,
+        31,
+        0
+      ],
+      "rrf": [
+        105,
+        115,
+        32,
+        106,
+        123,
+        122,
+        107,
+        118,
+        31,
+        108
+      ]
+    },
+    {
+      "query": "NUMA",
+      "dense": [
+        219,
+        239,
+        234,
+        251,
+        275,
+        266,
+        272,
+        241,
+        233,
+        260
+      ],
+      "sparse": [
+        238,
+        250,
+        251,
+        236,
+        246,
+        222,
+        233,
+        225,
+        229,
+        275
+      ],
+      "rrf": [
+        238,
+        219,
+        251,
+        239,
+        250,
+        275,
+        234,
+        233,
+        236,
+        246
+      ]
+    },
+    {
+      "query": "LaTeX",
+      "dense": [
+        336,
+        339,
+        144,
+        341,
+        347,
+        130,
+        125,
+        216,
+        141,
+        143
+      ],
+      "sparse": [
+        347,
+        336,
+        339
+      ],
+      "rrf": [
+        336,
+        347,
+        339,
+        144,
+        341,
+        130,
+        125,
+        216,
+        141,
+        143
+      ]
+    }
+  ]
+}

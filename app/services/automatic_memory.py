@@ -26,11 +26,29 @@ PREF = re.compile(
 )
 PROFILE = re.compile(r"^i (?:work as|am (?:a|an)) .{2,100}$", re.I)
 ROLE = re.compile(r"\b(engineer|developer|architect|analyst|programmer|student|scientist|administrator|designer|manager)\b", re.I)
-SOLVED = re.compile(r"^(?:I|we) (?:fixed|resolved|solved) .{6,300} (?:by|using|with) .{3,350}$", re.I)
-UNCERTAIN = re.compile(r"insufficient|not enough (?:information|context)|no relevant|"
-                       r"(?:do|does|did) not (?:contain|mention|include|specify|cover)|"
-                       r"(?:can['’]t|cannot|unable to) (?:answer|find|determine|provide)|"
-                       r"don['’]t know|not (?:provided|mentioned|available)", re.I)
+# Only reported events trigger the background model. Questions stay on the RAG path.
+DECISION = re.compile(r"\b(?:i|we|our team|the team) (?:have |finally )?(?:decided|chose|adopted|switched|migrated|settled on)\b", re.I)
+FAILURE = re.compile(r"\b(?:failed|did(?:n't| not) (?:work|help|fix)|still (?:fails|broken|crashing|not working)|stopped working)\b", re.I)
+SUCCESS = re.compile(r"\b(?:worked|fixed|resolved|solved|succeeded|running (?:fine|again)|"
+                     r"(?:now|finally) (?:it (?:is )?|it's |is )?(?:working|running)|back online)\b", re.I)
+RECALL_EPISODE = re.compile(
+    r"^(?:(?:do you remember|remind me|recall) )?(?:how did (?:we|i) (?:fix|resolve|solve|handle|repair|decide)|"
+    r"how (?:we|i) (?:fixed|resolved|solved|handled|repaired|decided)|"
+    r"what (?:did (?:we|i) (?:decide|choose|try)|(?:we|i) (?:decided|chose|tried)|worked|failed)|(?:show|list) (?:my |our )?(?:saved )?(?:experiences|episodes))\b", re.I)
+
+
+def event_type(text):
+    q = " ".join(text.split())
+    if (not q or len(q) > 1000 or "?" in q or SKIP.search(q)
+            or re.search(r"^(?:how|what|when|why|did|can|could|explain|show|tell|remember|do you)\b|"
+                         r"\b(?:if|maybe|might|would|possibly|not sure|hypothetical|imagine)\b", q, re.I)):
+        return None
+    if re.search(r"\b(?:not|never|hasn't|wasn't|isn't|haven't) (?:been )?(?:fixed|resolved|solved|worked|succeeded)\b", q, re.I):
+        return "failed"
+    for pattern, kind in ((FAILURE, "failed"), (DECISION, "decision"), (SUCCESS, "resolved")):
+        if pattern.search(q):
+            return kind
+    return None
 
 
 def preference_key(body):
@@ -54,8 +72,6 @@ def extract(question):
             continue
         if name := declared_name(text):
             found.append(("name", name))
-        elif SOLVED.fullmatch(text):
-            found.append(("episode", text))
         elif PROFILE.fullmatch(text) and ROLE.search(text):
             found.append(("fact", text))
         elif PREF.fullmatch(text) and not re.search(r"^(?:I use |I like to know|I prefer to know)", text, re.I):
@@ -65,17 +81,3 @@ def extract(question):
 
 def standalone(question, candidate):
     return candidate[0] == "name" and bool(declared_name(question)) or candidate[1] == " ".join(question.split())
-
-
-def episode_excerpt(answer):
-    # Remove link destinations (including signed URLs) and long Markdown table dividers.
-    answer = re.sub(r"https?://[^\s)]+", "[link]", answer, flags=re.I)
-    answer = re.sub(r"<br\s*/?>", " ", answer, flags=re.I)
-    answer = re.sub(r"<[\w.-]+\.(?:ya?ml|json|txt)>", "[filename]", answer, flags=re.I)
-    return re.sub(r"-{4,}", "---", answer)
-
-
-def meaningful_exchange(question, answer, sources):
-    return bool(sources and len(question.split()) >= 4 and len(answer) >= 80
-                and not SKIP.search(question) and not SKIP.search(answer.replace(chr(96), ""))
-                and not UNCERTAIN.search(answer))

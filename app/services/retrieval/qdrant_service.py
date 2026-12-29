@@ -31,15 +31,17 @@ def search_enterprise_knowledge(query: str, limit: int = 8, progress=None, works
             if workspace:
                 visible.append(models.FieldCondition(key="workspace", match=models.MatchValue(value=workspace)))
             filters = models.Filter(should=visible)
-        with logfire.span("Qdrant vector search", limit=limit):
-            response = client.query_points(
-                collection_name=settings.QDRANT_COLLECTION,
-                query=query_vector, query_filter=filters,
-                limit=limit, with_payload=True
-            )
+        disagree = False
+        if settings.HYBRID:
+            from app.services.retrieval.hybrid import search
+            points, disagree = search(client, query, query_vector, filters, limit, progress)
+        else:
+            with logfire.span("Qdrant vector search", limit=limit):
+                points = client.query_points(collection_name=settings.QDRANT_COLLECTION,
+                    query=query_vector, query_filter=filters, limit=limit, with_payload=True).points
 
         results = []
-        for res in response.points:
+        for res in points:
             if settings.LOCAL_RAG:
                 owner = res.payload.get("workspace")
                 if owner and owner != workspace:
@@ -49,7 +51,7 @@ def search_enterprise_knowledge(query: str, limit: int = 8, progress=None, works
             results.append({
                 "content": res.payload.get("text", ""),
                 "source": res.payload.get("source", "Unknown"),
-                "score": res.score
+                "score": res.score, "disagree": disagree
             })
         
         return results

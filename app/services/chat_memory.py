@@ -91,7 +91,7 @@ def rolling_history(db, thread):
 
 
 def list_items(db, user):
-    return db.execute("""SELECT id,kind,body,source_thread,updated_at,automatic FROM user_memories
+    return db.execute("""SELECT id,kind,body,source_thread,updated_at,automatic,episode_data FROM user_memories
                       WHERE user_id=%s ORDER BY updated_at DESC""", (user,)).fetchall()
 
 

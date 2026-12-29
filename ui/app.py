@@ -158,7 +158,8 @@ def manage_memories():
     if enabled != library["auto_memory"]:
         api("/memories/automatic", "put", {"enabled": enabled})
         st.rerun()
-    st.caption("Automatically save clear introductions, preferences, work roles and useful document answers. "
+    st.caption("Automatically save clear introductions, preferences, work roles and confirmed experiences. "
+               "Reported outcomes and decisions are reviewed in the background. Reopen this panel to refresh. "
                "Turning this off keeps existing memories and manual saving available.")
     st.caption("Saved across your chats. Forgetting an item removes it from account memory. "
                "Original conversations keep their own history.")
@@ -267,6 +268,8 @@ def render_content(message):
         label = f"{cache.title()} cache hit" if cache else ("Knowledge base" if sources else "Conversation")
         if message.get("status") in {"Account memory", "Assistant guidance", "Blocked by guardrails.", "Conversation history"}:
             label = message["status"]
+        if not cache and sources and any("combining ranks with RRF" in step for step in message.get("steps", [])):
+            label = "Hybrid search (dense + BM25)"
         if message.get("episode_count"):
             label += f" · {message['episode_count']} saved experiences"
         calls = "model call" if message["calls"] == 1 else "model calls"

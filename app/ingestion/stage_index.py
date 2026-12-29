@@ -24,6 +24,8 @@ def inventory(collection):
 
 
 def build():
+    if settings.HYBRID:
+        raise RuntimeError("Use app.ingestion.stage_hybrid for the hybrid collection")
     target = settings.QDRANT_COLLECTION
     if not settings.TOKEN_INDEX or target == LEGACY or client.collection_exists(target):
         raise RuntimeError("Select bge256_v1 and a fresh destination. Existing collections are protected.")

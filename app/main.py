@@ -24,7 +24,7 @@ if settings.LOCAL_RAG:
     from app.ingestion.uploads import router, workspace_key
     from app.accounts import current_user, router as accounts
     from app.services import database
-    from app.services import chat_memory, automatic_memory, history_search
+    from app.services import chat_memory, automatic_memory, history_search, episodic
     from app.memories import router as memories
     from app.agents.graph import workflow
     from langgraph.checkpoint.postgres import PostgresSaver
@@ -56,8 +56,13 @@ if settings.LOCAL_RAG:
 @app.on_event("startup")
 def startup_event():
     if settings.LOCAL_RAG:
+        if settings.HYBRID:
+            from app.services.retrieval.hybrid import validate_index
+            from app.services.retrieval.qdrant_service import client
+            validate_index(client)
         frameworks.startup()
         database.start()
+        episodic.start()
         rag_agent.checkpointer.setup()
         if settings.CACHE_ENABLED:
             try:
@@ -71,6 +76,7 @@ def startup_event():
 @app.on_event("shutdown")
 def shutdown():
     if settings.LOCAL_RAG:
+        episodic.stop()
         frameworks.shutdown()
         database.pool.close()
 
@@ -177,7 +183,9 @@ def execute_turn(request, send, user):
             result["question"] = policy.REDACTED
             return result
         with logfire.span("Save conversation to PostgreSQL"):
-            database.record(db, request.thread_id, request.q, result)
+            message_id = database.record(db, request.thread_id, request.q, result)
+    if result.get("review_episode"):
+        episodic.submit(user, request.thread_id, message_id)
     pending = result.pop("_cache_write", None)
     if pending:
         with logfire.span("Store answer in Redis"):
@@ -278,6 +286,12 @@ def run_query(request, user, agent, revision, db):
                 scope = (user, thread_id, f"{revision}.{version}")
                 direct = chat_memory.handle_request(db, user, thread_id, items, q)
                 automatic = db.execute("SELECT auto_memory FROM users WHERE id=%s", (user,)).fetchone()["auto_memory"]
+                if not direct and automatic_memory.RECALL_EPISODE.search(q):
+                    direct = (episodic.recall(items, user, q), None)
+                review = bool(not direct and automatic_memory.event_type(q))
+                if review:
+                    direct = ("Thanks for the update. I'll check whether to save this experience in the background."
+                              if automatic else "Thanks for the update. Automatic memory is off.", None)
                 if automatic and not direct:
                     candidates = automatic_memory.extract(q)
                     if candidates:
@@ -307,6 +321,7 @@ def run_query(request, user, agent, revision, db):
                     initial_state.update(final_answer=answer, status="Account memory", plan=["Account memory"])
                     agent.update_state(config, initial_state, as_node="responder")
                     return {"question": q, "answer": answer, "status": "Account memory", "automatic": captured,
+                            "review_episode": review and automatic,
                             "thought_process": ["Account memory"], "sources": [], "suggestion": suggestion}
                 personal = personal or bool(suggestion or chat_memory.RECALL.search(q))
 
@@ -372,15 +387,6 @@ def run_query(request, user, agent, revision, db):
                 final_output = value
 
         answer = final_output.get("final_answer", "")
-
-        excerpt = automatic_memory.episode_excerpt(answer) if automatic and not personal and not episodes else ""
-        if excerpt and automatic_memory.meaningful_exchange(q, excerpt, final_output.get("documents")):
-            yield {"progress": "Saving this experience for future chats"}
-            captured += chat_memory.auto_save(db, user, thread_id,
-                [("episode", chat_memory.episode_body(q, excerpt))], items)
-            if captured:
-                version = db.execute("SELECT memory_version FROM users WHERE id=%s", (user,)).fetchone()["memory_version"]
-                scope = (user, thread_id, f"{revision}.{version}")
 
         pending = {}
         if vector is not None and answer and final_output.get("documents"):

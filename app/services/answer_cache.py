@@ -48,7 +48,7 @@ def owner_key(user):
 
 def partition(scope):
     user, thread, revision = scope
-    return f"{owner_key(user)}:{thread}:{revision}:{settings.LOCAL_GROQ_MODEL}:{settings.QDRANT_COLLECTION}:colang-v1"
+    return f"{owner_key(user)}:{thread}:{revision}:{settings.LOCAL_GROQ_MODEL}:{settings.QDRANT_COLLECTION}:colang-v1:{settings.RERANK_MODE}:retrieval-v2"
 
 
 def tag(scope):

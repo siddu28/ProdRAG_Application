@@ -1,0 +1,1051 @@
+id,question,answerable,category,stage,k,returned,ms,recall,precision,hit,mrr,ndcg,evidence_coverage,complete
+1,"Which component persists Kubernetes cluster state, and what type of store does it provide?",True,factual,A,5,5,1299.988,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+1,"Which component persists Kubernetes cluster state, and what type of store does it provide?",True,factual,A,10,10,1299.988,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+1,"Which component persists Kubernetes cluster state, and what type of store does it provide?",True,factual,A,30,30,1299.988,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+1,"Which component persists Kubernetes cluster state, and what type of store does it provide?",True,factual,B,5,5,248.268,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+1,"Which component persists Kubernetes cluster state, and what type of store does it provide?",True,factual,B,10,10,248.268,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+1,"Which component persists Kubernetes cluster state, and what type of store does it provide?",True,factual,B,30,30,248.268,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+1,"Which component persists Kubernetes cluster state, and what type of store does it provide?",True,factual,C,5,5,377.402,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+1,"Which component persists Kubernetes cluster state, and what type of store does it provide?",True,factual,C,10,10,377.402,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+1,"Which component persists Kubernetes cluster state, and what type of store does it provide?",True,factual,C,30,30,377.402,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+1,"Which component persists Kubernetes cluster state, and what type of store does it provide?",True,factual,D,5,5,707.931,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+1,"Which component persists Kubernetes cluster state, and what type of store does it provide?",True,factual,D,10,10,707.931,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+1,"Which component persists Kubernetes cluster state, and what type of store does it provide?",True,factual,D,30,30,707.931,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+1,"Which component persists Kubernetes cluster state, and what type of store does it provide?",True,factual,E,5,5,1593.61,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+1,"Which component persists Kubernetes cluster state, and what type of store does it provide?",True,factual,E,10,10,1593.61,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+1,"Which component persists Kubernetes cluster state, and what type of store does it provide?",True,factual,E,30,30,1593.61,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+2,Why is the Kubernetes API server described as the cluster gatekeeper?,True,explanation,A,5,5,260.03,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+2,Why is the Kubernetes API server described as the cluster gatekeeper?,True,explanation,A,10,10,260.03,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+2,Why is the Kubernetes API server described as the cluster gatekeeper?,True,explanation,A,30,30,260.03,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+2,Why is the Kubernetes API server described as the cluster gatekeeper?,True,explanation,B,5,5,1096.082,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+2,Why is the Kubernetes API server described as the cluster gatekeeper?,True,explanation,B,10,10,1096.082,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+2,Why is the Kubernetes API server described as the cluster gatekeeper?,True,explanation,B,30,30,1096.082,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+2,Why is the Kubernetes API server described as the cluster gatekeeper?,True,explanation,C,5,5,216.644,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+2,Why is the Kubernetes API server described as the cluster gatekeeper?,True,explanation,C,10,10,216.644,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+2,Why is the Kubernetes API server described as the cluster gatekeeper?,True,explanation,C,30,30,216.644,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+2,Why is the Kubernetes API server described as the cluster gatekeeper?,True,explanation,D,5,5,638.183,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+2,Why is the Kubernetes API server described as the cluster gatekeeper?,True,explanation,D,10,10,638.183,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+2,Why is the Kubernetes API server described as the cluster gatekeeper?,True,explanation,D,30,30,638.183,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+2,Why is the Kubernetes API server described as the cluster gatekeeper?,True,explanation,E,5,5,645.604,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+2,Why is the Kubernetes API server described as the cluster gatekeeper?,True,explanation,E,10,10,645.604,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+2,Why is the Kubernetes API server described as the cluster gatekeeper?,True,explanation,E,30,30,645.604,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+3,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",True,comparison,A,5,5,147.827,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+3,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",True,comparison,A,10,10,147.827,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+3,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",True,comparison,A,30,30,147.827,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+3,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",True,comparison,B,5,5,507.91,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+3,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",True,comparison,B,10,10,507.91,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+3,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",True,comparison,B,30,30,507.91,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+3,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",True,comparison,C,5,5,547.383,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+3,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",True,comparison,C,10,10,547.383,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+3,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",True,comparison,C,30,30,547.383,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+3,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",True,comparison,D,5,5,784.86,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+3,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",True,comparison,D,10,10,784.86,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+3,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",True,comparison,D,30,30,784.86,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+3,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",True,comparison,E,5,5,504.796,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+3,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",True,comparison,E,10,10,504.796,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+3,"In the v1.8 overview, what responsibilities distinguish masters from worker nodes?",True,comparison,E,30,30,504.796,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+4,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,True,troubleshooting,A,5,5,214.295,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+4,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,True,troubleshooting,A,10,10,214.295,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+4,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,True,troubleshooting,A,30,30,214.295,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+4,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,True,troubleshooting,B,5,5,195.726,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+4,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,True,troubleshooting,B,10,10,195.726,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+4,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,True,troubleshooting,B,30,30,195.726,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+4,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,True,troubleshooting,C,5,5,155.866,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+4,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,True,troubleshooting,C,10,10,155.866,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+4,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,True,troubleshooting,C,30,30,155.866,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+4,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,True,troubleshooting,D,5,5,457.106,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+4,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,True,troubleshooting,D,10,10,457.106,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+4,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,True,troubleshooting,D,30,30,457.106,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+4,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,True,troubleshooting,E,5,5,657.023,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+4,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,True,troubleshooting,E,10,10,657.023,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+4,A workload has hardware and anti-affinity requirements. Which component tries to find a suitable resource?,True,troubleshooting,E,30,30,657.023,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+5,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,boundary,A,5,5,151.495,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+5,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,boundary,A,10,10,151.495,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+5,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,boundary,A,30,30,151.495,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+5,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,boundary,B,5,5,207.805,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+5,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,boundary,B,10,10,207.805,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+5,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,boundary,B,30,30,207.805,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+5,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,boundary,C,5,5,103.255,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+5,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,boundary,C,10,10,103.255,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+5,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,boundary,C,30,30,103.255,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+5,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,boundary,D,5,5,542.519,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+5,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,boundary,D,10,10,542.519,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+5,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,boundary,D,30,30,542.519,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+5,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,boundary,E,5,5,566.637,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+5,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,boundary,E,10,10,566.637,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+5,The node agent reads YAML manifests. Which four input sources does the architecture presentation list?,True,boundary,E,30,30,566.637,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+7,How should I address a service by its full internal DNS name in the architecture example?,True,paraphrase,A,5,5,626.109,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+7,How should I address a service by its full internal DNS name in the architecture example?,True,paraphrase,A,10,10,626.109,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+7,How should I address a service by its full internal DNS name in the architecture example?,True,paraphrase,A,30,30,626.109,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+7,How should I address a service by its full internal DNS name in the architecture example?,True,paraphrase,B,5,5,71.879,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+7,How should I address a service by its full internal DNS name in the architecture example?,True,paraphrase,B,10,10,71.879,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+7,How should I address a service by its full internal DNS name in the architecture example?,True,paraphrase,B,30,30,71.879,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+7,How should I address a service by its full internal DNS name in the architecture example?,True,paraphrase,C,5,5,155.854,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+7,How should I address a service by its full internal DNS name in the architecture example?,True,paraphrase,C,10,10,155.854,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+7,How should I address a service by its full internal DNS name in the architecture example?,True,paraphrase,C,30,30,155.854,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+7,How should I address a service by its full internal DNS name in the architecture example?,True,paraphrase,D,5,5,478.956,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+7,How should I address a service by its full internal DNS name in the architecture example?,True,paraphrase,D,10,10,478.956,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+7,How should I address a service by its full internal DNS name in the architecture example?,True,paraphrase,D,30,30,478.956,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+7,How should I address a service by its full internal DNS name in the architecture example?,True,paraphrase,E,5,5,881.576,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+7,How should I address a service by its full internal DNS name in the architecture example?,True,paraphrase,E,10,10,881.576,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+7,How should I address a service by its full internal DNS name in the architecture example?,True,paraphrase,E,30,30,881.576,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+8,Why can containers in one Kubernetes Pod communicate over localhost?,True,explanation,A,5,5,80.846,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+8,Why can containers in one Kubernetes Pod communicate over localhost?,True,explanation,A,10,10,80.846,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+8,Why can containers in one Kubernetes Pod communicate over localhost?,True,explanation,A,30,30,80.846,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+8,Why can containers in one Kubernetes Pod communicate over localhost?,True,explanation,B,5,5,576.878,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+8,Why can containers in one Kubernetes Pod communicate over localhost?,True,explanation,B,10,10,576.878,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+8,Why can containers in one Kubernetes Pod communicate over localhost?,True,explanation,B,30,30,576.878,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+8,Why can containers in one Kubernetes Pod communicate over localhost?,True,explanation,C,5,5,43.543,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+8,Why can containers in one Kubernetes Pod communicate over localhost?,True,explanation,C,10,10,43.543,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+8,Why can containers in one Kubernetes Pod communicate over localhost?,True,explanation,C,30,30,43.543,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+8,Why can containers in one Kubernetes Pod communicate over localhost?,True,explanation,D,5,5,591.589,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+8,Why can containers in one Kubernetes Pod communicate over localhost?,True,explanation,D,10,10,591.589,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+8,Why can containers in one Kubernetes Pod communicate over localhost?,True,explanation,D,30,30,591.589,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+8,Why can containers in one Kubernetes Pod communicate over localhost?,True,explanation,E,5,5,330.013,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+8,Why can containers in one Kubernetes Pod communicate over localhost?,True,explanation,E,10,10,330.013,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+8,Why can containers in one Kubernetes Pod communicate over localhost?,True,explanation,E,30,30,330.013,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+10,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,comparison,A,5,5,91.171,0.5,0.2,1.0,0.2,0.23719771276929622,1.0,1.0
+10,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,comparison,A,10,10,91.171,0.5,0.1,1.0,0.2,0.23719771276929622,1.0,1.0
+10,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,comparison,A,30,30,91.171,1.0,0.06666666666666667,1.0,0.2,0.4028934785345258,1.0,1.0
+10,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,comparison,B,5,5,193.945,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+10,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,comparison,B,10,10,193.945,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+10,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,comparison,B,30,30,193.945,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+10,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,comparison,C,5,5,59.779,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+10,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,comparison,C,10,10,59.779,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+10,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,comparison,C,30,30,59.779,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+10,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,comparison,D,5,5,286.179,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+10,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,comparison,D,10,10,286.179,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+10,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,comparison,D,30,30,286.179,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+10,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,comparison,E,5,5,338.166,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+10,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,comparison,E,10,10,338.166,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+10,How do OnFailure and Never differ when a container in a Kubernetes Job crashes?,True,comparison,E,30,30,338.166,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+11,Why can't I edit a Job's Pod template after creating the Job?,True,troubleshooting,A,5,5,231.518,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+11,Why can't I edit a Job's Pod template after creating the Job?,True,troubleshooting,A,10,10,231.518,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+11,Why can't I edit a Job's Pod template after creating the Job?,True,troubleshooting,A,30,30,231.518,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+11,Why can't I edit a Job's Pod template after creating the Job?,True,troubleshooting,B,5,5,129.557,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+11,Why can't I edit a Job's Pod template after creating the Job?,True,troubleshooting,B,10,10,129.557,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+11,Why can't I edit a Job's Pod template after creating the Job?,True,troubleshooting,B,30,30,129.557,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+11,Why can't I edit a Job's Pod template after creating the Job?,True,troubleshooting,C,5,5,152.245,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+11,Why can't I edit a Job's Pod template after creating the Job?,True,troubleshooting,C,10,10,152.245,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+11,Why can't I edit a Job's Pod template after creating the Job?,True,troubleshooting,C,30,30,152.245,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+11,Why can't I edit a Job's Pod template after creating the Job?,True,troubleshooting,D,5,5,368.013,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+11,Why can't I edit a Job's Pod template after creating the Job?,True,troubleshooting,D,10,10,368.013,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+11,Why can't I edit a Job's Pod template after creating the Job?,True,troubleshooting,D,30,30,368.013,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+11,Why can't I edit a Job's Pod template after creating the Job?,True,troubleshooting,E,5,5,434.688,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+11,Why can't I edit a Job's Pod template after creating the Job?,True,troubleshooting,E,10,10,434.688,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+11,Why can't I edit a Job's Pod template after creating the Job?,True,troubleshooting,E,30,30,434.688,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+12,What do completions and parallelism control in a Kubernetes Job?,True,comparison,A,5,5,240.612,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+12,What do completions and parallelism control in a Kubernetes Job?,True,comparison,A,10,10,240.612,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+12,What do completions and parallelism control in a Kubernetes Job?,True,comparison,A,30,30,240.612,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+12,What do completions and parallelism control in a Kubernetes Job?,True,comparison,B,5,5,252.182,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+12,What do completions and parallelism control in a Kubernetes Job?,True,comparison,B,10,10,252.182,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+12,What do completions and parallelism control in a Kubernetes Job?,True,comparison,B,30,30,252.182,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+12,What do completions and parallelism control in a Kubernetes Job?,True,comparison,C,5,5,95.136,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+12,What do completions and parallelism control in a Kubernetes Job?,True,comparison,C,10,10,95.136,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+12,What do completions and parallelism control in a Kubernetes Job?,True,comparison,C,30,30,95.136,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+12,What do completions and parallelism control in a Kubernetes Job?,True,comparison,D,5,5,290.346,1.0,0.2,1.0,0.3333333333333333,0.5,1.0,1.0
+12,What do completions and parallelism control in a Kubernetes Job?,True,comparison,D,10,10,290.346,1.0,0.1,1.0,0.3333333333333333,0.5,1.0,1.0
+12,What do completions and parallelism control in a Kubernetes Job?,True,comparison,D,30,30,290.346,1.0,0.03333333333333333,1.0,0.3333333333333333,0.5,1.0,1.0
+12,What do completions and parallelism control in a Kubernetes Job?,True,comparison,E,5,5,436.098,1.0,0.2,1.0,0.25,0.43067655807339306,1.0,1.0
+12,What do completions and parallelism control in a Kubernetes Job?,True,comparison,E,10,10,436.098,1.0,0.1,1.0,0.25,0.43067655807339306,1.0,1.0
+12,What do completions and parallelism control in a Kubernetes Job?,True,comparison,E,30,30,436.098,1.0,0.03333333333333333,1.0,0.25,0.43067655807339306,1.0,1.0
+13,When does the CronJob guide say @weekly and @monthly fire?,True,factual,A,5,5,163.662,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+13,When does the CronJob guide say @weekly and @monthly fire?,True,factual,A,10,10,163.662,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+13,When does the CronJob guide say @weekly and @monthly fire?,True,factual,A,30,30,163.662,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+13,When does the CronJob guide say @weekly and @monthly fire?,True,factual,B,5,5,128.336,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+13,When does the CronJob guide say @weekly and @monthly fire?,True,factual,B,10,10,128.336,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+13,When does the CronJob guide say @weekly and @monthly fire?,True,factual,B,30,30,128.336,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+13,When does the CronJob guide say @weekly and @monthly fire?,True,factual,C,5,5,65.499,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+13,When does the CronJob guide say @weekly and @monthly fire?,True,factual,C,10,10,65.499,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+13,When does the CronJob guide say @weekly and @monthly fire?,True,factual,C,30,30,65.499,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+13,When does the CronJob guide say @weekly and @monthly fire?,True,factual,D,5,5,216.895,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+13,When does the CronJob guide say @weekly and @monthly fire?,True,factual,D,10,10,216.895,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+13,When does the CronJob guide say @weekly and @monthly fire?,True,factual,D,30,30,216.895,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+13,When does the CronJob guide say @weekly and @monthly fire?,True,factual,E,5,5,353.295,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+13,When does the CronJob guide say @weekly and @monthly fire?,True,factual,E,10,10,353.295,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+13,When does the CronJob guide say @weekly and @monthly fire?,True,factual,E,30,30,353.295,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+17,Which stable API group and version is used for the Kubernetes Job in the guide?,True,factual,A,5,5,157.771,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+17,Which stable API group and version is used for the Kubernetes Job in the guide?,True,factual,A,10,10,157.771,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+17,Which stable API group and version is used for the Kubernetes Job in the guide?,True,factual,A,30,30,157.771,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+17,Which stable API group and version is used for the Kubernetes Job in the guide?,True,factual,B,5,5,97.342,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+17,Which stable API group and version is used for the Kubernetes Job in the guide?,True,factual,B,10,10,97.342,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+17,Which stable API group and version is used for the Kubernetes Job in the guide?,True,factual,B,30,30,97.342,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+17,Which stable API group and version is used for the Kubernetes Job in the guide?,True,factual,C,5,5,96.508,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+17,Which stable API group and version is used for the Kubernetes Job in the guide?,True,factual,C,10,10,96.508,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+17,Which stable API group and version is used for the Kubernetes Job in the guide?,True,factual,C,30,30,96.508,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+17,Which stable API group and version is used for the Kubernetes Job in the guide?,True,factual,D,5,5,253.596,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+17,Which stable API group and version is used for the Kubernetes Job in the guide?,True,factual,D,10,10,253.596,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+17,Which stable API group and version is used for the Kubernetes Job in the guide?,True,factual,D,30,30,253.596,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+17,Which stable API group and version is used for the Kubernetes Job in the guide?,True,factual,E,5,5,425.553,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+17,Which stable API group and version is used for the Kubernetes Job in the guide?,True,factual,E,10,10,425.553,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+17,Which stable API group and version is used for the Kubernetes Job in the guide?,True,factual,E,30,30,425.553,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+18,Why is Always an invalid restart policy for a Job Pod?,True,troubleshooting,A,5,5,109.065,0.5,0.2,1.0,1.0,0.6131471927654584,1.0,1.0
+18,Why is Always an invalid restart policy for a Job Pod?,True,troubleshooting,A,10,10,109.065,0.5,0.1,1.0,1.0,0.6131471927654584,1.0,1.0
+18,Why is Always an invalid restart policy for a Job Pod?,True,troubleshooting,A,30,30,109.065,1.0,0.06666666666666667,1.0,1.0,0.766433990956823,1.0,1.0
+18,Why is Always an invalid restart policy for a Job Pod?,True,troubleshooting,B,5,5,129.813,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+18,Why is Always an invalid restart policy for a Job Pod?,True,troubleshooting,B,10,10,129.813,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+18,Why is Always an invalid restart policy for a Job Pod?,True,troubleshooting,B,30,30,129.813,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+18,Why is Always an invalid restart policy for a Job Pod?,True,troubleshooting,C,5,5,134.134,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+18,Why is Always an invalid restart policy for a Job Pod?,True,troubleshooting,C,10,10,134.134,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+18,Why is Always an invalid restart policy for a Job Pod?,True,troubleshooting,C,30,30,134.134,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+18,Why is Always an invalid restart policy for a Job Pod?,True,troubleshooting,D,5,5,321.066,1.0,0.4,1.0,1.0,0.8503449055347546,1.0,1.0
+18,Why is Always an invalid restart policy for a Job Pod?,True,troubleshooting,D,10,10,321.066,1.0,0.2,1.0,1.0,0.8503449055347546,1.0,1.0
+18,Why is Always an invalid restart policy for a Job Pod?,True,troubleshooting,D,30,30,321.066,1.0,0.06666666666666667,1.0,1.0,0.8503449055347546,1.0,1.0
+18,Why is Always an invalid restart policy for a Job Pod?,True,troubleshooting,E,5,5,308.254,0.5,0.2,1.0,1.0,0.6131471927654584,1.0,1.0
+18,Why is Always an invalid restart policy for a Job Pod?,True,troubleshooting,E,10,10,308.254,1.0,0.2,1.0,1.0,0.8315546295836225,1.0,1.0
+18,Why is Always an invalid restart policy for a Job Pod?,True,troubleshooting,E,30,30,308.254,1.0,0.06666666666666667,1.0,1.0,0.8315546295836225,1.0,1.0
+19,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,boundary,A,5,5,554.865,1.0,0.4,1.0,1.0,0.9197207891481876,1.0,1.0
+19,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,boundary,A,10,10,554.865,1.0,0.2,1.0,1.0,0.9197207891481876,1.0,1.0
+19,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,boundary,A,30,30,554.865,1.0,0.06666666666666667,1.0,1.0,0.9197207891481876,1.0,1.0
+19,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,boundary,B,5,5,252.624,0.5,0.2,1.0,1.0,0.6131471927654584,0.33229329173166927,0.0
+19,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,boundary,B,10,10,252.624,1.0,0.2,1.0,1.0,0.8175295903539445,1.0,1.0
+19,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,boundary,B,30,30,252.624,1.0,0.06666666666666667,1.0,1.0,0.8175295903539445,1.0,1.0
+19,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,boundary,C,5,5,186.927,1.0,0.4,1.0,1.0,0.8772153153380493,1.0,1.0
+19,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,boundary,C,10,10,186.927,1.0,0.2,1.0,1.0,0.8772153153380493,1.0,1.0
+19,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,boundary,C,30,30,186.927,1.0,0.06666666666666667,1.0,1.0,0.8772153153380493,1.0,1.0
+19,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,boundary,D,5,5,490.291,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+19,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,boundary,D,10,10,490.291,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+19,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,boundary,D,30,30,490.291,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+19,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,boundary,E,5,5,780.519,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+19,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,boundary,E,10,10,780.519,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+19,Which three interfaces does the Databricks tool comparison describe for managing jobs programmatically?,True,boundary,E,30,30,780.519,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+20,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",True,comparison,A,5,5,96.968,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+20,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",True,comparison,A,10,10,96.968,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+20,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",True,comparison,A,30,30,96.968,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+20,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",True,comparison,B,5,5,462.332,1.0,0.4,1.0,1.0,0.9197207891481876,1.0,1.0
+20,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",True,comparison,B,10,10,462.332,1.0,0.2,1.0,1.0,0.9197207891481876,1.0,1.0
+20,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",True,comparison,B,30,30,462.332,1.0,0.06666666666666667,1.0,1.0,0.9197207891481876,1.0,1.0
+20,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",True,comparison,C,5,5,669.644,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+20,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",True,comparison,C,10,10,669.644,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+20,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",True,comparison,C,30,30,669.644,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+20,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",True,comparison,D,5,5,775.82,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+20,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",True,comparison,D,10,10,775.82,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+20,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",True,comparison,D,30,30,775.82,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+20,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",True,comparison,E,5,5,333.169,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+20,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",True,comparison,E,10,10,333.169,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+20,"For a one-off shell task versus a custom application, which Databricks developer tools does the comparison suggest?",True,comparison,E,30,30,333.169,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+21,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,True,troubleshooting,A,5,5,162.145,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+21,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,True,troubleshooting,A,10,10,162.145,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+21,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,True,troubleshooting,A,30,30,162.145,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+21,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,True,troubleshooting,B,5,5,77.977,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+21,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,True,troubleshooting,B,10,10,77.977,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+21,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,True,troubleshooting,B,30,30,77.977,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+21,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,True,troubleshooting,C,5,5,159.422,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+21,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,True,troubleshooting,C,10,10,159.422,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+21,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,True,troubleshooting,C,30,30,159.422,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+21,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,True,troubleshooting,D,5,5,448.183,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+21,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,True,troubleshooting,D,10,10,448.183,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+21,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,True,troubleshooting,D,30,30,448.183,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+21,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,True,troubleshooting,E,5,5,349.779,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+21,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,True,troubleshooting,E,10,10,349.779,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+21,My preferred language lacks a Databricks SDK and the CLI does not fit. What alternative does the guide recommend?,True,troubleshooting,E,30,30,349.779,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+22,Which four SDK languages are listed in the Databricks tools comparison?,True,factual,A,5,5,159.287,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+22,Which four SDK languages are listed in the Databricks tools comparison?,True,factual,A,10,10,159.287,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+22,Which four SDK languages are listed in the Databricks tools comparison?,True,factual,A,30,30,159.287,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+22,Which four SDK languages are listed in the Databricks tools comparison?,True,factual,B,5,5,549.496,1.0,0.2,1.0,0.3333333333333333,0.5,1.0,1.0
+22,Which four SDK languages are listed in the Databricks tools comparison?,True,factual,B,10,10,549.496,1.0,0.1,1.0,0.3333333333333333,0.5,1.0,1.0
+22,Which four SDK languages are listed in the Databricks tools comparison?,True,factual,B,30,30,549.496,1.0,0.03333333333333333,1.0,0.3333333333333333,0.5,1.0,1.0
+22,Which four SDK languages are listed in the Databricks tools comparison?,True,factual,C,5,5,222.98,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+22,Which four SDK languages are listed in the Databricks tools comparison?,True,factual,C,10,10,222.98,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+22,Which four SDK languages are listed in the Databricks tools comparison?,True,factual,C,30,30,222.98,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+22,Which four SDK languages are listed in the Databricks tools comparison?,True,factual,D,5,5,613.696,1.0,0.2,1.0,0.3333333333333333,0.5,1.0,1.0
+22,Which four SDK languages are listed in the Databricks tools comparison?,True,factual,D,10,10,613.696,1.0,0.1,1.0,0.3333333333333333,0.5,1.0,1.0
+22,Which four SDK languages are listed in the Databricks tools comparison?,True,factual,D,30,30,613.696,1.0,0.03333333333333333,1.0,0.3333333333333333,0.5,1.0,1.0
+22,Which four SDK languages are listed in the Databricks tools comparison?,True,factual,E,5,5,497.958,1.0,0.2,1.0,0.3333333333333333,0.5,1.0,1.0
+22,Which four SDK languages are listed in the Databricks tools comparison?,True,factual,E,10,10,497.958,1.0,0.1,1.0,0.3333333333333333,0.5,1.0,1.0
+22,Which four SDK languages are listed in the Databricks tools comparison?,True,factual,E,30,30,497.958,1.0,0.03333333333333333,1.0,0.3333333333333333,0.5,1.0,1.0
+23,"What command prints details for a single Databricks job, and in what format?",True,factual,A,5,5,98.277,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+23,"What command prints details for a single Databricks job, and in what format?",True,factual,A,10,10,98.277,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+23,"What command prints details for a single Databricks job, and in what format?",True,factual,A,30,30,98.277,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+23,"What command prints details for a single Databricks job, and in what format?",True,factual,B,5,5,49.413,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+23,"What command prints details for a single Databricks job, and in what format?",True,factual,B,10,10,49.413,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+23,"What command prints details for a single Databricks job, and in what format?",True,factual,B,30,30,49.413,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+23,"What command prints details for a single Databricks job, and in what format?",True,factual,C,5,5,116.079,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+23,"What command prints details for a single Databricks job, and in what format?",True,factual,C,10,10,116.079,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+23,"What command prints details for a single Databricks job, and in what format?",True,factual,C,30,30,116.079,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+23,"What command prints details for a single Databricks job, and in what format?",True,factual,D,5,5,358.989,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+23,"What command prints details for a single Databricks job, and in what format?",True,factual,D,10,10,358.989,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+23,"What command prints details for a single Databricks job, and in what format?",True,factual,D,30,30,358.989,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+23,"What command prints details for a single Databricks job, and in what format?",True,factual,E,5,5,390.392,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+23,"What command prints details for a single Databricks job, and in what format?",True,factual,E,10,10,390.392,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+23,"What command prints details for a single Databricks job, and in what format?",True,factual,E,30,30,390.392,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+24,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",True,explanation,A,5,5,75.665,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+24,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",True,explanation,A,10,10,75.665,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+24,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",True,explanation,A,30,30,75.665,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+24,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",True,explanation,B,5,5,48.93,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+24,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",True,explanation,B,10,10,48.93,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+24,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",True,explanation,B,30,30,48.93,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+24,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",True,explanation,C,5,5,94.068,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+24,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",True,explanation,C,10,10,94.068,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+24,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",True,explanation,C,30,30,94.068,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+24,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",True,explanation,D,5,5,385.616,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+24,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",True,explanation,D,10,10,385.616,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+24,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",True,explanation,D,30,30,385.616,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+24,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",True,explanation,E,5,5,336.695,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+24,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",True,explanation,E,10,10,336.695,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+24,"How do I request help for the Databricks jobs group, a command and a nested subcommand?",True,explanation,E,30,30,336.695,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+25,How can I create a Databricks job from a JSON file and later remove it from the CLI?,True,multi_hop,A,5,5,151.802,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+25,How can I create a Databricks job from a JSON file and later remove it from the CLI?,True,multi_hop,A,10,10,151.802,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+25,How can I create a Databricks job from a JSON file and later remove it from the CLI?,True,multi_hop,A,30,30,151.802,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+25,How can I create a Databricks job from a JSON file and later remove it from the CLI?,True,multi_hop,B,5,5,134.29,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+25,How can I create a Databricks job from a JSON file and later remove it from the CLI?,True,multi_hop,B,10,10,134.29,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+25,How can I create a Databricks job from a JSON file and later remove it from the CLI?,True,multi_hop,B,30,30,134.29,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+25,How can I create a Databricks job from a JSON file and later remove it from the CLI?,True,multi_hop,C,5,5,120.191,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+25,How can I create a Databricks job from a JSON file and later remove it from the CLI?,True,multi_hop,C,10,10,120.191,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+25,How can I create a Databricks job from a JSON file and later remove it from the CLI?,True,multi_hop,C,30,30,120.191,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+25,How can I create a Databricks job from a JSON file and later remove it from the CLI?,True,multi_hop,D,5,5,443.059,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+25,How can I create a Databricks job from a JSON file and later remove it from the CLI?,True,multi_hop,D,10,10,443.059,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+25,How can I create a Databricks job from a JSON file and later remove it from the CLI?,True,multi_hop,D,30,30,443.059,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+25,How can I create a Databricks job from a JSON file and later remove it from the CLI?,True,multi_hop,E,5,5,611.373,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+25,How can I create a Databricks job from a JSON file and later remove it from the CLI?,True,multi_hop,E,10,10,611.373,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+25,How can I create a Databricks job from a JSON file and later remove it from the CLI?,True,multi_hop,E,30,30,611.373,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+28,How does the monitoring lab start Minikube with Docker?,True,factual,A,5,5,677.387,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+28,How does the monitoring lab start Minikube with Docker?,True,factual,A,10,10,677.387,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+28,How does the monitoring lab start Minikube with Docker?,True,factual,A,30,30,677.387,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+28,How does the monitoring lab start Minikube with Docker?,True,factual,B,5,5,156.309,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+28,How does the monitoring lab start Minikube with Docker?,True,factual,B,10,10,156.309,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+28,How does the monitoring lab start Minikube with Docker?,True,factual,B,30,30,156.309,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+28,How does the monitoring lab start Minikube with Docker?,True,factual,C,5,5,91.196,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+28,How does the monitoring lab start Minikube with Docker?,True,factual,C,10,10,91.196,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+28,How does the monitoring lab start Minikube with Docker?,True,factual,C,30,30,91.196,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+28,How does the monitoring lab start Minikube with Docker?,True,factual,D,5,5,449.883,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+28,How does the monitoring lab start Minikube with Docker?,True,factual,D,10,10,449.883,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+28,How does the monitoring lab start Minikube with Docker?,True,factual,D,30,30,449.883,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+28,How does the monitoring lab start Minikube with Docker?,True,factual,E,5,5,1000.831,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+28,How does the monitoring lab start Minikube with Docker?,True,factual,E,10,10,1000.831,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+28,How does the monitoring lab start Minikube with Docker?,True,factual,E,30,30,1000.831,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+29,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",True,boundary,A,5,5,152.595,0.5,0.2,1.0,1.0,0.6131471927654584,1.0,1.0
+29,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",True,boundary,A,10,10,152.595,1.0,0.2,1.0,1.0,0.7903864795495061,1.0,1.0
+29,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",True,boundary,A,30,30,152.595,1.0,0.06666666666666667,1.0,1.0,0.7903864795495061,1.0,1.0
+29,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",True,boundary,B,5,5,110.569,0.5,0.2,1.0,1.0,0.6131471927654584,1.0,1.0
+29,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",True,boundary,B,10,10,110.569,1.0,0.2,1.0,1.0,0.8175295903539445,1.0,1.0
+29,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",True,boundary,B,30,30,110.569,1.0,0.06666666666666667,1.0,1.0,0.8175295903539445,1.0,1.0
+29,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",True,boundary,C,5,5,240.721,1.0,0.4,1.0,1.0,0.8503449055347546,1.0,1.0
+29,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",True,boundary,C,10,10,240.721,1.0,0.2,1.0,1.0,0.8503449055347546,1.0,1.0
+29,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",True,boundary,C,30,30,240.721,1.0,0.06666666666666667,1.0,1.0,0.8503449055347546,1.0,1.0
+29,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",True,boundary,D,5,5,728.628,1.0,0.4,1.0,1.0,0.8772153153380493,1.0,1.0
+29,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",True,boundary,D,10,10,728.628,1.0,0.2,1.0,1.0,0.8772153153380493,1.0,1.0
+29,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",True,boundary,D,30,30,728.628,1.0,0.06666666666666667,1.0,1.0,0.8772153153380493,1.0,1.0
+29,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",True,boundary,E,5,5,506.374,1.0,0.4,1.0,1.0,0.8772153153380493,1.0,1.0
+29,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",True,boundary,E,10,10,506.374,1.0,0.2,1.0,1.0,0.8772153153380493,1.0,1.0
+29,"After Minikube starts, how can I verify node readiness and inspect the core system Pods?",True,boundary,E,30,30,506.374,1.0,0.06666666666666667,1.0,1.0,0.8772153153380493,1.0,1.0
+30,What does the hello-job container execute and which image does it use?,True,explanation,A,5,5,1073.056,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+30,What does the hello-job container execute and which image does it use?,True,explanation,A,10,10,1073.056,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+30,What does the hello-job container execute and which image does it use?,True,explanation,A,30,30,1073.056,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+30,What does the hello-job container execute and which image does it use?,True,explanation,B,5,5,842.11,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+30,What does the hello-job container execute and which image does it use?,True,explanation,B,10,10,842.11,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+30,What does the hello-job container execute and which image does it use?,True,explanation,B,30,30,842.11,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+30,What does the hello-job container execute and which image does it use?,True,explanation,C,5,5,258.311,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+30,What does the hello-job container execute and which image does it use?,True,explanation,C,10,10,258.311,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+30,What does the hello-job container execute and which image does it use?,True,explanation,C,30,30,258.311,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+30,What does the hello-job container execute and which image does it use?,True,explanation,D,5,5,622.466,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+30,What does the hello-job container execute and which image does it use?,True,explanation,D,10,10,622.466,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+30,What does the hello-job container execute and which image does it use?,True,explanation,D,30,30,622.466,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+30,What does the hello-job container execute and which image does it use?,True,explanation,E,5,5,1440.739,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+30,What does the hello-job container execute and which image does it use?,True,explanation,E,10,10,1440.739,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+30,What does the hello-job container execute and which image does it use?,True,explanation,E,30,30,1440.739,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+31,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",True,troubleshooting,A,5,5,1154.471,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+31,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",True,troubleshooting,A,10,10,1154.471,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+31,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",True,troubleshooting,A,30,30,1154.471,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+31,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",True,troubleshooting,B,5,5,256.563,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+31,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",True,troubleshooting,B,10,10,256.563,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+31,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",True,troubleshooting,B,30,30,256.563,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+31,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",True,troubleshooting,C,5,5,466.885,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+31,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",True,troubleshooting,C,10,10,466.885,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+31,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",True,troubleshooting,C,30,30,466.885,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+31,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",True,troubleshooting,D,5,5,992.55,1.0,0.2,1.0,0.2,0.38685280723454163,1.0,1.0
+31,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",True,troubleshooting,D,10,10,992.55,1.0,0.1,1.0,0.2,0.38685280723454163,1.0,1.0
+31,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",True,troubleshooting,D,30,30,992.55,1.0,0.03333333333333333,1.0,0.2,0.38685280723454163,1.0,1.0
+31,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",True,troubleshooting,E,5,5,1701.636,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+31,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",True,troubleshooting,E,10,10,1701.636,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+31,"Which command lists Jobs, and what should I do if COMPLETIONS shows 0/1?",True,troubleshooting,E,30,30,1701.636,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+32,How should I interpret DURATION compared with AGE in the Jobs listing?,True,comparison,A,5,5,290.947,1.0,0.2,1.0,0.3333333333333333,0.5,1.0,1.0
+32,How should I interpret DURATION compared with AGE in the Jobs listing?,True,comparison,A,10,10,290.947,1.0,0.1,1.0,0.3333333333333333,0.5,1.0,1.0
+32,How should I interpret DURATION compared with AGE in the Jobs listing?,True,comparison,A,30,30,290.947,1.0,0.03333333333333333,1.0,0.3333333333333333,0.5,1.0,1.0
+32,How should I interpret DURATION compared with AGE in the Jobs listing?,True,comparison,B,5,5,241.826,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+32,How should I interpret DURATION compared with AGE in the Jobs listing?,True,comparison,B,10,10,241.826,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+32,How should I interpret DURATION compared with AGE in the Jobs listing?,True,comparison,B,30,30,241.826,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+32,How should I interpret DURATION compared with AGE in the Jobs listing?,True,comparison,C,5,5,849.18,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+32,How should I interpret DURATION compared with AGE in the Jobs listing?,True,comparison,C,10,10,849.18,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+32,How should I interpret DURATION compared with AGE in the Jobs listing?,True,comparison,C,30,30,849.18,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+32,How should I interpret DURATION compared with AGE in the Jobs listing?,True,comparison,D,5,5,2166.118,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+32,How should I interpret DURATION compared with AGE in the Jobs listing?,True,comparison,D,10,10,2166.118,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+32,How should I interpret DURATION compared with AGE in the Jobs listing?,True,comparison,D,30,30,2166.118,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+32,How should I interpret DURATION compared with AGE in the Jobs listing?,True,comparison,E,5,5,937.344,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+32,How should I interpret DURATION compared with AGE in the Jobs listing?,True,comparison,E,10,10,937.344,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+32,How should I interpret DURATION compared with AGE in the Jobs listing?,True,comparison,E,30,30,937.344,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+34,How do I identify an errored Pod belonging to failed-job and read its logs?,True,troubleshooting,A,5,5,1203.323,1.0,0.2,1.0,0.25,0.43067655807339306,1.0,1.0
+34,How do I identify an errored Pod belonging to failed-job and read its logs?,True,troubleshooting,A,10,10,1203.323,1.0,0.1,1.0,0.25,0.43067655807339306,1.0,1.0
+34,How do I identify an errored Pod belonging to failed-job and read its logs?,True,troubleshooting,A,30,30,1203.323,1.0,0.03333333333333333,1.0,0.25,0.43067655807339306,1.0,1.0
+34,How do I identify an errored Pod belonging to failed-job and read its logs?,True,troubleshooting,B,5,5,1440.215,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+34,How do I identify an errored Pod belonging to failed-job and read its logs?,True,troubleshooting,B,10,10,1440.215,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+34,How do I identify an errored Pod belonging to failed-job and read its logs?,True,troubleshooting,B,30,30,1440.215,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+34,How do I identify an errored Pod belonging to failed-job and read its logs?,True,troubleshooting,C,5,5,295.198,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+34,How do I identify an errored Pod belonging to failed-job and read its logs?,True,troubleshooting,C,10,10,295.198,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+34,How do I identify an errored Pod belonging to failed-job and read its logs?,True,troubleshooting,C,30,30,295.198,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+34,How do I identify an errored Pod belonging to failed-job and read its logs?,True,troubleshooting,D,5,5,984.601,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+34,How do I identify an errored Pod belonging to failed-job and read its logs?,True,troubleshooting,D,10,10,984.601,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+34,How do I identify an errored Pod belonging to failed-job and read its logs?,True,troubleshooting,D,30,30,984.601,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+34,How do I identify an errored Pod belonging to failed-job and read its logs?,True,troubleshooting,E,5,5,1537.972,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+34,How do I identify an errored Pod belonging to failed-job and read its logs?,True,troubleshooting,E,10,10,1537.972,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+34,How do I identify an errored Pod belonging to failed-job and read its logs?,True,troubleshooting,E,30,30,1537.972,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+35,How can I watch a long-running Pod's output as it arrives?,True,paraphrase,A,5,5,628.265,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+35,How can I watch a long-running Pod's output as it arrives?,True,paraphrase,A,10,10,628.265,0.5,0.1,1.0,0.125,0.19342640361727081,0.5353535353535354,0.0
+35,How can I watch a long-running Pod's output as it arrives?,True,paraphrase,A,30,30,628.265,0.5,0.03333333333333333,1.0,0.125,0.19342640361727081,0.5353535353535354,0.0
+35,How can I watch a long-running Pod's output as it arrives?,True,paraphrase,B,5,5,359.541,0.5,0.2,1.0,0.25,0.2640681225725909,0.5353535353535354,0.0
+35,How can I watch a long-running Pod's output as it arrives?,True,paraphrase,B,10,10,359.541,0.5,0.1,1.0,0.25,0.2640681225725909,0.5353535353535354,0.0
+35,How can I watch a long-running Pod's output as it arrives?,True,paraphrase,B,30,30,359.541,0.5,0.03333333333333333,1.0,0.25,0.2640681225725909,0.5353535353535354,0.0
+35,How can I watch a long-running Pod's output as it arrives?,True,paraphrase,C,5,5,276.791,0.5,0.2,1.0,0.2,0.23719771276929622,0.5353535353535354,0.0
+35,How can I watch a long-running Pod's output as it arrives?,True,paraphrase,C,10,10,276.791,0.5,0.1,1.0,0.2,0.23719771276929622,0.5353535353535354,0.0
+35,How can I watch a long-running Pod's output as it arrives?,True,paraphrase,C,30,30,276.791,0.5,0.03333333333333333,1.0,0.2,0.23719771276929622,0.5353535353535354,0.0
+35,How can I watch a long-running Pod's output as it arrives?,True,paraphrase,D,5,5,643.075,0.5,0.2,1.0,1.0,0.6131471927654584,0.5353535353535354,0.0
+35,How can I watch a long-running Pod's output as it arrives?,True,paraphrase,D,10,10,643.075,0.5,0.1,1.0,1.0,0.6131471927654584,0.5353535353535354,0.0
+35,How can I watch a long-running Pod's output as it arrives?,True,paraphrase,D,30,30,643.075,0.5,0.03333333333333333,1.0,1.0,0.6131471927654584,0.5353535353535354,0.0
+35,How can I watch a long-running Pod's output as it arrives?,True,paraphrase,E,5,5,1171.649,0.5,0.2,1.0,1.0,0.6131471927654584,0.5353535353535354,0.0
+35,How can I watch a long-running Pod's output as it arrives?,True,paraphrase,E,10,10,1171.649,0.5,0.1,1.0,1.0,0.6131471927654584,0.5353535353535354,0.0
+35,How can I watch a long-running Pod's output as it arrives?,True,paraphrase,E,30,30,1171.649,0.5,0.03333333333333333,1.0,1.0,0.6131471927654584,0.5353535353535354,0.0
+36,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",True,multi_hop,A,5,5,220.661,0.6666666666666666,0.4,1.0,1.0,0.7039180890341347,1.0,1.0
+36,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",True,multi_hop,A,10,10,220.661,0.6666666666666666,0.2,1.0,1.0,0.7039180890341347,1.0,1.0
+36,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",True,multi_hop,A,30,30,220.661,1.0,0.1,1.0,1.0,0.8307351058665282,1.0,1.0
+36,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",True,multi_hop,B,5,5,336.239,0.6666666666666666,0.4,1.0,1.0,0.7653606369886217,1.0,1.0
+36,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",True,multi_hop,B,10,10,336.239,1.0,0.3,1.0,1.0,0.9325210919548239,1.0,1.0
+36,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",True,multi_hop,B,30,30,336.239,1.0,0.1,1.0,1.0,0.9325210919548239,1.0,1.0
+36,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",True,multi_hop,C,5,5,734.5,0.6666666666666666,0.4,1.0,1.0,0.7653606369886217,1.0,1.0
+36,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",True,multi_hop,C,10,10,734.5,1.0,0.3,1.0,1.0,0.9217868789962071,1.0,1.0
+36,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",True,multi_hop,C,30,30,734.5,1.0,0.1,1.0,1.0,0.9217868789962071,1.0,1.0
+36,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",True,multi_hop,D,5,5,1294.273,1.0,0.6,1.0,1.0,0.9469024295259745,1.0,1.0
+36,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",True,multi_hop,D,10,10,1294.273,1.0,0.3,1.0,1.0,0.9469024295259745,1.0,1.0
+36,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",True,multi_hop,D,30,30,1294.273,1.0,0.1,1.0,1.0,0.9469024295259745,1.0,1.0
+36,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",True,multi_hop,E,5,5,686.549,1.0,0.6,1.0,1.0,0.9674679834891693,1.0,1.0
+36,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",True,multi_hop,E,10,10,686.549,1.0,0.3,1.0,1.0,0.9674679834891693,1.0,1.0
+36,"When hello-job fails, does kubelet restart the same container, and what is the retry limit?",True,multi_hop,E,30,30,686.549,1.0,0.1,1.0,1.0,0.9674679834891693,1.0,1.0
+37,Which prerequisites does the parallel work queue tutorial list?,True,factual,A,5,5,573.048,0.5,0.2,1.0,0.2,0.23719771276929622,0.46153846153846156,0.0
+37,Which prerequisites does the parallel work queue tutorial list?,True,factual,A,10,10,573.048,0.5,0.1,1.0,0.2,0.23719771276929622,0.46153846153846156,0.0
+37,Which prerequisites does the parallel work queue tutorial list?,True,factual,A,30,30,573.048,1.0,0.06666666666666667,1.0,0.2,0.39824053785850433,1.0,1.0
+37,Which prerequisites does the parallel work queue tutorial list?,True,factual,B,5,5,258.087,1.0,0.4,1.0,0.3333333333333333,0.5706417189553201,1.0,1.0
+37,Which prerequisites does the parallel work queue tutorial list?,True,factual,B,10,10,258.087,1.0,0.2,1.0,0.3333333333333333,0.5706417189553201,1.0,1.0
+37,Which prerequisites does the parallel work queue tutorial list?,True,factual,B,30,30,258.087,1.0,0.06666666666666667,1.0,0.3333333333333333,0.5706417189553201,1.0,1.0
+37,Which prerequisites does the parallel work queue tutorial list?,True,factual,C,5,5,810.631,1.0,0.4,1.0,0.25,0.5012658353418871,1.0,1.0
+37,Which prerequisites does the parallel work queue tutorial list?,True,factual,C,10,10,810.631,1.0,0.2,1.0,0.25,0.5012658353418871,1.0,1.0
+37,Which prerequisites does the parallel work queue tutorial list?,True,factual,C,30,30,810.631,1.0,0.06666666666666667,1.0,0.25,0.5012658353418871,1.0,1.0
+37,Which prerequisites does the parallel work queue tutorial list?,True,factual,D,5,5,1244.672,0.5,0.2,1.0,0.25,0.2640681225725909,0.5384615384615384,0.0
+37,Which prerequisites does the parallel work queue tutorial list?,True,factual,D,10,10,1244.672,1.0,0.2,1.0,0.25,0.46845052016107697,1.0,1.0
+37,Which prerequisites does the parallel work queue tutorial list?,True,factual,D,30,30,1244.672,1.0,0.06666666666666667,1.0,0.25,0.46845052016107697,1.0,1.0
+37,Which prerequisites does the parallel work queue tutorial list?,True,factual,E,5,5,1364.427,1.0,0.4,1.0,0.3333333333333333,0.5437713091520254,1.0,1.0
+37,Which prerequisites does the parallel work queue tutorial list?,True,factual,E,10,10,1364.427,1.0,0.2,1.0,0.3333333333333333,0.5437713091520254,1.0,1.0
+37,Which prerequisites does the parallel work queue tutorial list?,True,factual,E,30,30,1364.427,1.0,0.06666666666666667,1.0,0.3333333333333333,0.5437713091520254,1.0,1.0
+38,Which manifests start Redis and expose it for the work queue example?,True,troubleshooting,A,5,5,264.867,1.0,0.4,1.0,1.0,0.8503449055347546,1.0,1.0
+38,Which manifests start Redis and expose it for the work queue example?,True,troubleshooting,A,10,10,264.867,1.0,0.2,1.0,1.0,0.8503449055347546,1.0,1.0
+38,Which manifests start Redis and expose it for the work queue example?,True,troubleshooting,A,30,30,264.867,1.0,0.06666666666666667,1.0,1.0,0.8503449055347546,1.0,1.0
+38,Which manifests start Redis and expose it for the work queue example?,True,troubleshooting,B,5,5,116.602,1.0,0.4,1.0,1.0,0.9197207891481876,1.0,1.0
+38,Which manifests start Redis and expose it for the work queue example?,True,troubleshooting,B,10,10,116.602,1.0,0.2,1.0,1.0,0.9197207891481876,1.0,1.0
+38,Which manifests start Redis and expose it for the work queue example?,True,troubleshooting,B,30,30,116.602,1.0,0.06666666666666667,1.0,1.0,0.9197207891481876,1.0,1.0
+38,Which manifests start Redis and expose it for the work queue example?,True,troubleshooting,C,5,5,247.672,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+38,Which manifests start Redis and expose it for the work queue example?,True,troubleshooting,C,10,10,247.672,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+38,Which manifests start Redis and expose it for the work queue example?,True,troubleshooting,C,30,30,247.672,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+38,Which manifests start Redis and expose it for the work queue example?,True,troubleshooting,D,5,5,1037.878,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+38,Which manifests start Redis and expose it for the work queue example?,True,troubleshooting,D,10,10,1037.878,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+38,Which manifests start Redis and expose it for the work queue example?,True,troubleshooting,D,30,30,1037.878,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+38,Which manifests start Redis and expose it for the work queue example?,True,troubleshooting,E,5,5,618.992,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+38,Which manifests start Redis and expose it for the work queue example?,True,troubleshooting,E,10,10,618.992,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+38,Which manifests start Redis and expose it for the work queue example?,True,troubleshooting,E,30,30,618.992,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+39,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",True,multi_hop,A,5,5,127.179,1.0,0.4,1.0,1.0,0.8772153153380493,1.0,1.0
+39,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",True,multi_hop,A,10,10,127.179,1.0,0.2,1.0,1.0,0.8772153153380493,1.0,1.0
+39,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",True,multi_hop,A,30,30,127.179,1.0,0.06666666666666667,1.0,1.0,0.8772153153380493,1.0,1.0
+39,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",True,multi_hop,B,5,5,70.303,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+39,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",True,multi_hop,B,10,10,70.303,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+39,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",True,multi_hop,B,30,30,70.303,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+39,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",True,multi_hop,C,5,5,125.728,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+39,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",True,multi_hop,C,10,10,125.728,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+39,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",True,multi_hop,C,30,30,125.728,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+39,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",True,multi_hop,D,5,5,705.123,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+39,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",True,multi_hop,D,10,10,705.123,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+39,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",True,multi_hop,D,30,30,705.123,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+39,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",True,multi_hop,E,5,5,574.353,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+39,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",True,multi_hop,E,10,10,574.353,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+39,"From the tutorial's temporary shell, how do I connect to Redis, enqueue apple and list the queue?",True,multi_hop,E,30,30,574.353,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+43,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,multi_hop,A,5,5,114.432,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+43,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,multi_hop,A,10,10,114.432,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+43,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,multi_hop,A,30,30,114.432,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+43,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,multi_hop,B,5,5,134.918,0.5,0.2,1.0,1.0,0.6131471927654584,0.6666666666666666,0.0
+43,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,multi_hop,B,10,10,134.918,1.0,0.2,1.0,1.0,0.8175295903539445,1.0,1.0
+43,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,multi_hop,B,30,30,134.918,1.0,0.06666666666666667,1.0,1.0,0.8175295903539445,1.0,1.0
+43,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,multi_hop,C,5,5,88.763,1.0,0.4,1.0,1.0,0.8772153153380493,1.0,1.0
+43,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,multi_hop,C,10,10,88.763,1.0,0.2,1.0,1.0,0.8772153153380493,1.0,1.0
+43,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,multi_hop,C,30,30,88.763,1.0,0.06666666666666667,1.0,1.0,0.8772153153380493,1.0,1.0
+43,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,multi_hop,D,5,5,536.397,1.0,0.4,1.0,1.0,0.8503449055347546,1.0,1.0
+43,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,multi_hop,D,10,10,536.397,1.0,0.2,1.0,1.0,0.8503449055347546,1.0,1.0
+43,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,multi_hop,D,30,30,536.397,1.0,0.06666666666666667,1.0,1.0,0.8503449055347546,1.0,1.0
+43,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,multi_hop,E,5,5,408.836,1.0,0.4,1.0,1.0,0.8772153153380493,1.0,1.0
+43,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,multi_hop,E,10,10,408.836,1.0,0.2,1.0,1.0,0.8772153153380493,1.0,1.0
+43,"How many Pods can work concurrently in job-wq-2, and how do workers signal an empty queue?",True,multi_hop,E,30,30,408.836,1.0,0.06666666666666667,1.0,1.0,0.8772153153380493,1.0,1.0
+45,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",True,paraphrase,A,5,5,86.628,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+45,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",True,paraphrase,A,10,10,86.628,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+45,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",True,paraphrase,A,30,30,86.628,1.0,0.03333333333333333,1.0,0.041666666666666664,0.21533827903669653,1.0,1.0
+45,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",True,paraphrase,B,5,5,57.545,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+45,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",True,paraphrase,B,10,10,57.545,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+45,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",True,paraphrase,B,30,30,57.545,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+45,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",True,paraphrase,C,5,5,163.771,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+45,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",True,paraphrase,C,10,10,163.771,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+45,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",True,paraphrase,C,30,30,163.771,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+45,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",True,paraphrase,D,5,5,434.969,1.0,0.2,1.0,0.2,0.38685280723454163,1.0,1.0
+45,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",True,paraphrase,D,10,10,434.969,1.0,0.1,1.0,0.2,0.38685280723454163,1.0,1.0
+45,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",True,paraphrase,D,30,30,434.969,1.0,0.03333333333333333,1.0,0.2,0.38685280723454163,1.0,1.0
+45,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",True,paraphrase,E,5,5,473.17,1.0,0.2,1.0,0.25,0.43067655807339306,1.0,1.0
+45,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",True,paraphrase,E,10,10,473.17,1.0,0.1,1.0,0.25,0.43067655807339306,1.0,1.0
+45,"If background tasks arrive continuously instead of ending with an empty queue, what workload is suggested?",True,paraphrase,E,30,30,473.17,1.0,0.03333333333333333,1.0,0.25,0.43067655807339306,1.0,1.0
+46,What is the difference between Kubernetes HPA and VPA?,True,comparison,A,5,5,104.097,0.3333333333333333,0.2,1.0,0.3333333333333333,0.23463936301137822,0.11077844311377245,0.0
+46,What is the difference between Kubernetes HPA and VPA?,True,comparison,A,10,10,104.097,1.0,0.3,1.0,0.3333333333333333,0.5498407734605132,1.0,1.0
+46,What is the difference between Kubernetes HPA and VPA?,True,comparison,A,30,30,104.097,1.0,0.1,1.0,0.3333333333333333,0.5498407734605132,1.0,1.0
+46,What is the difference between Kubernetes HPA and VPA?,True,comparison,B,5,5,55.172,0.3333333333333333,0.2,1.0,0.3333333333333333,0.23463936301137822,0.11077844311377245,0.0
+46,What is the difference between Kubernetes HPA and VPA?,True,comparison,B,10,10,55.172,0.6666666666666666,0.2,1.0,0.3333333333333333,0.40179981797758046,0.6107784431137725,0.0
+46,What is the difference between Kubernetes HPA and VPA?,True,comparison,B,30,30,55.172,1.0,0.1,1.0,0.3333333333333333,0.5219154737756317,1.0,1.0
+46,What is the difference between Kubernetes HPA and VPA?,True,comparison,C,5,5,186.572,0.6666666666666666,0.4,1.0,0.3333333333333333,0.41618115554873086,0.6107784431137725,0.0
+46,What is the difference between Kubernetes HPA and VPA?,True,comparison,C,10,10,186.572,1.0,0.3,1.0,0.3333333333333333,0.5518331289811786,1.0,1.0
+46,What is the difference between Kubernetes HPA and VPA?,True,comparison,C,30,30,186.572,1.0,0.1,1.0,0.3333333333333333,0.5518331289811786,1.0,1.0
+46,What is the difference between Kubernetes HPA and VPA?,True,comparison,D,5,5,508.434,0.6666666666666666,0.4,1.0,0.25,0.38364913903790027,0.6107784431137725,0.0
+46,What is the difference between Kubernetes HPA and VPA?,True,comparison,D,10,10,508.434,0.6666666666666666,0.2,1.0,0.25,0.38364913903790027,0.6107784431137725,0.0
+46,What is the difference between Kubernetes HPA and VPA?,True,comparison,D,30,30,508.434,1.0,0.1,1.0,0.25,0.5069049782306237,1.0,1.0
+46,What is the difference between Kubernetes HPA and VPA?,True,comparison,E,5,5,450.808,0.6666666666666666,0.4,1.0,0.25,0.38364913903790027,0.6107784431137725,0.0
+46,What is the difference between Kubernetes HPA and VPA?,True,comparison,E,10,10,450.808,0.6666666666666666,0.2,1.0,0.25,0.38364913903790027,0.6107784431137725,0.0
+46,What is the difference between Kubernetes HPA and VPA?,True,comparison,E,30,30,450.808,1.0,0.1,1.0,0.25,0.5069049782306237,1.0,1.0
+47,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,True,factual,A,5,5,76.498,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+47,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,True,factual,A,10,10,76.498,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+47,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,True,factual,A,30,30,76.498,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+47,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,True,factual,B,5,5,105.425,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+47,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,True,factual,B,10,10,105.425,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+47,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,True,factual,B,30,30,105.425,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+47,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,True,factual,C,5,5,68.432,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+47,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,True,factual,C,10,10,68.432,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+47,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,True,factual,C,30,30,68.432,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+47,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,True,factual,D,5,5,320.629,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+47,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,True,factual,D,10,10,320.629,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+47,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,True,factual,D,30,30,320.629,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+47,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,True,factual,E,5,5,422.968,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+47,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,True,factual,E,10,10,422.968,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+47,What kubectl command installs the latest Metrics Server components in the autoscaling guide?,True,factual,E,30,30,422.968,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+48,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,True,troubleshooting,A,5,5,96.096,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+48,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,True,troubleshooting,A,10,10,96.096,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+48,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,True,troubleshooting,A,30,30,96.096,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+48,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,True,troubleshooting,B,5,5,48.11,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+48,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,True,troubleshooting,B,10,10,48.11,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+48,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,True,troubleshooting,B,30,30,48.11,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+48,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,True,troubleshooting,C,5,5,120.304,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+48,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,True,troubleshooting,C,10,10,120.304,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+48,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,True,troubleshooting,C,30,30,120.304,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+48,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,True,troubleshooting,D,5,5,342.017,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+48,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,True,troubleshooting,D,10,10,342.017,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+48,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,True,troubleshooting,D,30,30,342.017,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+48,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,True,troubleshooting,E,5,5,399.454,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+48,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,True,troubleshooting,E,10,10,399.454,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+48,Metrics Server Pods appear ready. How can I confirm that node and Pod metrics are actually being collected?,True,troubleshooting,E,30,30,399.454,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+49,How does HPA respond when observed metrics move above or below configured thresholds?,True,explanation,A,5,5,127.964,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+49,How does HPA respond when observed metrics move above or below configured thresholds?,True,explanation,A,10,10,127.964,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+49,How does HPA respond when observed metrics move above or below configured thresholds?,True,explanation,A,30,30,127.964,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+49,How does HPA respond when observed metrics move above or below configured thresholds?,True,explanation,B,5,5,63.369,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+49,How does HPA respond when observed metrics move above or below configured thresholds?,True,explanation,B,10,10,63.369,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+49,How does HPA respond when observed metrics move above or below configured thresholds?,True,explanation,B,30,30,63.369,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+49,How does HPA respond when observed metrics move above or below configured thresholds?,True,explanation,C,5,5,80.493,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+49,How does HPA respond when observed metrics move above or below configured thresholds?,True,explanation,C,10,10,80.493,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+49,How does HPA respond when observed metrics move above or below configured thresholds?,True,explanation,C,30,30,80.493,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+49,How does HPA respond when observed metrics move above or below configured thresholds?,True,explanation,D,5,5,440.332,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+49,How does HPA respond when observed metrics move above or below configured thresholds?,True,explanation,D,10,10,440.332,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+49,How does HPA respond when observed metrics move above or below configured thresholds?,True,explanation,D,30,30,440.332,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+49,How does HPA respond when observed metrics move above or below configured thresholds?,True,explanation,E,5,5,434.836,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+49,How does HPA respond when observed metrics move above or below configured thresholds?,True,explanation,E,10,10,434.836,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+49,How does HPA respond when observed metrics move above or below configured thresholds?,True,explanation,E,30,30,434.836,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+50,What replica range and CPU utilization target does the hpa-deploy example specify?,True,factual,A,5,5,50.681,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+50,What replica range and CPU utilization target does the hpa-deploy example specify?,True,factual,A,10,10,50.681,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+50,What replica range and CPU utilization target does the hpa-deploy example specify?,True,factual,A,30,30,50.681,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+50,What replica range and CPU utilization target does the hpa-deploy example specify?,True,factual,B,5,5,38.715,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+50,What replica range and CPU utilization target does the hpa-deploy example specify?,True,factual,B,10,10,38.715,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+50,What replica range and CPU utilization target does the hpa-deploy example specify?,True,factual,B,30,30,38.715,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+50,What replica range and CPU utilization target does the hpa-deploy example specify?,True,factual,C,5,5,46.813,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+50,What replica range and CPU utilization target does the hpa-deploy example specify?,True,factual,C,10,10,46.813,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+50,What replica range and CPU utilization target does the hpa-deploy example specify?,True,factual,C,30,30,46.813,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+50,What replica range and CPU utilization target does the hpa-deploy example specify?,True,factual,D,5,5,326.002,1.0,0.2,1.0,0.25,0.43067655807339306,1.0,1.0
+50,What replica range and CPU utilization target does the hpa-deploy example specify?,True,factual,D,10,10,326.002,1.0,0.1,1.0,0.25,0.43067655807339306,1.0,1.0
+50,What replica range and CPU utilization target does the hpa-deploy example specify?,True,factual,D,30,30,326.002,1.0,0.03333333333333333,1.0,0.25,0.43067655807339306,1.0,1.0
+50,What replica range and CPU utilization target does the hpa-deploy example specify?,True,factual,E,5,5,478.855,1.0,0.2,1.0,0.25,0.43067655807339306,1.0,1.0
+50,What replica range and CPU utilization target does the hpa-deploy example specify?,True,factual,E,10,10,478.855,1.0,0.1,1.0,0.25,0.43067655807339306,1.0,1.0
+50,What replica range and CPU utilization target does the hpa-deploy example specify?,True,factual,E,30,30,478.855,1.0,0.03333333333333333,1.0,0.25,0.43067655807339306,1.0,1.0
+51,What steps does VPA take from monitoring usage to applying changes?,True,boundary,A,5,5,103.8,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+51,What steps does VPA take from monitoring usage to applying changes?,True,boundary,A,10,10,103.8,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+51,What steps does VPA take from monitoring usage to applying changes?,True,boundary,A,30,30,103.8,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+51,What steps does VPA take from monitoring usage to applying changes?,True,boundary,B,5,5,37.912,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+51,What steps does VPA take from monitoring usage to applying changes?,True,boundary,B,10,10,37.912,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+51,What steps does VPA take from monitoring usage to applying changes?,True,boundary,B,30,30,37.912,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+51,What steps does VPA take from monitoring usage to applying changes?,True,boundary,C,5,5,50.618,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+51,What steps does VPA take from monitoring usage to applying changes?,True,boundary,C,10,10,50.618,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+51,What steps does VPA take from monitoring usage to applying changes?,True,boundary,C,30,30,50.618,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+51,What steps does VPA take from monitoring usage to applying changes?,True,boundary,D,5,5,314.914,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+51,What steps does VPA take from monitoring usage to applying changes?,True,boundary,D,10,10,314.914,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+51,What steps does VPA take from monitoring usage to applying changes?,True,boundary,D,30,30,314.914,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+51,What steps does VPA take from monitoring usage to applying changes?,True,boundary,E,5,5,425.152,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+51,What steps does VPA take from monitoring usage to applying changes?,True,boundary,E,10,10,425.152,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+51,What steps does VPA take from monitoring usage to applying changes?,True,boundary,E,30,30,425.152,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+55,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,factual,A,5,5,74.657,1.0,0.2,1.0,0.25,0.43067655807339306,1.0,1.0
+55,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,factual,A,10,10,74.657,1.0,0.1,1.0,0.25,0.43067655807339306,1.0,1.0
+55,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,factual,A,30,30,74.657,1.0,0.03333333333333333,1.0,0.25,0.43067655807339306,1.0,1.0
+55,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,factual,B,5,5,60.654,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+55,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,factual,B,10,10,60.654,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+55,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,factual,B,30,30,60.654,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+55,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,factual,C,5,5,67.242,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+55,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,factual,C,10,10,67.242,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+55,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,factual,C,30,30,67.242,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+55,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,factual,D,5,5,346.835,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+55,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,factual,D,10,10,346.835,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+55,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,factual,D,30,30,346.835,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+55,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,factual,E,5,5,395.058,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+55,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,factual,E,10,10,395.058,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+55,Which CPUID fields enumerate the maximum linear and physical address widths in the Intel paper?,True,factual,E,30,30,395.058,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+56,How does the four-level IA-32e page walk select entries for a 4-KByte page?,True,explanation,A,5,5,114.172,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+56,How does the four-level IA-32e page walk select entries for a 4-KByte page?,True,explanation,A,10,10,114.172,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+56,How does the four-level IA-32e page walk select entries for a 4-KByte page?,True,explanation,A,30,30,114.172,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+56,How does the four-level IA-32e page walk select entries for a 4-KByte page?,True,explanation,B,5,5,43.377,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+56,How does the four-level IA-32e page walk select entries for a 4-KByte page?,True,explanation,B,10,10,43.377,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+56,How does the four-level IA-32e page walk select entries for a 4-KByte page?,True,explanation,B,30,30,43.377,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+56,How does the four-level IA-32e page walk select entries for a 4-KByte page?,True,explanation,C,5,5,65.714,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+56,How does the four-level IA-32e page walk select entries for a 4-KByte page?,True,explanation,C,10,10,65.714,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+56,How does the four-level IA-32e page walk select entries for a 4-KByte page?,True,explanation,C,30,30,65.714,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+56,How does the four-level IA-32e page walk select entries for a 4-KByte page?,True,explanation,D,5,5,343.185,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+56,How does the four-level IA-32e page walk select entries for a 4-KByte page?,True,explanation,D,10,10,343.185,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+56,How does the four-level IA-32e page walk select entries for a 4-KByte page?,True,explanation,D,30,30,343.185,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+56,How does the four-level IA-32e page walk select entries for a 4-KByte page?,True,explanation,E,5,5,478.864,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+56,How does the four-level IA-32e page walk select entries for a 4-KByte page?,True,explanation,E,10,10,478.864,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+56,How does the four-level IA-32e page walk select entries for a 4-KByte page?,True,explanation,E,30,30,478.864,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+57,"If the four-level translation stops one or two levels early, what larger page sizes can result?",True,paraphrase,A,5,5,46.339,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+57,"If the four-level translation stops one or two levels early, what larger page sizes can result?",True,paraphrase,A,10,10,46.339,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+57,"If the four-level translation stops one or two levels early, what larger page sizes can result?",True,paraphrase,A,30,30,46.339,1.0,0.03333333333333333,1.0,0.05,0.227670248696953,1.0,1.0
+57,"If the four-level translation stops one or two levels early, what larger page sizes can result?",True,paraphrase,B,5,5,66.076,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+57,"If the four-level translation stops one or two levels early, what larger page sizes can result?",True,paraphrase,B,10,10,66.076,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+57,"If the four-level translation stops one or two levels early, what larger page sizes can result?",True,paraphrase,B,30,30,66.076,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+57,"If the four-level translation stops one or two levels early, what larger page sizes can result?",True,paraphrase,C,5,5,79.786,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+57,"If the four-level translation stops one or two levels early, what larger page sizes can result?",True,paraphrase,C,10,10,79.786,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+57,"If the four-level translation stops one or two levels early, what larger page sizes can result?",True,paraphrase,C,30,30,79.786,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+57,"If the four-level translation stops one or two levels early, what larger page sizes can result?",True,paraphrase,D,5,5,307.297,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+57,"If the four-level translation stops one or two levels early, what larger page sizes can result?",True,paraphrase,D,10,10,307.297,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+57,"If the four-level translation stops one or two levels early, what larger page sizes can result?",True,paraphrase,D,30,30,307.297,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+57,"If the four-level translation stops one or two levels early, what larger page sizes can result?",True,paraphrase,E,5,5,302.482,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+57,"If the four-level translation stops one or two levels early, what larger page sizes can result?",True,paraphrase,E,10,10,302.482,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+57,"If the four-level translation stops one or two levels early, what larger page sizes can result?",True,paraphrase,E,30,30,302.482,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+58,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,multi_hop,A,5,5,665.505,0.6666666666666666,0.4,1.0,1.0,0.7653606369886217,0.6153846153846154,0.0
+58,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,multi_hop,A,10,10,665.505,0.6666666666666666,0.2,1.0,1.0,0.7653606369886217,0.6153846153846154,0.0
+58,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,multi_hop,A,30,30,665.505,1.0,0.1,1.0,1.0,0.8801699317146395,1.0,1.0
+58,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,multi_hop,B,5,5,95.903,0.6666666666666666,0.4,1.0,1.0,0.7039180890341347,0.6153846153846154,0.0
+58,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,multi_hop,B,10,10,95.903,0.6666666666666666,0.2,1.0,1.0,0.7039180890341347,0.6153846153846154,0.0
+58,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,multi_hop,B,30,30,95.903,1.0,0.1,1.0,1.0,0.799554769102515,1.0,1.0
+58,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,multi_hop,C,5,5,138.611,0.6666666666666666,0.4,1.0,1.0,0.7653606369886217,0.6153846153846154,0.0
+58,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,multi_hop,C,10,10,138.611,0.6666666666666666,0.2,1.0,1.0,0.7653606369886217,0.6153846153846154,0.0
+58,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,multi_hop,C,30,30,138.611,1.0,0.1,1.0,1.0,0.8677123412716873,1.0,1.0
+58,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,multi_hop,D,5,5,502.153,0.6666666666666666,0.4,1.0,0.3333333333333333,0.41618115554873086,1.0,1.0
+58,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,multi_hop,D,10,10,502.153,0.6666666666666666,0.2,1.0,0.3333333333333333,0.41618115554873086,1.0,1.0
+58,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,multi_hop,D,30,30,502.153,1.0,0.1,1.0,0.3333333333333333,0.5362968113467822,1.0,1.0
+58,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,multi_hop,E,5,5,866.261,0.6666666666666666,0.4,1.0,0.3333333333333333,0.41618115554873086,1.0,1.0
+58,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,multi_hop,E,10,10,866.261,0.6666666666666666,0.2,1.0,0.3333333333333333,0.41618115554873086,1.0,1.0
+58,"What does the fifth paging level use the extra nine address bits for, and which bits are they?",True,multi_hop,E,30,30,866.261,1.0,0.1,1.0,0.3333333333333333,0.5309904502747488,1.0,1.0
+62,How large a linear address space can five-level paging access at one time according to Intel?,True,factual,A,5,5,284.617,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+62,How large a linear address space can five-level paging access at one time according to Intel?,True,factual,A,10,10,284.617,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+62,How large a linear address space can five-level paging access at one time according to Intel?,True,factual,A,30,30,284.617,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+62,How large a linear address space can five-level paging access at one time according to Intel?,True,factual,B,5,5,87.807,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+62,How large a linear address space can five-level paging access at one time according to Intel?,True,factual,B,10,10,87.807,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+62,How large a linear address space can five-level paging access at one time according to Intel?,True,factual,B,30,30,87.807,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+62,How large a linear address space can five-level paging access at one time according to Intel?,True,factual,C,5,5,116.1,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+62,How large a linear address space can five-level paging access at one time according to Intel?,True,factual,C,10,10,116.1,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+62,How large a linear address space can five-level paging access at one time according to Intel?,True,factual,C,30,30,116.1,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+62,How large a linear address space can five-level paging access at one time according to Intel?,True,factual,D,5,5,321.645,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+62,How large a linear address space can five-level paging access at one time according to Intel?,True,factual,D,10,10,321.645,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+62,How large a linear address space can five-level paging access at one time according to Intel?,True,factual,D,30,30,321.645,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+62,How large a linear address space can five-level paging access at one time according to Intel?,True,factual,E,5,5,551.473,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+62,How large a linear address space can five-level paging access at one time according to Intel?,True,factual,E,10,10,551.473,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+62,How large a linear address space can five-level paging access at one time according to Intel?,True,factual,E,30,30,551.473,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+63,Why can access to coherent remote memory on a NUMA machine still take longer?,True,explanation,A,5,5,41.037,0.5,0.2,1.0,1.0,0.6131471927654584,1.0,1.0
+63,Why can access to coherent remote memory on a NUMA machine still take longer?,True,explanation,A,10,10,41.037,0.5,0.1,1.0,1.0,0.6131471927654584,1.0,1.0
+63,Why can access to coherent remote memory on a NUMA machine still take longer?,True,explanation,A,30,30,41.037,1.0,0.06666666666666667,1.0,1.0,0.778842958530688,1.0,1.0
+63,Why can access to coherent remote memory on a NUMA machine still take longer?,True,explanation,B,5,5,18.661,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+63,Why can access to coherent remote memory on a NUMA machine still take longer?,True,explanation,B,10,10,18.661,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+63,Why can access to coherent remote memory on a NUMA machine still take longer?,True,explanation,B,30,30,18.661,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+63,Why can access to coherent remote memory on a NUMA machine still take longer?,True,explanation,C,5,5,184.205,1.0,0.4,1.0,1.0,0.9197207891481876,1.0,1.0
+63,Why can access to coherent remote memory on a NUMA machine still take longer?,True,explanation,C,10,10,184.205,1.0,0.2,1.0,1.0,0.9197207891481876,1.0,1.0
+63,Why can access to coherent remote memory on a NUMA machine still take longer?,True,explanation,C,30,30,184.205,1.0,0.06666666666666667,1.0,1.0,0.9197207891481876,1.0,1.0
+63,Why can access to coherent remote memory on a NUMA machine still take longer?,True,explanation,D,5,5,443.965,1.0,0.4,1.0,1.0,0.9197207891481876,1.0,1.0
+63,Why can access to coherent remote memory on a NUMA machine still take longer?,True,explanation,D,10,10,443.965,1.0,0.2,1.0,1.0,0.9197207891481876,1.0,1.0
+63,Why can access to coherent remote memory on a NUMA machine still take longer?,True,explanation,D,30,30,443.965,1.0,0.06666666666666667,1.0,1.0,0.9197207891481876,1.0,1.0
+63,Why can access to coherent remote memory on a NUMA machine still take longer?,True,explanation,E,5,5,326.101,1.0,0.4,1.0,1.0,0.9197207891481876,1.0,1.0
+63,Why can access to coherent remote memory on a NUMA machine still take longer?,True,explanation,E,10,10,326.101,1.0,0.2,1.0,1.0,0.9197207891481876,1.0,1.0
+63,Why can access to coherent remote memory on a NUMA machine still take longer?,True,explanation,E,30,30,326.101,1.0,0.06666666666666667,1.0,1.0,0.9197207891481876,1.0,1.0
+64,How can interleaving help a large streaming memory access on a NUMA system?,True,boundary,A,5,5,44.479,1.0,0.2,1.0,0.3333333333333333,0.5,1.0,1.0
+64,How can interleaving help a large streaming memory access on a NUMA system?,True,boundary,A,10,10,44.479,1.0,0.1,1.0,0.3333333333333333,0.5,1.0,1.0
+64,How can interleaving help a large streaming memory access on a NUMA system?,True,boundary,A,30,30,44.479,1.0,0.03333333333333333,1.0,0.3333333333333333,0.5,1.0,1.0
+64,How can interleaving help a large streaming memory access on a NUMA system?,True,boundary,B,5,5,547.997,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+64,How can interleaving help a large streaming memory access on a NUMA system?,True,boundary,B,10,10,547.997,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+64,How can interleaving help a large streaming memory access on a NUMA system?,True,boundary,B,30,30,547.997,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+64,How can interleaving help a large streaming memory access on a NUMA system?,True,boundary,C,5,5,32.245,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+64,How can interleaving help a large streaming memory access on a NUMA system?,True,boundary,C,10,10,32.245,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+64,How can interleaving help a large streaming memory access on a NUMA system?,True,boundary,C,30,30,32.245,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+64,How can interleaving help a large streaming memory access on a NUMA system?,True,boundary,D,5,5,516.824,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+64,How can interleaving help a large streaming memory access on a NUMA system?,True,boundary,D,10,10,516.824,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+64,How can interleaving help a large streaming memory access on a NUMA system?,True,boundary,D,30,30,516.824,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+64,How can interleaving help a large streaming memory access on a NUMA system?,True,boundary,E,5,5,313.877,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+64,How can interleaving help a large streaming memory access on a NUMA system?,True,boundary,E,10,10,313.877,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+64,How can interleaving help a large streaming memory access on a NUMA system?,True,boundary,E,30,30,313.877,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+65,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,True,troubleshooting,A,5,5,77.349,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+65,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,True,troubleshooting,A,10,10,77.349,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+65,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,True,troubleshooting,A,30,30,77.349,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+65,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,True,troubleshooting,B,5,5,58.671,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+65,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,True,troubleshooting,B,10,10,58.671,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+65,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,True,troubleshooting,B,30,30,58.671,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+65,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,True,troubleshooting,C,5,5,859.058,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+65,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,True,troubleshooting,C,10,10,859.058,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+65,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,True,troubleshooting,C,30,30,859.058,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+65,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,True,troubleshooting,D,5,5,954.996,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+65,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,True,troubleshooting,D,10,10,954.996,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+65,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,True,troubleshooting,D,30,30,954.996,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+65,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,True,troubleshooting,E,5,5,269.571,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+65,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,True,troubleshooting,E,10,10,269.571,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+65,Firmware node interleaving is on and NUMA policy is disabled. What change does the paper call for?,True,troubleshooting,E,30,30,269.571,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+68,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,True,comparison,A,5,5,82.892,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+68,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,True,comparison,A,10,10,82.892,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+68,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,True,comparison,A,30,30,82.892,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+68,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,True,comparison,B,5,5,60.046,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+68,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,True,comparison,B,10,10,60.046,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+68,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,True,comparison,B,30,30,60.046,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+68,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,True,comparison,C,5,5,129.593,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+68,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,True,comparison,C,10,10,129.593,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+68,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,True,comparison,C,30,30,129.593,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+68,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,True,comparison,D,5,5,423.494,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+68,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,True,comparison,D,10,10,423.494,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+68,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,True,comparison,D,30,30,423.494,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+68,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,True,comparison,E,5,5,363.529,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+68,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,True,comparison,E,10,10,363.529,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+68,What happens under bind versus preferred if the requested NUMA nodes cannot satisfy an allocation?,True,comparison,E,30,30,363.529,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+70,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",True,explanation,A,5,5,186.682,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+70,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",True,explanation,A,10,10,186.682,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+70,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",True,explanation,A,30,30,186.682,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+70,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",True,explanation,B,5,5,458.905,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+70,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",True,explanation,B,10,10,458.905,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+70,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",True,explanation,B,30,30,458.905,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+70,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",True,explanation,C,5,5,71.346,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+70,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",True,explanation,C,10,10,71.346,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+70,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",True,explanation,C,30,30,71.346,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+70,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",True,explanation,D,5,5,328.062,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+70,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",True,explanation,D,10,10,328.062,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+70,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",True,explanation,D,30,30,328.062,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+70,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",True,explanation,E,5,5,590.2,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+70,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",True,explanation,E,10,10,590.2,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+70,"In numactl --cpubind=0 --membind=0,1 program, does 0 identify an individual CPU and where can memory come from?",True,explanation,E,30,30,590.2,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+71,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,True,factual,A,5,5,57.701,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+71,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,True,factual,A,10,10,57.701,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+71,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,True,factual,A,30,30,57.701,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+71,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,True,factual,B,5,5,80.319,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+71,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,True,factual,B,10,10,80.319,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+71,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,True,factual,B,30,30,80.319,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+71,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,True,factual,C,5,5,157.106,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+71,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,True,factual,C,10,10,157.106,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+71,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,True,factual,C,30,30,157.106,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+71,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,True,factual,D,5,5,362.467,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+71,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,True,factual,D,10,10,362.467,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+71,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,True,factual,D,30,30,362.467,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+71,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,True,factual,E,5,5,320.449,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+71,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,True,factual,E,10,10,320.449,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+71,Which two schema styles does the database tutorial associate with defining OLAP cubes via SQL DDL?,True,factual,E,30,30,320.449,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+73,What table and strict spending cutoff appear in the store owner's sample customer query?,True,boundary,A,5,5,108.694,1.0,0.2,1.0,0.25,0.43067655807339306,1.0,1.0
+73,What table and strict spending cutoff appear in the store owner's sample customer query?,True,boundary,A,10,10,108.694,1.0,0.1,1.0,0.25,0.43067655807339306,1.0,1.0
+73,What table and strict spending cutoff appear in the store owner's sample customer query?,True,boundary,A,30,30,108.694,1.0,0.03333333333333333,1.0,0.25,0.43067655807339306,1.0,1.0
+73,What table and strict spending cutoff appear in the store owner's sample customer query?,True,boundary,B,5,5,66.699,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+73,What table and strict spending cutoff appear in the store owner's sample customer query?,True,boundary,B,10,10,66.699,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+73,What table and strict spending cutoff appear in the store owner's sample customer query?,True,boundary,B,30,30,66.699,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+73,What table and strict spending cutoff appear in the store owner's sample customer query?,True,boundary,C,5,5,153.111,1.0,0.2,1.0,0.3333333333333333,0.5,1.0,1.0
+73,What table and strict spending cutoff appear in the store owner's sample customer query?,True,boundary,C,10,10,153.111,1.0,0.1,1.0,0.3333333333333333,0.5,1.0,1.0
+73,What table and strict spending cutoff appear in the store owner's sample customer query?,True,boundary,C,30,30,153.111,1.0,0.03333333333333333,1.0,0.3333333333333333,0.5,1.0,1.0
+73,What table and strict spending cutoff appear in the store owner's sample customer query?,True,boundary,D,5,5,384.246,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+73,What table and strict spending cutoff appear in the store owner's sample customer query?,True,boundary,D,10,10,384.246,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+73,What table and strict spending cutoff appear in the store owner's sample customer query?,True,boundary,D,30,30,384.246,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+73,What table and strict spending cutoff appear in the store owner's sample customer query?,True,boundary,E,5,5,271.179,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+73,What table and strict spending cutoff appear in the store owner's sample customer query?,True,boundary,E,10,10,271.179,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+73,What table and strict spending cutoff appear in the store owner's sample customer query?,True,boundary,E,30,30,271.179,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+74,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,troubleshooting,A,5,5,112.833,0.5,0.2,1.0,1.0,0.6131471927654584,0.7429245283018868,0.0
+74,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,troubleshooting,A,10,10,112.833,0.5,0.1,1.0,1.0,0.6131471927654584,0.7429245283018868,0.0
+74,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,troubleshooting,A,30,30,112.833,1.0,0.06666666666666667,1.0,1.0,0.766433990956823,1.0,1.0
+74,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,troubleshooting,B,5,5,44.482,0.5,0.2,1.0,0.3333333333333333,0.3065735963827292,0.7429245283018868,0.0
+74,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,troubleshooting,B,10,10,44.482,1.0,0.2,1.0,0.3333333333333333,0.4911492931622974,1.0,1.0
+74,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,troubleshooting,B,30,30,44.482,1.0,0.06666666666666667,1.0,0.3333333333333333,0.4911492931622974,1.0,1.0
+74,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,troubleshooting,C,5,5,71.041,0.5,0.2,1.0,0.5,0.38685280723454163,0.7429245283018868,0.0
+74,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,troubleshooting,C,10,10,71.041,0.5,0.1,1.0,0.5,0.38685280723454163,0.7429245283018868,0.0
+74,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,troubleshooting,C,30,30,71.041,1.0,0.06666666666666667,1.0,0.5,0.5525485729997712,1.0,1.0
+74,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,troubleshooting,D,5,5,316.09,0.5,0.2,1.0,1.0,0.6131471927654584,0.7429245283018868,0.0
+74,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,troubleshooting,D,10,10,316.09,0.5,0.1,1.0,1.0,0.6131471927654584,0.7429245283018868,0.0
+74,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,troubleshooting,D,30,30,316.09,1.0,0.06666666666666667,1.0,1.0,0.766433990956823,1.0,1.0
+74,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,troubleshooting,E,5,5,278.501,0.5,0.2,1.0,1.0,0.6131471927654584,0.7429245283018868,0.0
+74,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,troubleshooting,E,10,10,278.501,0.5,0.1,1.0,1.0,0.6131471927654584,0.7429245283018868,0.0
+74,A store's spending query returns too many rows for a person to interpret. What alternative output does data mining offer?,True,troubleshooting,E,30,30,278.501,1.0,0.06666666666666667,1.0,1.0,0.766433990956823,1.0,1.0
+75,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,True,paraphrase,A,5,5,130.917,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+75,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,True,paraphrase,A,10,10,130.917,1.0,0.1,1.0,0.125,0.31546487678572877,1.0,1.0
+75,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,True,paraphrase,A,30,30,130.917,1.0,0.03333333333333333,1.0,0.125,0.31546487678572877,1.0,1.0
+75,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,True,paraphrase,B,5,5,131.26,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+75,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,True,paraphrase,B,10,10,131.26,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+75,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,True,paraphrase,B,30,30,131.26,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+75,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,True,paraphrase,C,5,5,96.399,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+75,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,True,paraphrase,C,10,10,96.399,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+75,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,True,paraphrase,C,30,30,96.399,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+75,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,True,paraphrase,D,5,5,329.154,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+75,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,True,paraphrase,D,10,10,329.154,1.0,0.1,1.0,0.16666666666666666,0.3562071871080222,1.0,1.0
+75,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,True,paraphrase,D,30,30,329.154,1.0,0.03333333333333333,1.0,0.16666666666666666,0.3562071871080222,1.0,1.0
+75,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,True,paraphrase,E,5,5,344.247,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+75,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,True,paraphrase,E,10,10,344.247,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+75,I want to analyze which products tend to be bought together. What kind of rules does the tutorial associate with this task?,True,paraphrase,E,30,30,344.247,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+78,Why does the author decline to classify OLAP itself as data mining?,True,explanation,A,5,5,101.894,1.0,0.2,1.0,0.25,0.43067655807339306,1.0,1.0
+78,Why does the author decline to classify OLAP itself as data mining?,True,explanation,A,10,10,101.894,1.0,0.1,1.0,0.25,0.43067655807339306,1.0,1.0
+78,Why does the author decline to classify OLAP itself as data mining?,True,explanation,A,30,30,101.894,1.0,0.03333333333333333,1.0,0.25,0.43067655807339306,1.0,1.0
+78,Why does the author decline to classify OLAP itself as data mining?,True,explanation,B,5,5,33.697,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+78,Why does the author decline to classify OLAP itself as data mining?,True,explanation,B,10,10,33.697,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+78,Why does the author decline to classify OLAP itself as data mining?,True,explanation,B,30,30,33.697,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+78,Why does the author decline to classify OLAP itself as data mining?,True,explanation,C,5,5,89.396,1.0,0.2,1.0,0.25,0.43067655807339306,1.0,1.0
+78,Why does the author decline to classify OLAP itself as data mining?,True,explanation,C,10,10,89.396,1.0,0.1,1.0,0.25,0.43067655807339306,1.0,1.0
+78,Why does the author decline to classify OLAP itself as data mining?,True,explanation,C,30,30,89.396,1.0,0.03333333333333333,1.0,0.25,0.43067655807339306,1.0,1.0
+78,Why does the author decline to classify OLAP itself as data mining?,True,explanation,D,5,5,255.509,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+78,Why does the author decline to classify OLAP itself as data mining?,True,explanation,D,10,10,255.509,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+78,Why does the author decline to classify OLAP itself as data mining?,True,explanation,D,30,30,255.509,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+78,Why does the author decline to classify OLAP itself as data mining?,True,explanation,E,5,5,286.923,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+78,Why does the author decline to classify OLAP itself as data mining?,True,explanation,E,10,10,286.923,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+78,Why does the author decline to classify OLAP itself as data mining?,True,explanation,E,30,30,286.923,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+79,"In the SVM beginner workflow, what follows scaling through the final test?",True,paraphrase,A,5,5,84.276,1.0,0.2,1.0,0.2,0.38685280723454163,1.0,1.0
+79,"In the SVM beginner workflow, what follows scaling through the final test?",True,paraphrase,A,10,10,84.276,1.0,0.1,1.0,0.2,0.38685280723454163,1.0,1.0
+79,"In the SVM beginner workflow, what follows scaling through the final test?",True,paraphrase,A,30,30,84.276,1.0,0.03333333333333333,1.0,0.2,0.38685280723454163,1.0,1.0
+79,"In the SVM beginner workflow, what follows scaling through the final test?",True,paraphrase,B,5,5,30.353,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+79,"In the SVM beginner workflow, what follows scaling through the final test?",True,paraphrase,B,10,10,30.353,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+79,"In the SVM beginner workflow, what follows scaling through the final test?",True,paraphrase,B,30,30,30.353,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+79,"In the SVM beginner workflow, what follows scaling through the final test?",True,paraphrase,C,5,5,77.255,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+79,"In the SVM beginner workflow, what follows scaling through the final test?",True,paraphrase,C,10,10,77.255,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+79,"In the SVM beginner workflow, what follows scaling through the final test?",True,paraphrase,C,30,30,77.255,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+79,"In the SVM beginner workflow, what follows scaling through the final test?",True,paraphrase,D,5,5,377.182,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+79,"In the SVM beginner workflow, what follows scaling through the final test?",True,paraphrase,D,10,10,377.182,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+79,"In the SVM beginner workflow, what follows scaling through the final test?",True,paraphrase,D,30,30,377.182,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+79,"In the SVM beginner workflow, what follows scaling through the final test?",True,paraphrase,E,5,5,375.095,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+79,"In the SVM beginner workflow, what follows scaling through the final test?",True,paraphrase,E,10,10,375.095,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+79,"In the SVM beginner workflow, what follows scaling through the final test?",True,paraphrase,E,30,30,375.095,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+80,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,boundary,A,5,5,128.408,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+80,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,boundary,A,10,10,128.408,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+80,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,boundary,A,30,30,128.408,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+80,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,boundary,B,5,5,84.995,1.0,0.2,1.0,0.5,0.6309297535714575,1.0,1.0
+80,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,boundary,B,10,10,84.995,1.0,0.1,1.0,0.5,0.6309297535714575,1.0,1.0
+80,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,boundary,B,30,30,84.995,1.0,0.03333333333333333,1.0,0.5,0.6309297535714575,1.0,1.0
+80,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,boundary,C,5,5,64.352,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+80,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,boundary,C,10,10,64.352,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+80,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,boundary,C,30,30,64.352,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+80,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,boundary,D,5,5,289.864,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+80,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,boundary,D,10,10,289.864,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+80,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,boundary,D,30,30,289.864,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+80,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,boundary,E,5,5,319.744,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+80,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,boundary,E,10,10,319.744,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+80,How should I turn a three-valued color category into inputs accepted by the SVM guide?,True,boundary,E,30,30,319.744,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+83,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",True,multi_hop,A,5,5,87.492,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+83,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",True,multi_hop,A,10,10,87.492,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+83,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",True,multi_hop,A,30,30,87.492,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+83,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",True,multi_hop,B,5,5,37.28,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+83,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",True,multi_hop,B,10,10,37.28,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+83,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",True,multi_hop,B,30,30,37.28,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+83,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",True,multi_hop,C,5,5,127.928,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+83,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",True,multi_hop,C,10,10,127.928,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+83,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",True,multi_hop,C,30,30,127.928,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+83,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",True,multi_hop,D,5,5,550.405,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+83,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",True,multi_hop,D,10,10,550.405,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+83,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",True,multi_hop,D,30,30,550.405,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+83,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",True,multi_hop,E,5,5,257.751,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+83,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",True,multi_hop,E,10,10,257.751,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+83,"Why consider RBF for nonlinear class relationships, and when might the guide suggest using a linear kernel instead?",True,multi_hop,E,30,30,257.751,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+84,How does v-fold cross-validation produce one prediction per training instance?,True,explanation,A,5,5,84.815,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+84,How does v-fold cross-validation produce one prediction per training instance?,True,explanation,A,10,10,84.815,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+84,How does v-fold cross-validation produce one prediction per training instance?,True,explanation,A,30,30,84.815,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+84,How does v-fold cross-validation produce one prediction per training instance?,True,explanation,B,5,5,22.74,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+84,How does v-fold cross-validation produce one prediction per training instance?,True,explanation,B,10,10,22.74,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+84,How does v-fold cross-validation produce one prediction per training instance?,True,explanation,B,30,30,22.74,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+84,How does v-fold cross-validation produce one prediction per training instance?,True,explanation,C,5,5,134.59,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+84,How does v-fold cross-validation produce one prediction per training instance?,True,explanation,C,10,10,134.59,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+84,How does v-fold cross-validation produce one prediction per training instance?,True,explanation,C,30,30,134.59,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+84,How does v-fold cross-validation produce one prediction per training instance?,True,explanation,D,5,5,371.377,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+84,How does v-fold cross-validation produce one prediction per training instance?,True,explanation,D,10,10,371.377,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+84,How does v-fold cross-validation produce one prediction per training instance?,True,explanation,D,30,30,371.377,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+84,How does v-fold cross-validation produce one prediction per training instance?,True,explanation,E,5,5,348.806,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+84,How does v-fold cross-validation produce one prediction per training instance?,True,explanation,E,10,10,348.806,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+84,How does v-fold cross-validation produce one prediction per training instance?,True,explanation,E,30,30,348.806,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+85,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",True,multi_hop,A,5,5,131.3,1.0,0.4,1.0,0.5,0.6509209298071326,1.0,1.0
+85,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",True,multi_hop,A,10,10,131.3,1.0,0.2,1.0,0.5,0.6509209298071326,1.0,1.0
+85,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",True,multi_hop,A,30,30,131.3,1.0,0.06666666666666667,1.0,0.5,0.6509209298071326,1.0,1.0
+85,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",True,multi_hop,B,5,5,73.371,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+85,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",True,multi_hop,B,10,10,73.371,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+85,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",True,multi_hop,B,30,30,73.371,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+85,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",True,multi_hop,C,5,5,106.278,1.0,0.4,1.0,1.0,0.9197207891481876,1.0,1.0
+85,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",True,multi_hop,C,10,10,106.278,1.0,0.2,1.0,1.0,0.9197207891481876,1.0,1.0
+85,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",True,multi_hop,C,30,30,106.278,1.0,0.06666666666666667,1.0,1.0,0.9197207891481876,1.0,1.0
+85,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",True,multi_hop,D,5,5,349.951,0.5,0.2,1.0,0.5,0.38685280723454163,0.5,0.0
+85,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",True,multi_hop,D,10,10,349.951,1.0,0.2,1.0,0.5,0.5714285040141098,1.0,1.0
+85,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",True,multi_hop,D,30,30,349.951,1.0,0.06666666666666667,1.0,0.5,0.5714285040141098,1.0,1.0
+85,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",True,multi_hop,E,5,5,411.616,0.5,0.2,1.0,0.5,0.38685280723454163,0.5,0.0
+85,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",True,multi_hop,E,10,10,411.616,1.0,0.2,1.0,0.5,0.5802792108518124,1.0,1.0
+85,"How is the winning SVM grid-search pair selected, and why can the search run in parallel?",True,multi_hop,E,30,30,411.616,1.0,0.06666666666666667,1.0,0.5,0.5802792108518124,1.0,1.0
+86,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",True,factual,A,5,5,85.997,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+86,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",True,factual,A,10,10,85.997,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+86,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",True,factual,A,30,30,85.997,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+86,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",True,factual,B,5,5,39.157,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+86,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",True,factual,B,10,10,39.157,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+86,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",True,factual,B,30,30,39.157,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+86,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",True,factual,C,5,5,143.961,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+86,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",True,factual,C,10,10,143.961,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+86,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",True,factual,C,30,30,143.961,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+86,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",True,factual,D,5,5,441.201,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+86,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",True,factual,D,10,10,441.201,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+86,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",True,factual,D,30,30,441.201,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+86,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",True,factual,E,5,5,349.28,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+86,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",True,factual,E,10,10,349.28,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+86,"In the Statlog german example, what cross-validation rates did the coarse and refined grids reach?",True,factual,E,30,30,349.28,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+87,How do I insert a short mathematical expression into a line of LaTeX prose?,True,paraphrase,A,5,5,70.377,1.0,0.4,1.0,0.3333333333333333,0.5437713091520254,1.0,1.0
+87,How do I insert a short mathematical expression into a line of LaTeX prose?,True,paraphrase,A,10,10,70.377,1.0,0.2,1.0,0.3333333333333333,0.5437713091520254,1.0,1.0
+87,How do I insert a short mathematical expression into a line of LaTeX prose?,True,paraphrase,A,30,30,70.377,1.0,0.06666666666666667,1.0,0.3333333333333333,0.5437713091520254,1.0,1.0
+87,How do I insert a short mathematical expression into a line of LaTeX prose?,True,paraphrase,B,5,5,38.617,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+87,How do I insert a short mathematical expression into a line of LaTeX prose?,True,paraphrase,B,10,10,38.617,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+87,How do I insert a short mathematical expression into a line of LaTeX prose?,True,paraphrase,B,30,24,38.617,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+87,How do I insert a short mathematical expression into a line of LaTeX prose?,True,paraphrase,C,5,5,63.089,1.0,0.4,1.0,1.0,0.9197207891481876,1.0,1.0
+87,How do I insert a short mathematical expression into a line of LaTeX prose?,True,paraphrase,C,10,10,63.089,1.0,0.2,1.0,1.0,0.9197207891481876,1.0,1.0
+87,How do I insert a short mathematical expression into a line of LaTeX prose?,True,paraphrase,C,30,30,63.089,1.0,0.06666666666666667,1.0,1.0,0.9197207891481876,1.0,1.0
+87,How do I insert a short mathematical expression into a line of LaTeX prose?,True,paraphrase,D,5,5,343.346,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+87,How do I insert a short mathematical expression into a line of LaTeX prose?,True,paraphrase,D,10,10,343.346,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+87,How do I insert a short mathematical expression into a line of LaTeX prose?,True,paraphrase,D,30,30,343.346,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+87,How do I insert a short mathematical expression into a line of LaTeX prose?,True,paraphrase,E,5,5,378.619,1.0,0.4,1.0,1.0,1.0,1.0,1.0
+87,How do I insert a short mathematical expression into a line of LaTeX prose?,True,paraphrase,E,10,10,378.619,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+87,How do I insert a short mathematical expression into a line of LaTeX prose?,True,paraphrase,E,30,30,378.619,1.0,0.06666666666666667,1.0,1.0,1.0,1.0,1.0
+89,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",True,explanation,A,5,5,48.4,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+89,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",True,explanation,A,10,10,48.4,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+89,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",True,explanation,A,30,30,48.4,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+89,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",True,explanation,B,5,5,84.392,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+89,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",True,explanation,B,10,10,84.392,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+89,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",True,explanation,B,30,30,84.392,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+89,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",True,explanation,C,5,5,102.756,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+89,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",True,explanation,C,10,10,102.756,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+89,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",True,explanation,C,30,30,102.756,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+89,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",True,explanation,D,5,5,338.387,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+89,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",True,explanation,D,10,10,338.387,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+89,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",True,explanation,D,30,30,338.387,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+89,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",True,explanation,E,5,5,324.504,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+89,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",True,explanation,E,10,10,324.504,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+89,"Which LaTeX commands produce bold math, blackboard bold and ordinary text within a formula?",True,explanation,E,30,30,324.504,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+90,Which environments does the LaTeX guide use for unordered and ordered lists?,True,factual,A,5,5,91.001,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+90,Which environments does the LaTeX guide use for unordered and ordered lists?,True,factual,A,10,10,91.001,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+90,Which environments does the LaTeX guide use for unordered and ordered lists?,True,factual,A,30,30,91.001,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+90,Which environments does the LaTeX guide use for unordered and ordered lists?,True,factual,B,5,5,92.826,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+90,Which environments does the LaTeX guide use for unordered and ordered lists?,True,factual,B,10,10,92.826,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+90,Which environments does the LaTeX guide use for unordered and ordered lists?,True,factual,B,30,30,92.826,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+90,Which environments does the LaTeX guide use for unordered and ordered lists?,True,factual,C,5,5,41.603,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+90,Which environments does the LaTeX guide use for unordered and ordered lists?,True,factual,C,10,10,41.603,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+90,Which environments does the LaTeX guide use for unordered and ordered lists?,True,factual,C,30,30,41.603,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+90,Which environments does the LaTeX guide use for unordered and ordered lists?,True,factual,D,5,5,263.695,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+90,Which environments does the LaTeX guide use for unordered and ordered lists?,True,factual,D,10,10,263.695,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+90,Which environments does the LaTeX guide use for unordered and ordered lists?,True,factual,D,30,30,263.695,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+90,Which environments does the LaTeX guide use for unordered and ordered lists?,True,factual,E,5,5,311.76,1.0,0.2,1.0,1.0,1.0,1.0,1.0
+90,Which environments does the LaTeX guide use for unordered and ordered lists?,True,factual,E,10,10,311.76,1.0,0.1,1.0,1.0,1.0,1.0,1.0
+90,Which environments does the LaTeX guide use for unordered and ordered lists?,True,factual,E,30,30,311.76,1.0,0.03333333333333333,1.0,1.0,1.0,1.0,1.0
+91,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,False,unanswerable,A,5,5,54.799,,,,,,,
+91,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,False,unanswerable,A,10,10,54.799,,,,,,,
+91,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,False,unanswerable,A,30,30,54.799,,,,,,,
+91,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,False,unanswerable,B,5,5,78.479,,,,,,,
+91,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,False,unanswerable,B,10,10,78.479,,,,,,,
+91,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,False,unanswerable,B,30,30,78.479,,,,,,,
+91,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,False,unanswerable,C,5,5,99.523,,,,,,,
+91,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,False,unanswerable,C,10,10,99.523,,,,,,,
+91,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,False,unanswerable,C,30,30,99.523,,,,,,,
+91,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,False,unanswerable,D,5,5,398.721,,,,,,,
+91,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,False,unanswerable,D,10,10,398.721,,,,,,,
+91,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,False,unanswerable,D,30,30,398.721,,,,,,,
+91,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,False,unanswerable,E,5,5,310.6,,,,,,,
+91,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,False,unanswerable,E,10,10,310.6,,,,,,,
+91,What availability SLA does the architecture deck guarantee for the Kubernetes API server?,False,unanswerable,E,30,30,310.6,,,,,,,
+93,How many Databricks billing units were consumed by the example job with ID 478701692316314?,False,unanswerable,A,5,5,89.626,,,,,,,
+93,How many Databricks billing units were consumed by the example job with ID 478701692316314?,False,unanswerable,A,10,10,89.626,,,,,,,
+93,How many Databricks billing units were consumed by the example job with ID 478701692316314?,False,unanswerable,A,30,30,89.626,,,,,,,
+93,How many Databricks billing units were consumed by the example job with ID 478701692316314?,False,unanswerable,B,5,5,42.18,,,,,,,
+93,How many Databricks billing units were consumed by the example job with ID 478701692316314?,False,unanswerable,B,10,10,42.18,,,,,,,
+93,How many Databricks billing units were consumed by the example job with ID 478701692316314?,False,unanswerable,B,30,30,42.18,,,,,,,
+93,How many Databricks billing units were consumed by the example job with ID 478701692316314?,False,unanswerable,C,5,5,126.395,,,,,,,
+93,How many Databricks billing units were consumed by the example job with ID 478701692316314?,False,unanswerable,C,10,10,126.395,,,,,,,
+93,How many Databricks billing units were consumed by the example job with ID 478701692316314?,False,unanswerable,C,30,30,126.395,,,,,,,
+93,How many Databricks billing units were consumed by the example job with ID 478701692316314?,False,unanswerable,D,5,5,357.897,,,,,,,
+93,How many Databricks billing units were consumed by the example job with ID 478701692316314?,False,unanswerable,D,10,10,357.897,,,,,,,
+93,How many Databricks billing units were consumed by the example job with ID 478701692316314?,False,unanswerable,D,30,30,357.897,,,,,,,
+93,How many Databricks billing units were consumed by the example job with ID 478701692316314?,False,unanswerable,E,5,5,429.947,,,,,,,
+93,How many Databricks billing units were consumed by the example job with ID 478701692316314?,False,unanswerable,E,10,10,429.947,,,,,,,
+93,How many Databricks billing units were consumed by the example job with ID 478701692316314?,False,unanswerable,E,30,30,429.947,,,,,,,
+94,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,False,unanswerable,A,5,5,112.23,,,,,,,
+94,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,False,unanswerable,A,10,10,112.23,,,,,,,
+94,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,False,unanswerable,A,30,30,112.23,,,,,,,
+94,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,False,unanswerable,B,5,5,64.412,,,,,,,
+94,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,False,unanswerable,B,10,10,64.412,,,,,,,
+94,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,False,unanswerable,B,30,30,64.412,,,,,,,
+94,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,False,unanswerable,C,5,5,602.954,,,,,,,
+94,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,False,unanswerable,C,10,10,602.954,,,,,,,
+94,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,False,unanswerable,C,30,30,602.954,,,,,,,
+94,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,False,unanswerable,D,5,5,681.123,,,,,,,
+94,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,False,unanswerable,D,10,10,681.123,,,,,,,
+94,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,False,unanswerable,D,30,30,681.123,,,,,,,
+94,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,False,unanswerable,E,5,5,385.957,,,,,,,
+94,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,False,unanswerable,E,10,10,385.957,,,,,,,
+94,Which exact Docker Engine version was used to start Minikube in the monitoring lab?,False,unanswerable,E,30,30,385.957,,,,,,,
+95,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,False,unanswerable,A,5,5,49.323,,,,,,,
+95,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,False,unanswerable,A,10,10,49.323,,,,,,,
+95,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,False,unanswerable,A,30,30,49.323,,,,,,,
+95,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,False,unanswerable,B,5,5,22.415,,,,,,,
+95,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,False,unanswerable,B,10,10,22.415,,,,,,,
+95,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,False,unanswerable,B,30,30,22.415,,,,,,,
+95,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,False,unanswerable,C,5,5,44.455,,,,,,,
+95,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,False,unanswerable,C,10,10,44.455,,,,,,,
+95,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,False,unanswerable,C,30,30,44.455,,,,,,,
+95,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,False,unanswerable,D,5,5,378.276,,,,,,,
+95,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,False,unanswerable,D,10,10,378.276,,,,,,,
+95,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,False,unanswerable,D,30,30,378.276,,,,,,,
+95,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,False,unanswerable,E,5,5,406.844,,,,,,,
+95,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,False,unanswerable,E,10,10,406.844,,,,,,,
+95,What measured throughput in items per second did the Redis work queue achieve with 16 workers?,False,unanswerable,E,30,30,406.844,,,,,,,
+98,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,False,unanswerable,A,5,5,39.94,,,,,,,
+98,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,False,unanswerable,A,10,10,39.94,,,,,,,
+98,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,False,unanswerable,A,30,30,39.94,,,,,,,
+98,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,False,unanswerable,B,5,5,35.063,,,,,,,
+98,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,False,unanswerable,B,10,10,35.063,,,,,,,
+98,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,False,unanswerable,B,30,30,35.063,,,,,,,
+98,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,False,unanswerable,C,5,5,260.936,,,,,,,
+98,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,False,unanswerable,C,10,10,260.936,,,,,,,
+98,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,False,unanswerable,C,30,30,260.936,,,,,,,
+98,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,False,unanswerable,D,5,5,678.674,,,,,,,
+98,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,False,unanswerable,D,10,10,678.674,,,,,,,
+98,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,False,unanswerable,D,30,30,678.674,,,,,,,
+98,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,False,unanswerable,E,5,5,270.2,,,,,,,
+98,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,False,unanswerable,E,10,10,270.2,,,,,,,
+98,What remote-to-local latency ratio did the NUMA paper measure on an AMD EPYC 9654?,False,unanswerable,E,30,30,270.2,,,,,,,
+99,What random seed did the guide use to partition the Statlog german data for cross-validation?,False,unanswerable,A,5,5,54.224,,,,,,,
+99,What random seed did the guide use to partition the Statlog german data for cross-validation?,False,unanswerable,A,10,10,54.224,,,,,,,
+99,What random seed did the guide use to partition the Statlog german data for cross-validation?,False,unanswerable,A,30,30,54.224,,,,,,,
+99,What random seed did the guide use to partition the Statlog german data for cross-validation?,False,unanswerable,B,5,5,13.211,,,,,,,
+99,What random seed did the guide use to partition the Statlog german data for cross-validation?,False,unanswerable,B,10,10,13.211,,,,,,,
+99,What random seed did the guide use to partition the Statlog german data for cross-validation?,False,unanswerable,B,30,30,13.211,,,,,,,
+99,What random seed did the guide use to partition the Statlog german data for cross-validation?,False,unanswerable,C,5,5,40.32,,,,,,,
+99,What random seed did the guide use to partition the Statlog german data for cross-validation?,False,unanswerable,C,10,10,40.32,,,,,,,
+99,What random seed did the guide use to partition the Statlog german data for cross-validation?,False,unanswerable,C,30,30,40.32,,,,,,,
+99,What random seed did the guide use to partition the Statlog german data for cross-validation?,False,unanswerable,D,5,5,260.073,,,,,,,
+99,What random seed did the guide use to partition the Statlog german data for cross-validation?,False,unanswerable,D,10,10,260.073,,,,,,,
+99,What random seed did the guide use to partition the Statlog german data for cross-validation?,False,unanswerable,D,30,30,260.073,,,,,,,
+99,What random seed did the guide use to partition the Statlog german data for cross-validation?,False,unanswerable,E,5,5,329.264,,,,,,,
+99,What random seed did the guide use to partition the Statlog german data for cross-validation?,False,unanswerable,E,10,10,329.264,,,,,,,
+99,What random seed did the guide use to partition the Statlog german data for cross-validation?,False,unanswerable,E,30,30,329.264,,,,,,,
+100,Which exact TeX Live release does the quick guide require to compile its figure example?,False,unanswerable,A,5,5,32.033,,,,,,,
+100,Which exact TeX Live release does the quick guide require to compile its figure example?,False,unanswerable,A,10,10,32.033,,,,,,,
+100,Which exact TeX Live release does the quick guide require to compile its figure example?,False,unanswerable,A,30,30,32.033,,,,,,,
+100,Which exact TeX Live release does the quick guide require to compile its figure example?,False,unanswerable,B,5,5,24.75,,,,,,,
+100,Which exact TeX Live release does the quick guide require to compile its figure example?,False,unanswerable,B,10,10,24.75,,,,,,,
+100,Which exact TeX Live release does the quick guide require to compile its figure example?,False,unanswerable,B,30,30,24.75,,,,,,,
+100,Which exact TeX Live release does the quick guide require to compile its figure example?,False,unanswerable,C,5,5,34.962,,,,,,,
+100,Which exact TeX Live release does the quick guide require to compile its figure example?,False,unanswerable,C,10,10,34.962,,,,,,,
+100,Which exact TeX Live release does the quick guide require to compile its figure example?,False,unanswerable,C,30,30,34.962,,,,,,,
+100,Which exact TeX Live release does the quick guide require to compile its figure example?,False,unanswerable,D,5,5,357.056,,,,,,,
+100,Which exact TeX Live release does the quick guide require to compile its figure example?,False,unanswerable,D,10,10,357.056,,,,,,,
+100,Which exact TeX Live release does the quick guide require to compile its figure example?,False,unanswerable,D,30,30,357.056,,,,,,,
+100,Which exact TeX Live release does the quick guide require to compile its figure example?,False,unanswerable,E,5,5,281.298,,,,,,,
+100,Which exact TeX Live release does the quick guide require to compile its figure example?,False,unanswerable,E,10,10,281.298,,,,,,,
+100,Which exact TeX Live release does the quick guide require to compile its figure example?,False,unanswerable,E,30,30,281.298,,,,,,,

@@ -1,6 +1,6 @@
 import unittest
 
-from app.services.automatic_memory import ASK_LAST, ASK_PREFERENCES, episode_excerpt, extract, meaningful_exchange, preference_key
+from app.services.automatic_memory import ASK_LAST, ASK_PREFERENCES, event_type, extract, preference_key
 
 
 class AutomaticMemoryTests(unittest.TestCase):
@@ -13,7 +13,7 @@ class AutomaticMemoryTests(unittest.TestCase):
         self.assertEqual(extract("My name is Siddu. I prefer Python examples. How does HPA work?"),
                          [("name", "Siddu"), ("preference", "I prefer Python examples.")])
         self.assertEqual(extract("I work as a platform engineer.")[0][0], "fact")
-        self.assertEqual(extract("We fixed the Redis timeout by restarting the worker.")[0][0], "episode")
+        self.assertEqual(event_type("We fixed the Redis timeout by restarting the worker."), "resolved")
 
     def test_skip(self):
         for text in ["I preferred Java.", "I prefer Rust for this one.", "My colleague likes Go.",
@@ -26,12 +26,10 @@ class AutomaticMemoryTests(unittest.TestCase):
         self.assertEqual(preference_key("I now prefer Go examples."), "example_language")
         self.assertIsNone(preference_key("I like Go and Java examples."))
 
-    def test_document_gate(self):
-        question = "How does Kubernetes autoscaling work?"
-        answer = "The autoscaler can increase or decrease the replica count based on observed metrics."
-        self.assertTrue(meaningful_exchange(question, answer, ["doc"]))
-        excerpt = episode_excerpt(answer + "-" * 40 + "<br> <hpa.yaml> https://example.org/?token=redacted")
-        self.assertNotIn("redacted", excerpt)
-        self.assertTrue(meaningful_exchange(question, excerpt, ["doc"]))
-        self.assertFalse(meaningful_exchange(question, answer, []))
-        self.assertFalse(meaningful_exchange(question, "I cannot answer. " + answer, ["doc"]))
+    def test_event_gate(self):
+        for text in ["What is Kubernetes HPA?", "How is it fixed?", "If that worked, great.",
+                     "That worked. Don't save this.", "My pod is crashing.", "That worked?"]:
+            self.assertIsNone(event_type(text), text)
+        self.assertEqual(event_type("That worked!"), "resolved")
+        self.assertEqual(event_type("That didn't work."), "failed")
+        self.assertEqual(event_type("We decided to use PostgreSQL."), "decision")

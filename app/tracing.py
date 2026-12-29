@@ -34,7 +34,10 @@ def describe_question(span, result):
     elif result.get("cache") or status == "Served from cache.":
         route = f"{result.get('cache', 'answer').title()} cache hit"
     elif "Context Retrieved" in (result.get("thought_process") or []):
-        route = f"Embedding → Qdrant → Reranking → {count} chunks" if count else "Qdrant · no matches"
+        steps = result.get("steps", [])
+        method = "Hybrid RRF" if any("combining ranks with RRF" in step for step in steps) else "Dense"
+        ranker = next((step for step in steps if step.startswith("Reranking with")), "")
+        route = " / ".join(filter(None, ("Qdrant", method, ranker, f"{count} chunks")))
     elif status in {"Account memory", "Assistant guidance", "Conversation history"}:
         route = status
     else:

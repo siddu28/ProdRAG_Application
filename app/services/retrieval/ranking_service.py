@@ -1,3 +1,4 @@
+from functools import lru_cache
 from app.config import settings
 import time
 import logfire
@@ -67,4 +68,41 @@ def rerank_documents(query: str, documents: list[str], top_n: int = 5, *, on_sco
     except Exception as e:
         logfire.error(f"[Reranker] Semantic Reranking Failed: {e}")
         # Fallback to the original Qdrant order to ensure the user still gets an answer
+        return documents[:top_n]
+
+
+@lru_cache(maxsize=1)
+def mini_model():
+    from pathlib import Path
+    import onnxruntime as ort
+    from tokenizers import Tokenizer
+
+    root = Path("storage/models/minilm-l6")
+    tokenizer = Tokenizer.from_file(str(root / "tokenizer.json"))
+    tokenizer.enable_truncation(max_length=512)
+    tokenizer.enable_padding()
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 3
+    options.inter_op_num_threads = 1
+    session = ort.InferenceSession(str(root / "model.onnx"), options, providers=["CPUExecutionProvider"])
+    return tokenizer, session
+
+
+def rerank_mini(query, documents, top_n):
+    import numpy as np
+    try:
+        with logfire.span("MiniLM reranking", candidates=len(documents)):
+            tokenizer, session = mini_model()
+            attrs = {"input_ids":"ids", "attention_mask":"attention_mask", "token_type_ids":"type_ids"}
+            scores = []
+            for i in range(0, len(documents), 10):
+                batch = tokenizer.encode_batch([(query, d) for d in documents[i:i+10]])
+                feed = {field.name:np.asarray([getattr(t,attrs[field.name]) for t in batch], dtype=np.int64)
+                        for field in session.get_inputs()}
+                scores.extend(session.run(None, feed)[0].reshape(-1).tolist())
+            if len(scores) != len(documents) or not np.isfinite(scores).all():
+                raise ValueError("Invalid MiniLM response")
+            return [documents[i] for i in sorted(range(len(scores)), key=lambda j:-scores[j])[:top_n]]
+    except Exception as error:
+        logfire.warning("MiniLM unavailable, keeping retrieval order", reason=type(error).__name__)
         return documents[:top_n]
