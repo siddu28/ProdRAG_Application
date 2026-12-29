@@ -1,0 +1,38 @@
+-- Additive local migration. The caller owns the transaction.
+CREATE TABLE IF NOT EXISTS document_catalog (
+    document_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    owner_id uuid REFERENCES users(id) ON DELETE CASCADE,
+    source_group text NOT NULL,
+    filename text NOT NULL CHECK (btrim(filename) <> ''),
+    created_at timestamptz NOT NULL DEFAULT now(),
+    CHECK ((owner_id IS NULL AND source_group IN ('true','noisy'))
+        OR (owner_id IS NOT NULL AND source_group = 'uploads')),
+    UNIQUE NULLS NOT DISTINCT (owner_id, source_group, filename)
+);
+
+CREATE TABLE IF NOT EXISTS document_versions (
+    version_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    document_id uuid NOT NULL REFERENCES document_catalog ON DELETE CASCADE,
+    version_number integer NOT NULL CHECK (version_number > 0),
+    content_hash text NOT NULL CHECK (content_hash ~ '^[0-9a-f]{64}$'),
+    raw_key text NOT NULL CHECK (raw_key <> ''),
+    chunks integer NOT NULL CHECK (chunks > 0),
+    profile text NOT NULL,
+    recorded_at timestamptz NOT NULL DEFAULT now(),
+    uploaded_at timestamptz,
+    effective_from timestamptz,
+    effective_until timestamptz,
+    source_authority text,
+    last_verified_at timestamptz,
+    status text NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending','active','superseded','expired','archived','failed')),
+    supersedes uuid,
+    UNIQUE (document_id, version_number),
+    UNIQUE (document_id, version_id),
+    FOREIGN KEY (document_id, supersedes) REFERENCES document_versions(document_id, version_id),
+    CHECK (supersedes IS DISTINCT FROM version_id),
+    CHECK (effective_until IS NULL OR effective_from IS NULL OR effective_until > effective_from)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS one_active_document_version
+    ON document_versions(document_id) WHERE status = 'active';
+CREATE INDEX IF NOT EXISTS document_version_hash ON document_versions(content_hash);
