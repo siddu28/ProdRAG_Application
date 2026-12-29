@@ -54,18 +54,11 @@ def review_uploads(files):
                 process_documents([file], "separate")
 
 
-def document_versions():
-    rows = api("/documents/versions")
-    if not rows:
-        if not state.files:
-            st.caption("No published uploads yet.")
-        for name, count in state.files.items():
-            st.text(f"{name} · {count} chunks indexed")
-        return
-    names = list(dict.fromkeys(row["filename"] for row in rows))
-    selected = st.selectbox("Document", names)
+def document_versions(rows):
+    names = {r["document_id"]: r["filename"] for r in rows if not r["shared"]}
+    selected = st.selectbox("Document", list(names), format_func=names.get)
     for row in rows:
-        if row["filename"] != selected:
+        if row["shared"] or row["document_id"] != selected:
             continue
         number, status = row["version_number"], row["status"]
         with st.container(border=True):
@@ -89,17 +82,56 @@ def document_versions():
                 st.error("Refresh to check which version is active.")
 
 
-st.title("Documents")
-st.caption("Your uploads are available across your chats and stay on this account when you delete a conversation.")
-with st.container(border=True):
-    files = st.file_uploader("Upload documents", type=["pdf", "txt", "md", "csv", "html", "htm", "docx", "pptx"],
-                             accept_multiple_files=True, key=f"files-{state.username}")
-    if st.button("Process Documents", type="primary", disabled=not files):
-        process_documents(files)
-    review_uploads(files)
+def inventory(rows):
+    active = [r for r in rows if r["status"] == "active"]
+    metrics = [
+        ("Active documents", len(active)),
+        ("Active chunks", sum(r["chunks"] for r in active)),
+        ("Pending revisions", sum(r["status"] == "pending" for r in rows)),
+        ("Historical versions", sum(r["status"] == "superseded" for r in rows)),
+    ]
+    for column, (label, value) in zip(st.columns(4), metrics):
+        column.metric(label, f"{value:,}", border=True)
+    if not active:
+        st.info("No active documents in this view.")
+        return
+    st.subheader("Available for search")
+    st.dataframe([{
+        "Document": r["source"],
+        "Library": "Shared" if r["shared"] else "Private",
+        "Version": f"v{r['version_number']}" if "version_number" in r else "—",
+        "Chunks": r["chunks"],
+    } for r in active], hide_index=True, width="stretch",
+        column_config={"Document": st.column_config.TextColumn(width="large")})
 
-st.subheader("Manage document versions")
-st.caption("Publishing or restoring switches search to the selected version.")
-document_versions()
+
+st.title("Documents")
+all_docs, shared, mine = "All Documents", "Shared Knowledge Base", "My Documents"
+view = st.segmented_control("Library", [all_docs, shared, mine], default=all_docs,
+                            label_visibility="collapsed", width="stretch") or all_docs
+if view == mine:
+    st.caption("Your uploads are private to your account and available across your chats.")
+    with st.container(border=True):
+        files = st.file_uploader("Upload documents", type=["pdf", "txt", "md", "csv", "html", "htm", "docx", "pptx"],
+                                 accept_multiple_files=True, key=f"files-{state.username}")
+        if st.button("Process Documents", type="primary", disabled=not files):
+            process_documents(files)
+        review_uploads(files)
+elif view == shared:
+    st.caption("These documents are available to everyone. Only administrators can change them.")
+else:
+    st.caption("Search uses shared documents and your private uploads. Open My Documents to upload or manage versions.")
+
+rows = api("/documents/versions")
+if not rows and state.files:
+    # The legacy retrieval profile provides file counts without version records.
+    rows = [dict(source=name, shared=False, status="active", chunks=count)
+            for name, count in state.files.items()]
+visible = [r for r in rows if view == all_docs or r["shared"] == (view == shared)]
+inventory(visible)
+if view == mine and visible and "document_id" in visible[0]:
+    st.subheader("Manage document versions")
+    st.caption("Publishing or restoring switches search to the selected version.")
+    document_versions(visible)
 st.divider()
 st.caption("Groq receives questions and relevant passages. Logfire records processing stages and file metadata.")

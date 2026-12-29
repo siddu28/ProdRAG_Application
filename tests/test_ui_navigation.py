@@ -28,9 +28,13 @@ class NavigationTests(unittest.TestCase):
                                    chats=[dict(id=str(i), title=f"Chat {i}") for i in range(12)]),
             "/conversations/7": [dict(role="user", content="Selected chat")],
             "/documents/versions": [
-                dict(filename="Policy", version_id="p", current_id="a", version_number=2,
+                dict(filename="Policy", document_id="s", shared=True, version_id="s", current_id="s",
+                     version_number=1, source="shared.txt", chunks=10, status="active"),
+                dict(filename="Policy", document_id="d", shared=False, version_id="p", current_id="a", version_number=3,
                      source="policy2.txt", chunks=3, status="pending"),
-                dict(filename="Policy", version_id="a", current_id="a", version_number=1,
+                dict(filename="Policy", document_id="d", shared=False, version_id="h", current_id="a",
+                     version_number=1, source="older.txt", chunks=20, status="superseded"),
+                dict(filename="Policy", document_id="d", shared=False, version_id="a", current_id="a", version_number=2,
                      source="policy1.txt", chunks=2, status="active")],
             "/memories": [dict(id="m", body="Keep answers short", kind="preference", automatic=True)]
         }
@@ -53,8 +57,18 @@ class NavigationTests(unittest.TestCase):
             self.assertFalse(app.sidebar.get("file_uploader"))
             app.switch_page("views/documents.py").run()
             self.assertFalse(app.exception)
+            self.assertEqual([m.value for m in app.metric], ["2", "12", "1", "1"])
+            self.assertFalse(app.get("file_uploader"))
+            app.segmented_control[0].set_value("Shared Knowledge Base").run()
+            self.assertEqual(app.dataframe[0].value["Document"].tolist(), ["shared.txt"])
+            self.assertEqual([m.value for m in app.metric], ["1", "10", "0", "0"])
+            self.assertFalse(app.get("file_uploader"))
+            self.assertFalse(any(b.key and b.key.startswith("publish-") for b in app.button))
+            app.segmented_control[0].set_value("My Documents").run()
+            self.assertEqual([m.value for m in app.metric], ["1", "2", "1", "1"])
             self.assertTrue(app.get("file_uploader"))
             self.assertTrue(app.button(key="publish-p"))
+            self.assertTrue(app.button(key="publish-h"))
             self.assertFalse(app.chat_input)
             app.switch_page("views/memories.py").run()
             self.assertFalse(app.exception)

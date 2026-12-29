@@ -71,6 +71,21 @@ class CatalogTests(unittest.TestCase):
             with self.assertRaises(ValueError), db.transaction():
                 seed(db, [Entry("true/name", None, "c"*64, 1)], "test")
             db.execute("UPDATE document_versions SET status='active'")
+            from app.ingestion.uploads import document_inventory
+            from app.ingestion.publication import publish
+            from app.config import settings
+            from unittest.mock import patch
+            from fastapi import HTTPException
+            rows = document_inventory(db, a, "test")
+            self.assertEqual(len(rows), 2)
+            self.assertEqual({r["shared"] for r in rows}, {True, False})
+            self.assertTrue(all("raw_key" not in r and "owner_id" not in r for r in rows))
+            private = next(r for r in rows if not r["shared"])
+            self.assertNotIn(private["version_id"], {r["version_id"] for r in document_inventory(db, b, "test")})
+            shared = next(r for r in rows if r["shared"])
+            with patch.object(settings, "PROFILE", "test"), self.assertRaises(HTTPException) as error, db.transaction():
+                publish(db, a, shared["version_id"], shared["version_id"])
+            self.assertEqual(error.exception.status_code, 404)
             for sql in [
                 "UPDATE document_versions SET effective_from=now(), effective_until=now()",
                 "UPDATE document_versions SET supersedes=version_id",

@@ -132,7 +132,9 @@ Try uploading a sentence in a TXT file, then a renamed copy with an extra space 
 
 ## Phase 3 · Publication and restore
 
-In Streamlit, open **Documents → Manage document versions** and select a document. Each entry shows the source filename, local sequence, chunk count and state. Publish a pending revision or restore a superseded version. These controls apply to your private uploads. Shared documents remain administrator-managed.
+In Streamlit, **Documents → All Documents** lists the active shared and private sources available to your account. **Shared Knowledge Base** shows only published shared sources and is read-only. **My Documents** contains uploads and version controls. The counts follow the selected view. Active chunks exclude historical and pending revisions and count each chunk once across the two indexes.
+
+Open **My Documents → Manage document versions** and select a document. Each entry shows the source filename, local sequence, chunk count and state. Publish a pending revision or restore a superseded version. These controls apply to your private uploads. Shared documents remain administrator-managed.
 
 1. New uploads are indexed and verified immediately. Changed files are staged. Search continues to use the published copy until the owner selects **Publish**.
 2. The server serializes the operation with uploads for that owner and checks the active version ID against the one shown by the UI. A stale selection requires a refresh.

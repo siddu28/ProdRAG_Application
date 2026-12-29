@@ -30,12 +30,18 @@ def versions(user=Depends(current_user)):
     if not settings.TOKEN_INDEX:
         return []
     with database.pool.connection() as db:
-        rows = db.execute("""SELECT c.filename,v.version_id,v.version_number,v.chunks,v.status,
+        return document_inventory(db, user, settings.PROFILE)
+
+
+def document_inventory(db, user, profile):
+    rows = db.execute("""SELECT c.document_id,c.filename,c.owner_id IS NULL AS shared,
+                    v.version_id,v.version_number,v.chunks,v.status,
                     v.raw_key,active.version_id AS current_id
             FROM document_catalog c JOIN document_versions v USING(document_id)
             JOIN document_versions active ON active.document_id=c.document_id AND active.status='active'
-            WHERE c.owner_id=%s AND v.profile=%s
-            ORDER BY c.filename,v.version_number DESC""", (user, settings.PROFILE)).fetchall()
+            WHERE active.profile=%s AND NOT active.staged AND v.profile=active.profile
+              AND (c.owner_id=%s OR (c.owner_id IS NULL AND v.version_id=active.version_id))
+            ORDER BY c.filename,c.document_id,v.version_number DESC""", (profile, user)).fetchall()
     for row in rows:
         row["source"] = Path(row.pop("raw_key")).name
     return rows
