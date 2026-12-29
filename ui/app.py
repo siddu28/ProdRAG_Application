@@ -64,8 +64,11 @@ if local:
     pages.extend([
         st.Page("views/documents.py", title="Documents", icon=":material/folder_open:", url_path="documents"),
         st.Page("views/memories.py", title="Memories", icon=":material/psychology:", url_path="memories"),
+        st.Page("views/evaluation.py", title="Evaluation", icon=":material/monitoring:", url_path="evaluation"),
     ])
 page = st.navigation(pages, position="hidden")
+if page.url_path == "evaluation":
+    st.set_page_config(page_title="Evaluation · Enterprise RAG", layout="wide")
 
 if local:
     if not state.get("checked_cookie"):
