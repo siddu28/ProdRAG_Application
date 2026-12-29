@@ -150,7 +150,7 @@ def process_documents(files, choice=None):
                 if r.ok:
                     name = data["name"]
                     if data.get("action") == "duplicate":
-                        location = "pending" if data["staged"] else "indexed"
+                        location = data.get("status", "indexed")
                         reason = "Same normalized text" if data.get("match") == "normalized" else "Identical file"
                         st.info(f"{reason} as {name} (v{data['version']}, {location}). Skipped indexing.")
                     elif data.get("staged"):
@@ -180,6 +180,30 @@ def review_uploads(files):
         else:
             if st.button("Index separately", key="separate-" + file.file_id):
                 process_documents([file], "separate")
+
+
+def document_versions():
+    rows = api("/documents/versions")
+    if not rows:
+        st.caption("No published uploads yet.")
+        return
+    for row in rows:
+        number, status = row["version_number"], row["status"]
+        st.text(f"{row['filename']} · v{number} · {status}")
+        st.caption(f"Source file {row['source']} · {row['chunks']} chunks")
+        if status not in ("pending", "superseded"):
+            continue
+        action = "Publish" if status == "pending" else "Restore"
+        if st.button(f"{action} v{number}", key="publish-" + row["version_id"]):
+            try:
+                with st.spinner("Verifying document and search indexes..."):
+                    response = requests.post(f"{base_url}/documents/versions/{row['version_id']}/publish",
+                                             headers=headers(), params={"current": row["current_id"]}, timeout=300)
+                if response.ok:
+                    st.rerun()
+                st.error(response.json().get("detail", "Could not publish this version."))
+            except (requests.RequestException, ValueError):
+                st.error("Refresh to check which version is active.")
 
 
 def manage_memories():
@@ -257,6 +281,9 @@ with st.sidebar:
         if st.button("Process Documents", type="primary", width="stretch", disabled=not files):
             process_documents(files)
         review_uploads(files)
+        if st.toggle("Manage document versions"):
+            st.caption("Publishing or restoring switches search to the selected version.")
+            document_versions()
         for name, count in state.files.items():
             st.caption(f"{name} / {count} chunks indexed")
         st.caption("The sample library is ready. Uploads apply to all chats in your account and stay on local disk after chat deletion.")

@@ -105,7 +105,7 @@ def split_chunks(full_text):
     return chunks
 
 
-def index_chunks(file_path, filename, source_type, workspace, chunks, local_uri=None):
+def index_chunks(file_path, filename, source_type, workspace, chunks, local_uri=None, version=None):
     raw_gcs_path = f"{source_type}/{filename}"
     if local_uri is None:
         local_uri = store_file(file_path, settings.RAW_BUCKET, raw_gcs_path)
@@ -114,7 +114,8 @@ def index_chunks(file_path, filename, source_type, workspace, chunks, local_uri=
     processed_gcs_path = f"{source_type}/{filename}.json"
     if settings.TOKEN_INDEX:
         processed_gcs_path = f"{settings.PROFILE}/{processed_gcs_path}"
-    store_file(processed_data, settings.PROCESSED_BUCKET, processed_gcs_path, is_json=True)
+    if not version or version["version_number"] == 1:
+        store_file(processed_data, settings.PROCESSED_BUCKET, processed_gcs_path, is_json=True)
 
     # 5. Embed and Index in Qdrant
     with logfire.span("Vectorizing & Indexing"):
@@ -128,6 +129,7 @@ def index_chunks(file_path, filename, source_type, workspace, chunks, local_uri=
                 id=str(uuid.uuid5(uuid.NAMESPACE_URL, f"{raw_gcs_path}/{i}") if settings.LOCAL_RAG else uuid.uuid4()),
                 vector=vector,
                 payload={
+                    **({**version, "chunk_index": i} if version else {}),
                     "text": chunk,
                     "source": filename,
                     "source_type": source_type,
@@ -147,6 +149,9 @@ def index_chunks(file_path, filename, source_type, workspace, chunks, local_uri=
                 qdrant_client.upsert(settings.HYBRID_COLLECTION, points=named, wait=True)
             else:
                 qdrant_client.upsert(collection_name=settings.QDRANT_COLLECTION, points=points)
+            if version:
+                from app.ingestion.publication import verify_points
+                verify_points(qdrant_client, points)
         logfire.info(f"Indexed {len(points)} points to Qdrant")
         return len(points)
 
@@ -162,6 +167,18 @@ def process_file(file_path: str, filename: str, source_type: str, workspace: str
             private_upload = settings.LOCAL_RAG and bool(workspace)
             local_uri = None
             if not private_upload:
+                if settings.TOKEN_INDEX:
+                    # CLI re-ingestion must not overwrite an immutable baseline or strip its tags.
+                    first = str(uuid.uuid5(uuid.NAMESPACE_URL, f"{raw_gcs_path}/0"))
+                    records = qdrant_client.retrieve(settings.QDRANT_COLLECTION, ids=[first],
+                                                     with_payload=True, with_vectors=False)
+                    if records and records[0].payload.get("version_id"):
+                        from hashlib import sha256
+                        original = Path("storage/raw") / raw_gcs_path
+                        if sha256(original.read_bytes()).digest() != sha256(Path(file_path).read_bytes()).digest():
+                            raise ValueError("Shared document already published. Preserve the existing source.")
+                        logfire.info("Skipping published baseline")
+                        return
                 local_uri = store_file(file_path, settings.RAW_BUCKET, raw_gcs_path)
             chunks = prepare_chunks(file_path, filename, private_upload)
             if chunks:

@@ -11,7 +11,7 @@ client = QdrantClient(
     api_key=settings.QDRANT_API_KEY
 )
 
-def search_enterprise_knowledge(query: str, limit: int = 8, progress=None, workspace=None):
+def search_enterprise_knowledge(query: str, limit: int = 8, progress=None, workspace=None, versions=None):
     """
     Performs a high-precision search in the enterprise knowledge base.
     Uses the modern query_points interface.
@@ -31,6 +31,12 @@ def search_enterprise_knowledge(query: str, limit: int = 8, progress=None, works
             if workspace:
                 visible.append(models.FieldCondition(key="workspace", match=models.MatchValue(value=workspace)))
             filters = models.Filter(should=visible)
+            if settings.TOKEN_INDEX:
+                if versions == []:
+                    return []
+                filters.must = [models.FieldCondition(key="version_id", match=models.MatchAny(any=versions))
+                                if versions is not None else
+                                models.IsEmptyCondition(is_empty=models.PayloadField(key="version_id"))]
         disagree = False
         if settings.HYBRID:
             from app.services.retrieval.hybrid import search
@@ -43,6 +49,8 @@ def search_enterprise_knowledge(query: str, limit: int = 8, progress=None, works
         results = []
         for res in points:
             if settings.LOCAL_RAG:
+                if settings.TOKEN_INDEX and versions is not None and res.payload.get("version_id") not in versions:
+                    continue
                 owner = res.payload.get("workspace")
                 if owner and owner != workspace:
                     continue

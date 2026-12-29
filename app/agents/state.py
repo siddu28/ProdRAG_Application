@@ -11,6 +11,7 @@ class AgentState(TypedDict):
     # are appended to the history rather than replaced.
     messages: Annotated[List[dict], operator.add]
     workspace: str
+    visible_versions: List[str]
     conversation_name: str | None
     current_query: str
     search_mode: str

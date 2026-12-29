@@ -325,6 +325,10 @@ def run_query(request, user, agent, revision, db):
                             "thought_process": ["Account memory"], "sources": [], "suggestion": suggestion}
                 personal = personal or bool(suggestion or chat_memory.RECALL.search(q))
 
+        if db is not None and settings.TOKEN_INDEX:
+            from app.ingestion.publication import visible_versions
+            initial_state["visible_versions"] = visible_versions(db, user)
+            scope = (user, thread_id, f"{scope[2]}.{workspace_key(','.join(initial_state['visible_versions']))}")
         if settings.CACHE_ENABLED and mode == "direct" and not personal and answer_cache.eligible(q):
             yield {"progress": "Checking the semantic cache"}
             try:

@@ -62,7 +62,7 @@ def candidates(name, chunks, rows):
     texts = [sample(chunks)]
     workspace = sha256(str(rows[0]["owner_id"]).encode()).hexdigest()[:24]
     for row in rows:
-        base = Path("storage/staged" if row["staged"] else "storage")
+        base = Path("storage/staged" if row["version_number"] > 1 else "storage")
         root = (base / "processed" / settings.PROFILE / "uploads" / workspace).resolve()
         path = (base / "processed" / settings.PROFILE / (row["raw_key"] + ".json")).resolve()
         path.relative_to(root)
@@ -109,11 +109,11 @@ def register(db, user, name, digest, text_digest, key, chunks, previous, version
                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,now(),%s,%s)""",
                (version_id, document, number, digest, text_digest, key, len(chunks), settings.PROFILE,
                 previous["version_id"] if previous else None, bool(previous)))
-    return number
+    return document, number
 
 
 def find_duplicate(db, user, *, binary=None, normalized=None):
-    duplicate = db.execute("""SELECT c.filename,v.chunks,v.version_number,v.staged
+    duplicate = db.execute("""SELECT c.filename,v.chunks,v.version_number,v.staged,v.status
         FROM document_catalog c JOIN document_versions v USING(document_id)
         WHERE c.owner_id=%s AND (v.content_hash=%s OR v.normalized_content_hash=%s)
           AND v.status <> 'failed'
@@ -121,7 +121,7 @@ def find_duplicate(db, user, *, binary=None, normalized=None):
     if duplicate:
         return dict(action="duplicate", name=duplicate["filename"], chunks=duplicate["chunks"],
                     match="binary" if binary else "normalized",
-                    version=duplicate["version_number"], staged=duplicate["staged"])
+                    version=duplicate["version_number"], staged=duplicate["staged"], status=duplicate["status"])
 
 
 def classify_upload(db, user, name, digest, path, workspace, choice):
@@ -175,11 +175,16 @@ def classify_upload(db, user, name, digest, path, workspace, choice):
                 or any(p.name.casefold() == f"{name}.json".casefold() and p.parent.name != digest[:16]
                        for p in root.glob("*/*.json"))):
             raise HTTPException(409, "Use a different filename for a separate document.")
-        count = index_chunks(str(path), name, folder, workspace, chunks)
+    document, number = register(db, user, name, digest, text_digest, key, chunks, previous, version_id)
+    if not previous:
+        from app.ingestion.publication import tags
+        count = index_chunks(str(path), name, folder, workspace, chunks,
+                             version=tags(document, version_id, number))
         if count != len(chunks):
             raise ValueError("Incomplete index")
         database.record_upload(db, user, name, count)
-    number = register(db, user, name, digest, text_digest, key, chunks, previous, version_id)
+        db.execute("UPDATE document_versions SET status='active',published_at=now() WHERE version_id=%s",
+                   (version_id,))
     return dict(action="revision" if previous else "new", name=previous["filename"] if previous else name,
                 chunks=len(chunks), version=number, staged=bool(previous))
 

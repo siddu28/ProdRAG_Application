@@ -130,4 +130,29 @@ FROM document_versions WHERE status <> 'failed';
 
 Try uploading a sentence in a TXT file, then a renamed copy with an extra space between words. Expect a normalized duplicate. Change 15 to 25 under the original name and expect a pending revision.
 
-Phase 3 will handle version-aware indexing and publication. Until then, questions still use the original indexed content.
+## Phase 3 · Publication and restore
+
+In Streamlit, open **Knowledge Base → Manage document versions**. Each entry shows the logical filename, source filename, local sequence, chunk count and state. Publish a pending revision or restore a superseded version. These controls apply to your private uploads. Shared documents remain administrator-managed.
+
+1. New uploads are indexed and verified immediately. Changed files are staged. Search continues to use the published copy until the owner selects **Publish**.
+2. The server serializes the operation with uploads for that owner and checks the active version ID against the one shown by the UI. A stale selection requires a refresh.
+3. Before publishing, the server verifies the raw file hash, extracts and screens the source again and compares the resulting chunks with the staged JSON. A mismatch stops publication.
+4. Revision paths include the version UUID. Each chunk gets a deterministic point ID from its path and index. Both local hybrid and dense collections retain earlier points for rollback. Payloads contain document_id, version_id, version_number and zero-based chunk_index. Mutable publication status lives in PostgreSQL.
+5. The server reads back the submitted points and verifies IDs, expected payload fields, dense dimensions and the presence of the hybrid sparse vector. Only then does one database transaction supersede the previous version, activate the target, update the upload count and rotate the account revision. A restore rechecks the retained points before switching. published_at records the most recent activation.
+6. Each question uses a snapshot of active version IDs from PostgreSQL scoped to shared documents and the authenticated owner. The workspace and version filters apply before dense and BM25 candidate selection. The cache scope includes the version snapshot. After a successful switch, old account cache entries are invalidated.
+
+**Failure handling.** A failed write or read-back leaves the previous version active. Partially written points may remain in Qdrant. The active ID filter excludes them and retrying the same pending revision reuses the point IDs. The audit can flag unexpected points until retry succeeds. The filesystem and Qdrant do not participate in PostgreSQL transactions.
+
+**Storage.** The original baseline remains in storage/raw and storage/processed. Revision files stay in storage/staged/raw and storage/staged/processed even after publication. Never clear these directories as temporary data. The staged flag indicates a pending publication, independently of where a file lives.
+
+**Baseline setup.** On an existing local BGE installation, use the hybrid profile with both collections ready. After seeding the catalog and backfilling normalized hashes, run the following from the repository root before serving queries.
+
+```powershell
+$env:LOCAL_RAG = 'true'
+.\.venv-local\Scripts\python.exe -m app.ingestion.publication
+.\.venv-local\Scripts\python.exe -m app.ingestion.catalog_audit
+```
+
+The migration labels existing baseline points in place, checks them and marks the previously searchable baselines active. Rerunning skips already published rows. New shared sources added through CLI ingestion also require the seed, hash and publication steps. Re-ingesting a published shared file cannot replace its contents through the regular CLI.
+
+**Scope.** Active means selected for current search. It does not certify factual freshness or set effective dates. Historical date queries, conflict resolution and revalidation of claims in chat memory are later phases. An in-flight question can finish using the snapshot it started with.

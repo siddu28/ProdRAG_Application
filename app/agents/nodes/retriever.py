@@ -46,7 +46,9 @@ def retrieve_node(state: AgentState):
 
 def search_and_rank(query, state, progress, on_score=None):
     with logfire.span("Search and rank"):
-        raw_results = search_enterprise_knowledge(query, limit=settings.CANDIDATES, progress=progress, workspace=state.get("workspace"))
+        raw_results = search_enterprise_knowledge(query, limit=settings.CANDIDATES, progress=progress,
+                                                  workspace=state.get("workspace"),
+                                                  versions=state.get("visible_versions"))
         if settings.LOCAL_RAG:
             with logfire.span("Retrieval guardrails", candidates=len(raw_results)) as check:
                 safe = passages(raw_results)

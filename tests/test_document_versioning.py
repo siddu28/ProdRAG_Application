@@ -77,9 +77,20 @@ class UploadTests(unittest.TestCase):
         from app.ingestion.versioning import classify_upload
         from app.services.retrieval.embedding import get_embedding_model
         from app.services.retrieval.token_budget import tokenizer
+        from app.services.retrieval import hybrid, qdrant_service
+        from app.ingestion.publication import publish, visible_versions
+        from qdrant_client import QdrantClient, models
+        from app.config import settings
 
         get_embedding_model()
         tokenizer()
+        hybrid.encoder()
+        memory = QdrantClient(":memory:")
+        self.addCleanup(memory.close)
+        dense = models.VectorParams(size=384, distance=models.Distance.COSINE)
+        memory.create_collection(settings.DENSE_COLLECTION, vectors_config=dense)
+        memory.create_collection(settings.HYBRID_COLLECTION, vectors_config={"dense": dense},
+                                 sparse_vectors_config={"bm25": models.SparseVectorParams(modifier=models.Modifier.IDF)})
         catalog = Path("app/ingestion/document_catalog.sql").read_text()
         a, b = uuid4(), uuid4()
         with psycopg.connect(**pool.kwargs) as db, db.transaction(force_rollback=True):
@@ -100,8 +111,10 @@ class UploadTests(unittest.TestCase):
 
             with (TemporaryDirectory() as tmp, chdir(tmp),
                   patch("app.guardrails.frameworks.upload_text", side_effect=lambda t: t) as scan,
-                  patch.object(processor, "qdrant_client") as client,
-                  patch.object(processor.settings, "HYBRID", False)):
+                  patch.object(processor, "qdrant_client", wraps=memory) as client,
+                  patch.object(qdrant_service, "client", memory),
+                  patch.object(settings, "HYBRID", True),
+                  patch.object(settings, "QDRANT_COLLECTION", settings.HYBRID_COLLECTION)):
                 original = "Employees receive 15 days of annual paid leave every year."
                 changed = original.replace("15", "20")
                 self.assertEqual(upload(a, "HR_v1.txt", original)["action"], "new")
@@ -117,7 +130,7 @@ class UploadTests(unittest.TestCase):
                 self.assertTrue(staged["staged"])
                 self.assertEqual(staged["match"], "normalized")
                 self.assertTrue(upload(a, "HR_v2.txt", changed + " Details follow.")["staged"])
-                self.assertEqual(client.upsert.call_count, 1)
+                self.assertEqual(client.upsert.call_count, 2)
                 similar = changed + " Details follow. See HR."
                 with self.assertRaises(HTTPException) as review:
                     upload(a, "Handbook.txt", similar)
@@ -128,7 +141,7 @@ class UploadTests(unittest.TestCase):
                 with self.assertRaises(HTTPException):
                     upload(b, "Private.txt", similar, match["target"])
                 self.assertEqual(upload(b, "HR_v1.txt", original.replace("15", "  15"))["action"], "new")
-                self.assertEqual(client.upsert.call_count, 3)
+                self.assertEqual(client.upsert.call_count, 6)
                 self.assertEqual(db.execute("SELECT count(*) FROM documents").fetchone()["count"], 3)
                 self.assertEqual(db.execute("""SELECT count(*) FROM document_versions
                     WHERE staged AND supersedes IS NOT NULL""").fetchone()["count"], 3)
@@ -138,6 +151,40 @@ class UploadTests(unittest.TestCase):
                 self.assertEqual(backfill(db), (6, 6))
                 self.assertEqual(backfill(db), (0, 0))
                 self.assertEqual(upload(a, "again.txt", spaced)["match"], "normalized")
+
+                v1, v2, *_ = [r["version_id"] for r in db.execute("""SELECT version_id FROM
+                    document_versions JOIN document_catalog USING(document_id)
+                    WHERE owner_id=%s AND filename='HR_v1.txt' ORDER BY version_number""", (a,))]
+                def search():
+                    hits = qdrant_service.search_enterprise_knowledge("annual leave",
+                        workspace=sha256(str(a).encode()).hexdigest()[:24], versions=visible_versions(db, a))
+                    return [r["content"] for r in hits]
+
+                def fail_second(collection, **kwargs):
+                    if collection == settings.HYBRID_COLLECTION:
+                        raise RuntimeError("second write failed")
+                    return memory.upsert(collection, **kwargs)
+
+                with self.assertRaises(HTTPException), db.transaction():
+                    publish(db, b, v2, v1)
+                with patch.object(client, "upsert", side_effect=fail_second):
+                    with self.assertRaisesRegex(RuntimeError, "second write failed"), db.transaction():
+                        publish(db, a, v2, v1)
+                self.assertIn(original, search())
+                self.assertNotIn(changed, search())
+                with patch.object(client, "retrieve", return_value=[]):
+                    with self.assertRaisesRegex(RuntimeError, "Missing version points"), db.transaction():
+                        publish(db, a, v2, v1)
+                self.assertNotIn(changed, search())
+                self.assertEqual(publish(db, a, v2, v1), 2)
+                self.assertEqual(publish(db, a, v2, v1), 2)
+                self.assertIn(changed, search())
+                self.assertNotIn(original, search())
+                with self.assertRaises(HTTPException), db.transaction():
+                    publish(db, a, v1, v1)
+                self.assertEqual(publish(db, a, v1, v2), 1)
+                self.assertIn(original, search())
+                self.assertNotIn(changed, search())
                 scan.side_effect = lambda _: "Employee <NAME> receives 10 days."
                 self.assertEqual(upload(b, "notes.txt", "Employee Alice receives 10 days.", "separate")["action"], "new")
                 self.assertEqual(upload(b, "notes.txt", "Employee Barry receives 10 days.")["action"], "revision")

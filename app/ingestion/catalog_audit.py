@@ -95,7 +95,7 @@ def seed(db, entries, profile):
                           WHERE owner_id IS NOT DISTINCT FROM %s AND source_group=%s AND filename=%s
                           FOR UPDATE""", item.identity).fetchone()["document_id"]
         version = db.execute("""SELECT content_hash, raw_key, chunks, profile FROM document_versions
-                               WHERE document_id=%s AND NOT staged ORDER BY version_number DESC LIMIT 1""",
+                               WHERE document_id=%s AND version_number=1 AND NOT staged""",
                              (doc,)).fetchone()
         values = (item.digest, item.key, item.chunks, profile)
         if version:
@@ -122,7 +122,14 @@ def main():
     with pool, pool.connection() as db, db.transaction():
         if not args.seed:
             db.execute("SET TRANSACTION READ ONLY")
-        uploads = db.execute("SELECT user_id,filename,chunks FROM documents").fetchall()
+        catalog = db.execute("SELECT to_regclass('document_versions') AS found").fetchone()["found"]
+        if catalog:
+            # The legacy list tracks the active count, but storage/raw holds the baseline.
+            uploads = db.execute("""SELECT d.user_id,d.filename,coalesce(v.chunks,d.chunks) AS chunks
+                FROM documents d LEFT JOIN document_catalog c ON c.owner_id=d.user_id AND c.filename=d.filename
+                LEFT JOIN document_versions v ON v.document_id=c.document_id AND v.version_number=1""").fetchall()
+        else:
+            uploads = db.execute("SELECT user_id,filename,chunks FROM documents").fetchall()
         entries, expected = inventory(Path("storage"), settings.PROFILE, uploads)
         for group in ("true", "noisy", "uploads"):
             rows = [e for e in entries if e.identity[1] == group]
@@ -131,6 +138,16 @@ def main():
         print("Same-owner duplicate groups:", sum(n > 1 for n in hashes.values()))
         client = QdrantClient(url=settings.QDRANT_URL)
         try:
+            if catalog:
+                from app.ingestion.publication import expected_points, verify_points
+                for row in db.execute("""SELECT c.owner_id,v.* FROM document_versions v
+                    JOIN document_catalog c USING(document_id) WHERE NOT v.staged
+                    AND v.status IN ('active','superseded') AND v.profile=%s""", (settings.PROFILE,)):
+                    points = expected_points(row)
+                    verify_points(client, points)
+                    for point in points:
+                        p = point.payload
+                        expected[point.id] = (p["source_type"], p["source"], p.get("workspace"), p["text"])
             for name in dict.fromkeys([settings.DENSE_COLLECTION, settings.QDRANT_COLLECTION]):
                 check_collection(client, name, expected)
                 print(name, len(expected), "verified points")

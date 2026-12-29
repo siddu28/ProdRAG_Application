@@ -42,3 +42,4 @@ ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS normalized_content_hash t
     CHECK (normalized_content_hash ~ '^[0-9a-f]{64}$');
 CREATE INDEX IF NOT EXISTS document_version_normalized_hash
     ON document_versions(normalized_content_hash) WHERE normalized_content_hash IS NOT NULL;
+ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS published_at timestamptz;

@@ -40,11 +40,11 @@ def backfill(db):
     """Run once after the additive schema migration. Never derive hashes from masked chunks."""
     from app.ingestion.processor import extract_text
 
-    rows = db.execute("""SELECT version_id, raw_key, staged, content_hash FROM document_versions
+    rows = db.execute("""SELECT version_id, raw_key, version_number, content_hash FROM document_versions
                          WHERE normalized_content_hash IS NULL AND status <> 'failed'""").fetchall()
     updated = 0
     for row in rows:
-        root = Path("storage/staged/raw" if row["staged"] else "storage/raw").resolve()
+        root = Path("storage/staged/raw" if row["version_number"] > 1 else "storage/raw").resolve()
         path = (root / row["raw_key"]).resolve()
         path.relative_to(root)
         if sha256(path.read_bytes()).hexdigest() != row["content_hash"]:

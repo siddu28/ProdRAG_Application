@@ -2,6 +2,7 @@ import hashlib
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
+from uuid import UUID
 from app.accounts import current_user
 from app.config import settings
 from app.guardrails.frameworks import issue, Unavailable
@@ -22,6 +23,39 @@ EXTENSIONS = {".txt", ".md", ".csv", ".pdf", ".docx", ".pptx", ".html", ".htm"}
 
 def workspace_key(value):
     return hashlib.sha256(str(value).encode()).hexdigest()[:24] if value else ""
+
+
+@router.get("/documents/versions")
+def versions(user=Depends(current_user)):
+    if not settings.TOKEN_INDEX:
+        return []
+    with database.pool.connection() as db:
+        rows = db.execute("""SELECT c.filename,v.version_id,v.version_number,v.chunks,v.status,
+                    v.raw_key,active.version_id AS current_id
+            FROM document_catalog c JOIN document_versions v USING(document_id)
+            JOIN document_versions active ON active.document_id=c.document_id AND active.status='active'
+            WHERE c.owner_id=%s AND v.profile=%s
+            ORDER BY c.filename,v.version_number DESC""", (user, settings.PROFILE)).fetchall()
+    for row in rows:
+        row["source"] = Path(row.pop("raw_key")).name
+    return rows
+
+
+@router.post("/documents/versions/{version}/publish")
+def publish_version(version: UUID, current: UUID, user=Depends(current_user)):
+    from app.ingestion.publication import publish
+    if not settings.TOKEN_INDEX:
+        raise HTTPException(409, "Publication requires the local BGE profile.")
+    try:
+        with database.pool.connection() as db, db.transaction():
+            number = publish(db, user, version, current)
+    except (HTTPException, Unavailable):
+        raise
+    except Exception as exc:
+        logfire.error("Version verification failed", kind=type(exc).__name__)
+        raise HTTPException(503, "Could not verify the version. Refresh and retry.") from exc
+    answer_cache.invalidate(user)
+    return {"version": number, "status": "active"}
 
 
 @router.post("/documents")
