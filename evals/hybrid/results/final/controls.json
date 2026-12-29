@@ -1,0 +1,74 @@
+[
+  {
+    "method": "dense",
+    "id": 92,
+    "key": "a36158f55b9bc59649e5cffad4169968ff092c61c7b8734612cc04e9799e0c1d",
+    "output_issue": "missing source",
+    "mentions_1_5": false,
+    "evidence_contains_1_5": false
+  },
+  {
+    "method": "hybrid",
+    "id": 92,
+    "key": "31803dd2dda69839ef4c063839bfce7ca4b419dbff2a676909e4f1ce58d68183",
+    "output_issue": null,
+    "mentions_1_5": false,
+    "evidence_contains_1_5": false
+  },
+  {
+    "method": "selective",
+    "id": 92,
+    "key": "e354e1498b8ce805569965dec949981388751edf35c1027e651c34b063e6a57b",
+    "output_issue": "missing source",
+    "mentions_1_5": false,
+    "evidence_contains_1_5": false
+  },
+  {
+    "method": "dense",
+    "id": 96,
+    "key": "6a01805a7a5977822567a802237c31b36a4f7716ca992843fa40aff7dbf0720a",
+    "output_issue": "missing source",
+    "mentions_1_5": false,
+    "evidence_contains_1_5": false
+  },
+  {
+    "method": "hybrid",
+    "id": 96,
+    "key": "02ec843ca11954e945cb6a6b742000ae6d8935bcf76fbebcbcccd77795d919fa",
+    "output_issue": "missing source",
+    "mentions_1_5": false,
+    "evidence_contains_1_5": false
+  },
+  {
+    "method": "selective",
+    "id": 96,
+    "key": "02ec843ca11954e945cb6a6b742000ae6d8935bcf76fbebcbcccd77795d919fa",
+    "output_issue": "missing source",
+    "mentions_1_5": false,
+    "evidence_contains_1_5": false
+  },
+  {
+    "method": "dense",
+    "id": 97,
+    "key": "912ed8da500871cf7c8032623c1b45c25625a4f33d27041d1ef63aa63cf04d6f",
+    "output_issue": "missing source",
+    "mentions_1_5": false,
+    "evidence_contains_1_5": false
+  },
+  {
+    "method": "hybrid",
+    "id": 97,
+    "key": "3c9103c697aabfd021dc7ea4aee2c572382c0a029f6a9509dedcfc84e19f1271",
+    "output_issue": "missing source",
+    "mentions_1_5": false,
+    "evidence_contains_1_5": false
+  },
+  {
+    "method": "selective",
+    "id": 97,
+    "key": "d722cc79a1730efa7e8a8f6650078d5aba04a055946d1364395499282fe991a3",
+    "output_issue": "missing source",
+    "mentions_1_5": true,
+    "evidence_contains_1_5": false
+  }
+]

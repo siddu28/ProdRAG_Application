@@ -62,3 +62,7 @@ The same 70 development queries and 348 frozen points were used throughout. Rank
 ## Phase 4 / Optimization
 
 [Experiment results, confirmation and recommended configuration](phase4.md)
+
+## Phase 6 / Final evaluation
+
+[Held-out retrieval, RAGAS results and final recommendation](phase6.md)

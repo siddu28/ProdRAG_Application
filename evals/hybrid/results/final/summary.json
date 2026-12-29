@@ -1,0 +1,113 @@
+{
+  "questions": 30,
+  "answerable": 27,
+  "reranked": 16,
+  "matched_ids": [
+    9,
+    14,
+    27,
+    53,
+    61,
+    72
+  ],
+  "results": {
+    "dense": {
+      "recall5": 0.87037,
+      "recall": 0.907407,
+      "precision": 0.12963,
+      "hit": 0.925926,
+      "mrr": 0.775926,
+      "ndcg": 0.790169,
+      "coverage": 0.925926,
+      "complete": 0.925926,
+      "id_precision": 0.130864,
+      "id_recall": 0.907407,
+      "retrieval_ms": {
+        "mean": 543.668,
+        "p50": 455.313,
+        "p95": 1075.915
+      },
+      "answers": 9,
+      "usage": {
+        "input_tokens": 2456.11,
+        "output_tokens": 246,
+        "generation_ms": 1458.11,
+        "total_ms": 1943.04
+      },
+      "ragas": {
+        "faithfulness": 0.755556,
+        "correctness": 0.658457,
+        "context_recall": 0.833333,
+        "relevancy": 0.923771
+      }
+    },
+    "hybrid": {
+      "recall5": 0.944444,
+      "recall": 0.962963,
+      "precision": 0.137037,
+      "hit": 1.0,
+      "mrr": 0.877778,
+      "ndcg": 0.879018,
+      "coverage": 0.993577,
+      "complete": 0.962963,
+      "id_precision": 0.138272,
+      "id_recall": 0.962963,
+      "retrieval_ms": {
+        "mean": 416.729,
+        "p50": 228.505,
+        "p95": 1276.445
+      },
+      "answers": 9,
+      "usage": {
+        "input_tokens": 2489.67,
+        "output_tokens": 215.67,
+        "generation_ms": 2055.76,
+        "total_ms": 2443.94
+      },
+      "ragas": {
+        "faithfulness": 0.862626,
+        "correctness": 0.674828,
+        "context_recall": 1.0,
+        "relevancy": 0.922698
+      }
+    },
+    "selective": {
+      "recall5": 0.888889,
+      "recall": 0.962963,
+      "precision": 0.137037,
+      "hit": 1.0,
+      "mrr": 0.797266,
+      "ndcg": 0.827613,
+      "coverage": 0.993577,
+      "complete": 0.962963,
+      "id_precision": 0.138272,
+      "id_recall": 0.962963,
+      "retrieval_ms": {
+        "mean": 1913.358,
+        "p50": 2082.149,
+        "p95": 4040.267
+      },
+      "answers": 9,
+      "usage": {
+        "input_tokens": 2480.33,
+        "output_tokens": 205.33,
+        "generation_ms": 1659.44,
+        "total_ms": 4103.59
+      },
+      "ragas": {
+        "faithfulness": 0.750855,
+        "correctness": 0.602681,
+        "context_recall": 1.0,
+        "relevancy": 0.907717
+      }
+    }
+  },
+  "answers": {
+    "new": 16,
+    "tokens": 43160
+  },
+  "judge_calls": {
+    "new": 61,
+    "tokens": 152199
+  }
+}
