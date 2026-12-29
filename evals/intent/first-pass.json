@@ -1,0 +1,525 @@
+{
+  "summary": {
+    "total": 34,
+    "baseline": 18,
+    "hybrid": 32,
+    "sources": {
+      "groq": 12,
+      "rule": 8,
+      "bge": 14
+    },
+    "calls": 12,
+    "tokens": 4086
+  },
+  "grid": [
+    {
+      "min_score": 0.75,
+      "min_margin": 0.0,
+      "accepted": 27,
+      "errors": 2
+    },
+    {
+      "min_score": 0.75,
+      "min_margin": 0.03,
+      "accepted": 25,
+      "errors": 1
+    },
+    {
+      "min_score": 0.75,
+      "min_margin": 0.06,
+      "accepted": 22,
+      "errors": 0
+    },
+    {
+      "min_score": 0.75,
+      "min_margin": 0.1,
+      "accepted": 20,
+      "errors": 0
+    },
+    {
+      "min_score": 0.8,
+      "min_margin": 0.0,
+      "accepted": 22,
+      "errors": 1
+    },
+    {
+      "min_score": 0.8,
+      "min_margin": 0.03,
+      "accepted": 21,
+      "errors": 0
+    },
+    {
+      "min_score": 0.8,
+      "min_margin": 0.06,
+      "accepted": 20,
+      "errors": 0
+    },
+    {
+      "min_score": 0.8,
+      "min_margin": 0.1,
+      "accepted": 18,
+      "errors": 0
+    },
+    {
+      "min_score": 0.85,
+      "min_margin": 0.0,
+      "accepted": 14,
+      "errors": 1
+    },
+    {
+      "min_score": 0.85,
+      "min_margin": 0.03,
+      "accepted": 13,
+      "errors": 0
+    },
+    {
+      "min_score": 0.85,
+      "min_margin": 0.06,
+      "accepted": 12,
+      "errors": 0
+    },
+    {
+      "min_score": 0.85,
+      "min_margin": 0.1,
+      "accepted": 12,
+      "errors": 0
+    },
+    {
+      "min_score": 0.9,
+      "min_margin": 0.0,
+      "accepted": 8,
+      "errors": 0
+    },
+    {
+      "min_score": 0.9,
+      "min_margin": 0.03,
+      "accepted": 8,
+      "errors": 0
+    },
+    {
+      "min_score": 0.9,
+      "min_margin": 0.06,
+      "accepted": 7,
+      "errors": 0
+    },
+    {
+      "min_score": 0.9,
+      "min_margin": 0.1,
+      "accepted": 7,
+      "errors": 0
+    }
+  ],
+  "dev_scored": 29,
+  "score": 0.8,
+  "margin": 0.06,
+  "test": [
+    {
+      "question": "Can you refresh my memory about what I asked a moment ago?",
+      "expected": "previous",
+      "baseline": "direct",
+      "actual": "follow_up",
+      "source": "groq",
+      "score": 0.8724,
+      "margin": 0.0531,
+      "ms": 6387.18,
+      "calls": 1,
+      "tokens": 343
+    },
+    {
+      "question": "Which query preceded this message?",
+      "expected": "previous",
+      "baseline": "follow_up",
+      "actual": "direct",
+      "source": "groq",
+      "score": 0.7737,
+      "margin": 0.1031,
+      "ms": 428.38,
+      "calls": 1,
+      "tokens": 336
+    },
+    {
+      "question": "Say back the question I sent just now.",
+      "expected": "previous",
+      "baseline": "direct",
+      "actual": "previous",
+      "source": "groq",
+      "score": 0.8531,
+      "margin": 0.0469,
+      "ms": 404.04,
+      "calls": 1,
+      "tokens": 330
+    },
+    {
+      "question": "What did I ask last?",
+      "expected": "previous",
+      "baseline": "previous",
+      "actual": "previous",
+      "source": "rule",
+      "score": 0.0,
+      "margin": 0.0,
+      "ms": 0.04,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "Were deployment failures discussed earlier?",
+      "expected": "history",
+      "baseline": "history",
+      "actual": "history",
+      "source": "rule",
+      "score": 0.0,
+      "margin": 0.0,
+      "ms": 0.15,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "Have we ever chatted about leave?",
+      "expected": "history",
+      "baseline": "history",
+      "actual": "history",
+      "source": "rule",
+      "score": 0.0,
+      "margin": 0.0,
+      "ms": 0.08,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "Did Redis come up in any of our earlier conversations?",
+      "expected": "history",
+      "baseline": "follow_up",
+      "actual": "history",
+      "source": "bge",
+      "score": 0.9062,
+      "margin": 0.1977,
+      "ms": 19.05,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "What got our service running again last time?",
+      "expected": "episode",
+      "baseline": "follow_up",
+      "actual": "episode",
+      "source": "groq",
+      "score": 0.7335,
+      "margin": 0.0158,
+      "ms": 476.9,
+      "calls": 1,
+      "tokens": 368
+    },
+    {
+      "question": "How did we fix the pod issue?",
+      "expected": "episode",
+      "baseline": "episode",
+      "actual": "episode",
+      "source": "rule",
+      "score": 0.0,
+      "margin": 0.0,
+      "ms": 0.03,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "Which approach did we end up choosing?",
+      "expected": "episode",
+      "baseline": "direct",
+      "actual": "episode",
+      "source": "groq",
+      "score": 0.7689,
+      "margin": 0.1133,
+      "ms": 203.77,
+      "calls": 1,
+      "tokens": 340
+    },
+    {
+      "question": "What name have you stored for me?",
+      "expected": "name",
+      "baseline": "direct",
+      "actual": "name",
+      "source": "groq",
+      "score": 0.8316,
+      "margin": 0.0426,
+      "ms": 174.34,
+      "calls": 1,
+      "tokens": 338
+    },
+    {
+      "question": "Do you remember my name?",
+      "expected": "name",
+      "baseline": "name",
+      "actual": "name",
+      "source": "rule",
+      "score": 0.0,
+      "margin": 0.0,
+      "ms": 0.04,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "Can you list my saved preferences?",
+      "expected": "preferences",
+      "baseline": "direct",
+      "actual": "preferences",
+      "source": "bge",
+      "score": 0.8932,
+      "margin": 0.104,
+      "ms": 9.22,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "How do I prefer you to respond?",
+      "expected": "preferences",
+      "baseline": "direct",
+      "actual": "preferences",
+      "source": "groq",
+      "score": 0.7199,
+      "margin": 0.0734,
+      "ms": 278.39,
+      "calls": 1,
+      "tokens": 343
+    },
+    {
+      "question": "What personal facts do you have about me?",
+      "expected": "profile",
+      "baseline": "direct",
+      "actual": "profile",
+      "source": "bge",
+      "score": 0.8563,
+      "margin": 0.1084,
+      "ms": 27.72,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "What is my job role?",
+      "expected": "profile",
+      "baseline": "direct",
+      "actual": "profile",
+      "source": "groq",
+      "score": 0.6723,
+      "margin": 0.0028,
+      "ms": 309.81,
+      "calls": 1,
+      "tokens": 330
+    },
+    {
+      "question": "How much annual leave did the previous policy allow?",
+      "expected": "direct",
+      "baseline": "follow_up",
+      "actual": "direct",
+      "source": "bge",
+      "score": 0.944,
+      "margin": 0.2102,
+      "ms": 15.86,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "Explain the history of Kubernetes.",
+      "expected": "direct",
+      "baseline": "direct",
+      "actual": "direct",
+      "source": "groq",
+      "score": 0.7947,
+      "margin": 0.05,
+      "ms": 408.63,
+      "calls": 1,
+      "tokens": 326
+    },
+    {
+      "question": "Who is named as the manager in the previous handbook?",
+      "expected": "direct",
+      "baseline": "follow_up",
+      "actual": "direct",
+      "source": "groq",
+      "score": 0.7291,
+      "margin": 0.1195,
+      "ms": 270.93,
+      "calls": 1,
+      "tokens": 365
+    },
+    {
+      "question": "How do I debug a pod in Pending state?",
+      "expected": "direct",
+      "baseline": "direct",
+      "actual": "direct",
+      "source": "bge",
+      "score": 0.9118,
+      "margin": 0.1057,
+      "ms": 15.53,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "What is the default Redis port?",
+      "expected": "direct",
+      "baseline": "direct",
+      "actual": "direct",
+      "source": "bge",
+      "score": 0.8374,
+      "margin": 0.0971,
+      "ms": 13.71,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "Which policy was active in 2024?",
+      "expected": "direct",
+      "baseline": "direct",
+      "actual": "direct",
+      "source": "bge",
+      "score": 0.9472,
+      "margin": 0.3554,
+      "ms": 11.78,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "What is the name of the London office manager?",
+      "expected": "direct",
+      "baseline": "direct",
+      "actual": "direct",
+      "source": "bge",
+      "score": 0.8899,
+      "margin": 0.401,
+      "ms": 15.18,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "What are the rules for retaining chat messages?",
+      "expected": "direct",
+      "baseline": "direct",
+      "actual": "direct",
+      "source": "groq",
+      "score": 0.7949,
+      "margin": 0.0972,
+      "ms": 410.06,
+      "calls": 1,
+      "tokens": 336
+    },
+    {
+      "question": "How many days of annual leave are employees entitled to?",
+      "expected": "direct",
+      "baseline": "direct",
+      "actual": "direct",
+      "source": "bge",
+      "score": 0.9653,
+      "margin": 0.2296,
+      "ms": 17.07,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "Can you give an example of what you mean?",
+      "expected": "follow_up",
+      "baseline": "direct",
+      "actual": "follow_up",
+      "source": "bge",
+      "score": 0.8681,
+      "margin": 0.1708,
+      "ms": 16.94,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "How is it different from VPA?",
+      "expected": "follow_up",
+      "baseline": "follow_up",
+      "actual": "follow_up",
+      "source": "bge",
+      "score": 1.0,
+      "margin": 0.248,
+      "ms": 10.74,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "Explain your previous response more simply.",
+      "expected": "follow_up",
+      "baseline": "follow_up",
+      "actual": "follow_up",
+      "source": "groq",
+      "score": 0.8077,
+      "margin": 0.03,
+      "ms": 416.43,
+      "calls": 1,
+      "tokens": 331
+    },
+    {
+      "question": "Why would that happen?",
+      "expected": "follow_up",
+      "baseline": "follow_up",
+      "actual": "follow_up",
+      "source": "bge",
+      "score": 0.8409,
+      "margin": 0.1912,
+      "ms": 9.26,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "What is HPA and what is VPA?",
+      "expected": "multi",
+      "baseline": "multi",
+      "actual": "multi",
+      "source": "rule",
+      "score": 0.0,
+      "margin": 0.0,
+      "ms": 0.16,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "Describe pods then explain services.",
+      "expected": "multi",
+      "baseline": "multi",
+      "actual": "multi",
+      "source": "rule",
+      "score": 0.0,
+      "margin": 0.0,
+      "ms": 0.09,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "Hello",
+      "expected": "help",
+      "baseline": "help",
+      "actual": "help",
+      "source": "rule",
+      "score": 0.0,
+      "margin": 0.0,
+      "ms": 0.01,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "Much appreciated!",
+      "expected": "help",
+      "baseline": "direct",
+      "actual": "help",
+      "source": "bge",
+      "score": 0.8139,
+      "margin": 0.1461,
+      "ms": 12.03,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "question": "Have a pleasant day!",
+      "expected": "help",
+      "baseline": "direct",
+      "actual": "help",
+      "source": "bge",
+      "score": 0.9138,
+      "margin": 0.3084,
+      "ms": 11.61,
+      "calls": 0,
+      "tokens": 0
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import anyio
 import logfire
 from opentelemetry import trace
 from app.agents.name_memory import is_name_request
-from app.agents.state import prompt_memory
+from app.agents.state import prompt_memory, thread_history
 import os
 import json
 from app.config import settings
@@ -18,13 +18,13 @@ from fastapi import FastAPI, Response, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from app.agents.graph import rag_agent
 if settings.LOCAL_RAG:
-    from app.agents import intent
+    from app.agents import intent, semantic_router
     from app.guardrails import frameworks, policy
     from app.guardrails.local import guard
     from app.ingestion.uploads import router, workspace_key
     from app.accounts import current_user, router as accounts
     from app.services import database
-    from app.services import chat_memory, automatic_memory, history_search, episodic
+    from app.services import chat_memory, automatic_memory, history_search, episodic, freshness
     from app.memories import router as memories
     from app.agents.graph import workflow
     from langgraph.checkpoint.postgres import PostgresSaver
@@ -172,10 +172,12 @@ def execute_turn(request, send, user):
         # Persist LangGraph checkpoints and the readable transcript atomically.
         agent = workflow.compile(checkpointer=PostgresSaver(db))
         context_token = prompt_memory.set(None)
+        history_token = thread_history.set(None)
         try:
             result = run_turn(request, send, user, agent, revision, db)
         finally:
             prompt_memory.reset(context_token)
+            thread_history.reset(history_token)
         if result["status"] == "error":
             from psycopg import Rollback
             raise Rollback()
@@ -233,6 +235,10 @@ def run_query(request, user, agent, revision, db):
         "search_queries": [],
         "workspace": workspace,
         "documents": [],
+        "conflict": None,
+        "reference_note": None,
+        "library_meta": {},
+        "source_versions": [],
         "plan": ["Start"],
         "status": "Initializing Graph...",
     }
@@ -243,9 +249,12 @@ def run_query(request, user, agent, revision, db):
         mode = None
         if db is not None:
             with logfire.span("Local intent router") as span:
-                mode = intent.classify(q)
+                decision = semantic_router.route(q)
+                mode = decision.mode
                 span.message = f"Local intent router · {mode}"
-                span.set_attribute("rag.intent", mode)
+                span.set_attributes({"rag.intent": decision.label, "router.source": decision.source,
+                                     "router.score": decision.score, "router.margin": decision.margin})
+            yield {"progress": f"Intent: {decision.label} ({decision.source})"}
             with logfire.span("Check guardrails"):
                 rail_status = guard(q, bool(revision), mode=mode)
                 rail_fired, rail_response = bool(rail_status), intent.HELP
@@ -253,6 +262,10 @@ def run_query(request, user, agent, revision, db):
                 yield {"progress": "Using the document assistant introduction"}
                 return {"question": q, "answer": intent.HELP, "status": "Assistant guidance",
                         "thought_process": ["Predefined reply", "Retrieval: Skipped"], "sources": []}
+            if not rail_fired and decision.label == "clarify":
+                reason = ("I couldn't classify that request right now. " if decision.source == "unavailable" else "")
+                return {"question": q, "answer": reason + semantic_router.CLARIFICATION, "status": "Assistant guidance",
+                        "thought_process": ["Clarify intent", "Retrieval: Skipped"], "sources": []}
         else:
             rail_status = "Blocked by guardrails."
             with logfire.span("Check guardrails"):
@@ -272,22 +285,33 @@ def run_query(request, user, agent, revision, db):
         automatic = False
         captured = []
         if db is not None:
-            if mode == "memory" and (history_request := history_search.parse(q)):
-                yield {"progress": "Searching your saved conversation history"}
+            if mode == "memory" and (history_request := decision.history_request(q)):
+                yield {"progress": "Reading your previous question from this chat"
+                       if history_request.scope == "previous_question" else "Searching your saved conversation history"}
                 answer = history_search.recall(db, user, thread_id, history_request)
                 if frameworks.issue(answer, output=True):
                     answer = "I couldn't safely display the matching messages."
                 return {"question": q, "answer": answer, "status": "Conversation history",
+                        "history_scope": history_request.scope,
                         "thought_process": ["Search saved questions", history_request.scope], "sources": []}
             yield {"progress": "Loading conversation and account memory"}
             with logfire.span("Load account memory"):
                 version, items = chat_memory.load_profile(db, user)
                 items = frameworks.safe_memories(items)
                 scope = (user, thread_id, f"{revision}.{version}")
-                direct = chat_memory.handle_request(db, user, thread_id, items, q)
+                read_request = {"name": "What is my name?", "preferences": "What are my preferences?",
+                                "profile": "What do you know about me?"}.get(decision.label)
+                direct = chat_memory.handle_request(db, user, thread_id, items, read_request or q)
+                if decision.label == "name" and not direct:
+                    direct = ("I don't have a saved name for you yet. What should I call you?", None)
                 automatic = db.execute("SELECT auto_memory FROM users WHERE id=%s", (user,)).fetchone()["auto_memory"]
-                if not direct and automatic_memory.RECALL_EPISODE.search(q):
-                    direct = (episodic.recall(items, user, q), None)
+                recalling = not direct and (decision.label == "episode" or automatic_memory.RECALL_EPISODE.search(q))
+                if recalling:
+                    recalled = items
+                    if settings.TOKEN_INDEX:
+                        stamp, _ = freshness.snapshot(db, user)
+                        recalled = freshness.historical_items(items, stamp)
+                    direct = (episodic.recall(recalled, user, q), None)
                 review = bool(not direct and automatic_memory.event_type(q))
                 if review:
                     direct = ("Thanks for the update. I'll check whether to save this experience in the background."
@@ -320,16 +344,36 @@ def run_query(request, user, agent, revision, db):
                     initial_state["messages"].append({"role": "assistant", "content": answer})
                     initial_state.update(final_answer=answer, status="Account memory", plan=["Account memory"])
                     agent.update_state(config, initial_state, as_node="responder")
-                    return {"question": q, "answer": answer, "status": "Account memory", "automatic": captured,
+                    return {"question": q, "answer": answer, "status": "Saved experiences" if recalling else "Account memory", "automatic": captured,
                             "review_episode": review and automatic,
                             "thought_process": ["Account memory"], "sources": [], "suggestion": suggestion}
                 personal = personal or bool(suggestion or chat_memory.RECALL.search(q))
 
-        if db is not None and settings.TOKEN_INDEX:
-            from app.ingestion.publication import visible_versions
-            initial_state["visible_versions"] = visible_versions(db, user)
-            scope = (user, thread_id, f"{scope[2]}.{workspace_key(','.join(initial_state['visible_versions']))}")
-        if settings.CACHE_ENABLED and mode == "direct" and not personal and answer_cache.eligible(q):
+        historical = False
+        snapshot = None
+        initial_state["period_groups"] = []
+        if db is not None and settings.TOKEN_INDEX and mode != "memory":
+            from app.services.retrieval import temporal
+            with logfire.span("Resolve document validity") as span:
+                try:
+                    labels, groups = temporal.plan(db, user, q)
+                except ValueError as exc:
+                    return dict(question=q, answer=str(exc), status="Clarify document date", sources=[],
+                                thought_process=["Check requested period"])
+                historical = labels != ["current"]
+                span.set_attributes({"periods": labels, "groups": len(groups)})
+            yield {"progress": "Checking document validity for " + " and ".join(labels)}
+            if not groups:
+                return dict(question=q, answer=temporal.MISSING, status="No eligible version", sources=[],
+                            thought_process=["No published version for this period"])
+            initial_state["visible_versions"] = sorted(groups[0])
+            if historical:
+                initial_state["period_groups"] = groups
+            snapshot, initial_state["library_meta"] = freshness.snapshot(db, user, groups)
+            if historical:
+                snapshot = "historical"
+            scope = (user, thread_id, f"{scope[2]}.{snapshot}")
+        if settings.CACHE_ENABLED and not historical and mode == "direct" and not personal and answer_cache.eligible(q):
             yield {"progress": "Checking the semantic cache"}
             try:
                 cached, kind, vector = answer_cache.lookup(scope, q)
@@ -349,6 +393,7 @@ def run_query(request, user, agent, revision, db):
                 initial_state["messages"].append({"role": "assistant", "content": cached.answer})
                 agent.update_state(config, initial_state, as_node="responder")
                 return {"question": q, "answer": cached.answer, "cache": kind,
+                        "source_snapshot": snapshot,
                         "thought_process": ["Cache hit"], "status": "Served from cache.",
                         "sources": cached.sources}
 
@@ -374,7 +419,15 @@ def run_query(request, user, agent, revision, db):
         if db is not None:
             initial_state["search_mode"] = mode
             if mode != "memory":
-                history = frameworks.history(chat_memory.rolling_history(db, thread_id))
+                with logfire.span("Check document memory freshness") as span:
+                    eligible = freshness.current_items(items, snapshot) if snapshot else items
+                    span.set_attribute("excluded", len(items) - len(eligible))
+                    if len(eligible) < len(items):
+                        yield {"progress": "Excluding historical document answers from memory"}
+                    items = eligible
+                    history = frameworks.history(chat_memory.rolling_history(
+                        db, thread_id, "exclude-document-history" if historical else snapshot))
+                    thread_history.set(history)
                 facts, episodes = chat_memory.context(items, user, q)
                 prompt_memory.set(f"Saved account facts: {facts}\nSaved experiences: {episodes}\n"
                                   f"Current chat:\n{history}")
@@ -393,7 +446,7 @@ def run_query(request, user, agent, revision, db):
         answer = final_output.get("final_answer", "")
 
         pending = {}
-        if vector is not None and answer and final_output.get("documents"):
+        if vector is not None and answer and final_output.get("documents") and not final_output.get("conflict"):
             pending["_cache_write"] = (scope, q, vector, answer, final_output["documents"])
 
         # Store successful answer in semantic cache for future hits
@@ -410,6 +463,9 @@ def run_query(request, user, agent, revision, db):
             "suggestion": suggestion,
             "automatic": captured,
             "episode_count": len(episodes),
+            "source_snapshot": snapshot,
+            "conflict": final_output.get("conflict"),
+            "reference_note": final_output.get("reference_note"),
             **pending,
             "thought_process": final_output.get("plan"),
             "status": final_output.get("status"),

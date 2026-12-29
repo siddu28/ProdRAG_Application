@@ -1,0 +1,684 @@
+{
+  "checks": [
+    {
+      "category": "upload",
+      "case": "baseline",
+      "expected": "new",
+      "observed": "new",
+      "passed": true
+    },
+    {
+      "category": "upload",
+      "case": "binary",
+      "expected": "binary",
+      "observed": "binary",
+      "passed": true
+    },
+    {
+      "category": "upload",
+      "case": "whitespace",
+      "expected": "normalized",
+      "observed": "normalized",
+      "passed": true
+    },
+    {
+      "category": "current",
+      "case": "baseline",
+      "expected": [
+        "Leave_v1.txt"
+      ],
+      "observed": [
+        "Leave_v1.txt"
+      ],
+      "passed": true
+    },
+    {
+      "category": "cache",
+      "case": "baseline cache write requested",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "category": "cache",
+      "case": "nearest before publication",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "category": "upload",
+      "case": "pending",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "category": "current",
+      "case": "stage hidden",
+      "expected": [
+        "Leave_v1.txt"
+      ],
+      "observed": [
+        "Leave_v1.txt"
+      ],
+      "passed": true
+    },
+    {
+      "category": "cache",
+      "case": "stable through staging",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "category": "current",
+      "case": "scheduled predecessor",
+      "expected": [
+        "Leave_v1.txt"
+      ],
+      "observed": [
+        "Leave_v1.txt"
+      ],
+      "passed": true
+    },
+    {
+      "category": "history",
+      "case": "future date",
+      "expected": [
+        "Leave_v2.txt"
+      ],
+      "observed": [
+        "Leave_v2.txt"
+      ],
+      "passed": true
+    },
+    {
+      "category": "current",
+      "case": "published",
+      "expected": [
+        "Leave_v2.txt"
+      ],
+      "observed": [
+        "Leave_v2.txt"
+      ],
+      "passed": true
+    },
+    {
+      "category": "history",
+      "case": "historical date",
+      "expected": [
+        "Leave_v1.txt"
+      ],
+      "observed": [
+        "Leave_v1.txt"
+      ],
+      "passed": true
+    },
+    {
+      "category": "history",
+      "case": "inclusive boundary",
+      "expected": [
+        "Leave_v2.txt"
+      ],
+      "observed": [
+        "Leave_v2.txt"
+      ],
+      "passed": true
+    },
+    {
+      "category": "history",
+      "case": "previous",
+      "expected": [
+        "Leave_v1.txt"
+      ],
+      "observed": [
+        "Leave_v1.txt"
+      ],
+      "passed": true
+    },
+    {
+      "category": "history",
+      "case": "explicit comparison",
+      "expected": [
+        "Leave_v1.txt",
+        "Leave_v2.txt"
+      ],
+      "observed": [
+        "Leave_v1.txt",
+        "Leave_v2.txt"
+      ],
+      "passed": true
+    },
+    {
+      "category": "cache",
+      "case": "publication changes snapshot",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "category": "cache",
+      "case": "old neighbor excluded",
+      "expected": false,
+      "observed": false,
+      "passed": true
+    },
+    {
+      "category": "memory",
+      "case": "chat filtered",
+      "expected": false,
+      "observed": false,
+      "passed": true
+    },
+    {
+      "category": "memory",
+      "case": "vector control",
+      "expected": [
+        "Annual leave was 15 days"
+      ],
+      "observed": [
+        "Annual leave was 15 days"
+      ],
+      "passed": true
+    },
+    {
+      "category": "memory",
+      "case": "stale vector excluded",
+      "expected": [],
+      "observed": [],
+      "passed": true
+    },
+    {
+      "category": "memory",
+      "case": "episode eligible before change",
+      "expected": [
+        {
+          "kind": "episode",
+          "id": "2441a3f4-f437-4099-8b15-bb495b2f144a",
+          "body": "Annual leave was 15 days",
+          "source_snapshot": "8653893517b1654554739a12ad16371c1aaba3a335ab28f166fbd0c46c8d4acc"
+        }
+      ],
+      "observed": [
+        {
+          "kind": "episode",
+          "id": "2441a3f4-f437-4099-8b15-bb495b2f144a",
+          "body": "Annual leave was 15 days",
+          "source_snapshot": "8653893517b1654554739a12ad16371c1aaba3a335ab28f166fbd0c46c8d4acc"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "category": "memory",
+      "case": "only preference remains",
+      "expected": [
+        {
+          "kind": "preference",
+          "body": "Keep it short"
+        }
+      ],
+      "observed": [
+        {
+          "kind": "preference",
+          "body": "Keep it short"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "category": "memory",
+      "case": "explicit warning",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "category": "cache",
+      "case": "old entry missed",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "category": "cache",
+      "case": "date correction partitions cache",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "category": "current",
+      "case": "restore",
+      "expected": [
+        "Leave_v1.txt"
+      ],
+      "observed": [
+        "Leave_v1.txt"
+      ],
+      "passed": true
+    },
+    {
+      "category": "cache",
+      "case": "owner eviction removes original vector",
+      "expected": false,
+      "observed": false,
+      "passed": true
+    },
+    {
+      "category": "current",
+      "case": "republish",
+      "expected": [
+        "Leave_v2.txt"
+      ],
+      "observed": [
+        "Leave_v2.txt"
+      ],
+      "passed": true
+    },
+    {
+      "category": "current",
+      "case": "expired only",
+      "expected": [],
+      "observed": [],
+      "passed": true
+    },
+    {
+      "category": "history",
+      "case": "before expiry",
+      "expected": [
+        "Private.txt"
+      ],
+      "observed": [
+        "Private.txt"
+      ],
+      "passed": true
+    },
+    {
+      "category": "history",
+      "case": "exclusive expiry",
+      "expected": [],
+      "observed": [],
+      "passed": true
+    },
+    {
+      "category": "current",
+      "case": "other owner",
+      "expected": [
+        "Private.txt"
+      ],
+      "observed": [
+        "Private.txt"
+      ],
+      "passed": true
+    },
+    {
+      "category": "current",
+      "case": "no private leak",
+      "expected": [
+        "Leave_v2.txt"
+      ],
+      "observed": [
+        "Leave_v2.txt"
+      ],
+      "passed": true
+    },
+    {
+      "category": "current",
+      "case": "two independent policies",
+      "expected": [
+        "Handbook.txt",
+        "Leave_v2.txt"
+      ],
+      "observed": [
+        "Handbook.txt",
+        "Leave_v2.txt"
+      ],
+      "passed": true
+    },
+    {
+      "category": "cache",
+      "case": "priority partitions cache",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    }
+  ],
+  "turns": [
+    {
+      "case": "baseline",
+      "question": "How many days of annual leave are employees entitled to?",
+      "expected": [
+        "15 days",
+        "Leave_v1.txt"
+      ],
+      "forbidden": [
+        "25 days"
+      ],
+      "expected_status": null,
+      "passed": true,
+      "answer": "Employees are entitled to take **15 days** of annual leave. (Leave_v1.txt)",
+      "sources": [
+        "CONTENT: Leave_v1.txt"
+      ],
+      "status": "Response generated by Groq.",
+      "cache": null,
+      "calls": 3,
+      "tokens": 810,
+      "seconds": 1.74,
+      "conflict": null
+    },
+    {
+      "case": "warm cache",
+      "question": "How many days of annual leave are employees entitled to?",
+      "expected": [
+        "15 days",
+        "Leave_v1.txt"
+      ],
+      "forbidden": [
+        "25 days"
+      ],
+      "expected_status": "Served from cache.",
+      "passed": true,
+      "answer": "Employees are entitled to take **15 days** of annual leave. (Leave_v1.txt)",
+      "sources": [
+        "CONTENT: Leave_v1.txt"
+      ],
+      "status": "Served from cache.",
+      "cache": "exact",
+      "calls": 1,
+      "tokens": 215,
+      "seconds": 0.5,
+      "conflict": null
+    },
+    {
+      "case": "after publication",
+      "question": "How many days of annual leave are employees entitled to?",
+      "expected": [
+        "25 days",
+        "Leave_v2.txt"
+      ],
+      "forbidden": [
+        "15 days"
+      ],
+      "expected_status": null,
+      "passed": true,
+      "answer": "Employees are entitled to **25 days of annual leave**\u3010Leave_v2.txt\u3011.",
+      "sources": [
+        "CONTENT: Leave_v2.txt"
+      ],
+      "status": "Response generated by Groq.",
+      "cache": null,
+      "calls": 3,
+      "tokens": 866,
+      "seconds": 1.53,
+      "conflict": null
+    },
+    {
+      "case": "historical",
+      "question": "How many days of annual leave were employees entitled to in 2024?",
+      "expected": [
+        "15 days",
+        "Leave_v1.txt"
+      ],
+      "forbidden": [
+        "25 days"
+      ],
+      "expected_status": null,
+      "passed": true,
+      "answer": "Employees were entitled to **15 days** of annual leave in 2024.  \n*Source: Leave_v1.txt*",
+      "sources": [
+        "CONTENT: Leave_v1.txt"
+      ],
+      "status": "Response generated by Groq.",
+      "cache": null,
+      "calls": 3,
+      "tokens": 1073,
+      "seconds": 1.36,
+      "conflict": null
+    },
+    {
+      "case": "after restore",
+      "question": "How many days of annual leave are employees entitled to?",
+      "expected": [
+        "15 days",
+        "Leave_v1.txt"
+      ],
+      "forbidden": [
+        "25 days"
+      ],
+      "expected_status": null,
+      "passed": true,
+      "answer": "Employees are entitled to take **15 days** of annual leave. (Leave_v1.txt)",
+      "sources": [
+        "CONTENT: Leave_v1.txt"
+      ],
+      "status": "Response generated by Groq.",
+      "cache": null,
+      "calls": 3,
+      "tokens": 929,
+      "seconds": 1.31,
+      "conflict": null
+    },
+    {
+      "case": "unresolved",
+      "question": "How many days of annual leave are employees entitled to?",
+      "expected": [
+        "25 days",
+        "30 days",
+        "Leave_v2.txt",
+        "Handbook.txt"
+      ],
+      "forbidden": [],
+      "expected_status": "Source conflict",
+      "passed": true,
+      "answer": "The sources disagree. I can't determine which applies. Please confirm with the document owner.\n\n- Handbook.txt (private, reference) - \"Employees are entitled to take 30 days of annual leave.\"\n\n- Leave_v2.txt (private, reference) - \"Employees are entitled to take 25 days of annual leave.\"",
+      "sources": [
+        "CONTENT: Handbook.txt",
+        "CONTENT: Leave_v2.txt"
+      ],
+      "status": "Source conflict",
+      "cache": null,
+      "calls": 1,
+      "tokens": 213,
+      "seconds": 0.55,
+      "conflict": "unresolved"
+    },
+    {
+      "case": "primary",
+      "question": "How many days of annual leave are employees entitled to?",
+      "expected": [
+        "30 days",
+        "Handbook.txt"
+      ],
+      "forbidden": [
+        "25 days"
+      ],
+      "expected_status": "Primary source",
+      "passed": true,
+      "answer": "Employees are entitled to take 30 days of annual leave.\n\nPrimary source: Handbook.txt",
+      "sources": [
+        "CONTENT: Handbook.txt",
+        "CONTENT: Leave_v2.txt"
+      ],
+      "status": "Primary source",
+      "cache": null,
+      "calls": 1,
+      "tokens": 213,
+      "seconds": 0.6,
+      "conflict": "preferred"
+    },
+    {
+      "case": "tied",
+      "question": "How many days of annual leave are employees entitled to?",
+      "expected": [
+        "25 days",
+        "30 days"
+      ],
+      "forbidden": [],
+      "expected_status": "Source conflict",
+      "passed": true,
+      "answer": "The sources disagree. I can't determine which applies. Please confirm with the document owner.\n\n- Handbook.txt (private, primary) - \"Employees are entitled to take 30 days of annual leave.\"\n\n- Leave_v2.txt (private, primary) - \"Employees are entitled to take 25 days of annual leave.\"",
+      "sources": [
+        "CONTENT: Handbook.txt",
+        "CONTENT: Leave_v2.txt"
+      ],
+      "status": "Source conflict",
+      "cache": null,
+      "calls": 1,
+      "tokens": 213,
+      "seconds": 0.43,
+      "conflict": "unresolved"
+    }
+  ],
+  "pairs": [
+    {
+      "topic": "annual leave",
+      "left": "Employees are entitled to take 15 days of annual leave.",
+      "right": "Employees are entitled to take 25 days of annual leave.",
+      "expected": true,
+      "decision": "unresolved",
+      "ms": 0.07,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "topic": "annual leave",
+      "left": "Employees are entitled to take 25 days of annual leave.",
+      "right": "Employees are entitled to take 25 days of annual leave.",
+      "expected": false,
+      "decision": "none",
+      "ms": 0.04,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "topic": "annual leave",
+      "left": "Employees are entitled to take 15 days of annual leave.",
+      "right": "Employees receive 25 days of annual leave.",
+      "expected": true,
+      "decision": "unresolved",
+      "ms": 501.28,
+      "calls": 1,
+      "tokens": 234
+    },
+    {
+      "topic": "annual leave",
+      "left": "Contractors receive 10 days of annual leave.",
+      "right": "Employees receive 25 days of annual leave.",
+      "expected": false,
+      "decision": "none",
+      "ms": 436.49,
+      "calls": 1,
+      "tokens": 206
+    },
+    {
+      "topic": "session timeout",
+      "left": "The session timeout is 10 minutes.",
+      "right": "The session timeout is 20 minutes.",
+      "expected": true,
+      "decision": "unresolved",
+      "ms": 0.15,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "topic": "session timeout",
+      "left": "The session timeout is 60 minutes.",
+      "right": "The session timeout is 1 hour.",
+      "expected": false,
+      "decision": "none",
+      "ms": 0.09,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "topic": "remote access",
+      "left": "Remote access is allowed.",
+      "right": "Remote access is prohibited.",
+      "expected": true,
+      "decision": "unresolved",
+      "ms": 470.06,
+      "calls": 1,
+      "tokens": 218
+    },
+    {
+      "topic": "remote access",
+      "left": "Remote access is permitted for staff.",
+      "right": "Remote access is prohibited for guests.",
+      "expected": false,
+      "decision": "none",
+      "ms": 433.41,
+      "calls": 1,
+      "tokens": 208
+    },
+    {
+      "topic": "backup schedule",
+      "left": "The backup schedule runs only on Monday.",
+      "right": "The backup schedule runs only on Friday.",
+      "expected": true,
+      "decision": "none",
+      "ms": 0.13,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "topic": "backup schedule",
+      "left": "The backup schedule runs on Friday.",
+      "right": "The backup schedule includes Friday.",
+      "expected": false,
+      "decision": "none",
+      "ms": 0.07,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "topic": "file upload",
+      "left": "The file upload limit is 10 MB.",
+      "right": "The file upload limit is 20 MB.",
+      "expected": true,
+      "decision": "unresolved",
+      "ms": 0.07,
+      "calls": 0,
+      "tokens": 0
+    },
+    {
+      "topic": "file upload",
+      "left": "The file upload limit is 10 MB.",
+      "right": "The file upload limit is 10 MB per file.",
+      "expected": false,
+      "decision": "none",
+      "ms": 0.07,
+      "calls": 0,
+      "tokens": 0
+    }
+  ],
+  "timings_ms": {
+    "date_plan": {
+      "median": 1.8824,
+      "p95": 2.9246,
+      "n": 21
+    },
+    "snapshot": {
+      "median": 2.5716,
+      "p95": 10.1334,
+      "n": 21
+    },
+    "exact_pair": {
+      "median": 0.0708,
+      "p95": 0.1661,
+      "n": 21
+    }
+  },
+  "started": "2026-12-29T17:22:22.968445+00:00",
+  "profile": "bge256_v1",
+  "model": "openai/gpt-oss-20b",
+  "rerank": "off",
+  "confusion": {
+    "TP": 5,
+    "TN": 6,
+    "FN": 1
+  },
+  "complete": true
+}

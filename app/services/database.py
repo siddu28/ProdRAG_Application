@@ -62,6 +62,8 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS auto_memory boolean NOT NULL DEFAULT 
 ALTER TABLE user_memories ADD COLUMN IF NOT EXISTS automatic boolean NOT NULL DEFAULT false;
 ALTER TABLE user_memories ADD COLUMN IF NOT EXISTS preference_key text;
 ALTER TABLE user_memories ADD COLUMN IF NOT EXISTS episode_data jsonb;
+ALTER TABLE user_memories ADD COLUMN IF NOT EXISTS source_snapshot text;
+ALTER TABLE conversation_summaries ADD COLUMN IF NOT EXISTS source_snapshot text;
 CREATE UNIQUE INDEX IF NOT EXISTS automatic_preferences ON user_memories(user_id, preference_key)
     WHERE preference_key IS NOT NULL;
 CREATE TABLE IF NOT EXISTS documents (

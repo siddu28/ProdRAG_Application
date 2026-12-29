@@ -176,15 +176,53 @@ class UploadTests(unittest.TestCase):
                     with self.assertRaisesRegex(RuntimeError, "Missing version points"), db.transaction():
                         publish(db, a, v2, v1)
                 self.assertNotIn(changed, search())
+                from app.services.freshness import snapshot
+                from app.ingestion.uploads import set_authority
+                before, _ = snapshot(db, a)
                 self.assertEqual(publish(db, a, v2, v1), 2)
                 self.assertEqual(publish(db, a, v2, v1), 2)
+                after, meta = snapshot(db, a)
+                self.assertNotEqual(before, after)
+                self.assertIn(str(v2), meta)
+                self.assertNotIn(str(v1), meta)
+                with self.assertRaises(HTTPException), db.transaction():
+                    set_authority(db, b, v2, "primary")
+                set_authority(db, a, v2, "primary")
+                self.assertNotEqual(after, snapshot(db, a)[0])
                 self.assertIn(changed, search())
                 self.assertNotIn(original, search())
+                from datetime import date
+                from app.ingestion.uploads import set_validity, Validity, document_inventory
+                from app.services.retrieval.temporal import plan
+                def dates(start, end=None):
+                    return Validity(effective_from=start, effective_until=end)
+                with self.assertRaises(HTTPException), db.transaction():
+                    set_validity(db, b, v2, dates(date(2020,1,1)))
+                with self.assertRaises(HTTPException), db.transaction():
+                    set_validity(db, a, v2, dates(date(2020,1,1),date(2020,1,1)))
+                set_validity(db, a, v1, dates(date(2019,1,1)))
+                set_validity(db, a, v2, dates(date(2090,1,1)))
+                self.assertIn(original, search())
+                self.assertNotIn(changed, search())
+                statuses = {r["version_id"]: r["status"] for r in document_inventory(db,a,settings.PROFILE)}
+                self.assertEqual((statuses[v1], statuses[v2]), ("active","scheduled"))
+                set_validity(db, a, v2, dates(date(2020,1,1),date(2021,1,1)))
+                self.assertNotIn(original, search())
+                self.assertNotIn(changed, search())
+                self.assertIn(str(v2), plan(db,a,"Policy in 2020")[1][0])
+                self.assertIn(str(v1), plan(db,a,"Policy in 2019")[1][0])
+                set_validity(db, a, v2, dates(date(2020,1,1)))
                 with self.assertRaises(HTTPException), db.transaction():
                     publish(db, a, v1, v1)
                 self.assertEqual(publish(db, a, v1, v2), 1)
                 self.assertIn(original, search())
                 self.assertNotIn(changed, search())
+                # Correcting an old version's dates can invalidate the restore event.
+                set_validity(db, a, v1, dates(date(2019,1,1), date(2020,1,1)))
+                statuses = {r["version_id"]: r["status"] for r in document_inventory(db,a,settings.PROFILE)}
+                self.assertEqual((statuses[v1], statuses[v2]), ("expired", "active"))
+                self.assertIn(changed, search())
+                self.assertNotIn(original, search())
                 scan.side_effect = lambda _: "Employee <NAME> receives 10 days."
                 self.assertEqual(upload(b, "notes.txt", "Employee Alice receives 10 days.", "separate")["action"], "new")
                 self.assertEqual(upload(b, "notes.txt", "Employee Barry receives 10 days.")["action"], "revision")

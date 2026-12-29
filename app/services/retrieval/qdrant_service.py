@@ -57,6 +57,7 @@ def search_enterprise_knowledge(query: str, limit: int = 8, progress=None, works
                 if str(res.payload.get("source_type", "")).startswith("uploads/") and not owner:
                     continue
             results.append({
+                "version_id": res.payload.get("version_id"),
                 "content": res.payload.get("text", ""),
                 "source": res.payload.get("source", "Unknown"),
                 "score": res.score, "disagree": disagree

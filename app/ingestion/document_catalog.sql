@@ -43,3 +43,29 @@ ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS normalized_content_hash t
 CREATE INDEX IF NOT EXISTS document_version_normalized_hash
     ON document_versions(normalized_content_hash) WHERE normalized_content_hash IS NOT NULL;
 ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS published_at timestamptz;
+
+-- Capture every activation, including restores of an already published version.
+CREATE TABLE IF NOT EXISTS document_publications (
+    event_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    version_id uuid NOT NULL REFERENCES document_versions ON DELETE CASCADE,
+    activated_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX IF NOT EXISTS publication_history ON document_publications(version_id,event_id);
+INSERT INTO document_publications(version_id,activated_at)
+SELECT v.version_id,coalesce(v.published_at,now()) FROM document_versions v
+WHERE NOT v.staged AND v.status IN ('active','superseded','expired')
+AND NOT EXISTS (SELECT 1 FROM document_publications p WHERE p.version_id=v.version_id)
+ORDER BY (v.status='active'),v.published_at,v.version_number;
+
+CREATE OR REPLACE FUNCTION record_document_publication() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF NEW.status='active' AND NOT NEW.staged AND
+       (TG_OP='INSERT' OR OLD.status IS DISTINCT FROM 'active' OR OLD.staged) THEN
+        INSERT INTO document_publications(version_id) VALUES(NEW.version_id);
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE OR REPLACE TRIGGER track_document_publication
+AFTER INSERT OR UPDATE OF status,staged ON document_versions
+FOR EACH ROW EXECUTE FUNCTION record_document_publication();

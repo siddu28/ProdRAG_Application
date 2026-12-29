@@ -29,7 +29,7 @@ def social_vectors():
     return embed_texts(list(EXAMPLES))
 
 
-def classify(question):
+def fixed(question):
     q = " ".join(question.split())
     if SOCIAL.fullmatch(q):
         return "help"
@@ -46,6 +46,14 @@ def classify(question):
             return "memory"
     if MULTI.search(q):
         return "multi"
+
+
+def classify(question):
+    """Original rules baseline, also available for rollback."""
+    q = " ".join(question.split())
+    mode = fixed(q)
+    if mode:
+        return mode
     # Only consider short social utterances. A greeting prefix must never hide a question.
     if len(q.split()) <= 8 and re.fullmatch(
             r"(?:hello|hi|hey|thanks|thank|nice|good|have|many|how|appreciate|i appreciate)"

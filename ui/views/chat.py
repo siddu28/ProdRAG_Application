@@ -78,14 +78,36 @@ def render_message(message):
 
 
 def render_content(message):
-    st.markdown(message["content"])
+    preferred = message.get("conflict") == "preferred" and message.get("status") in {"Primary source", "Source conflict"}
+    if preferred:
+        content = message["content"]
+        note = message.get("reference_note")
+        # Older transcripts stored the two ordered quotes together.
+        if message["status"] == "Source conflict":
+            parts = content.split("\n\n", 2)
+            if len(parts) == 3:
+                content, note = parts[1:]
+        st.text(content)
+        if note:
+            with st.expander("Why the primary source was used", expanded=False):
+                st.text(note)
+    elif message.get("status") == "Source conflict":
+        st.warning("Source conflict")
+        st.text(message["content"])
+    else:
+        st.markdown(message["content"])
     sources = message.get("sources", [])
     if "seconds" in message:
         cache = message.get("cache")
         label = f"{cache.title()} cache hit" if cache else ("Knowledge base" if sources else "Conversation")
-        if message.get("status") in {"Account memory", "Assistant guidance", "Blocked by guardrails.", "Conversation history"}:
+        if message.get("status") in {"Account memory", "Assistant guidance", "Blocked by guardrails.", "Conversation history",
+                                     "No eligible version", "Clarify document date", "Insufficient evidence"}:
             label = message["status"]
-        if not cache and sources and any("combining ranks with RRF" in step for step in message.get("steps", [])):
+        if preferred:
+            label = "Primary source"
+        elif message.get("status") in {"Saved experiences", "Source conflict"}:
+            label = message["status"]
+        elif not cache and sources and any("combining ranks with RRF" in step for step in message.get("steps", [])):
             label = "Hybrid search (dense + BM25)"
         if message.get("episode_count"):
             label += f" · {message['episode_count']} saved experiences"
@@ -100,7 +122,8 @@ def render_content(message):
                 st.code(message["trace_id"], language=None)
     if sources:
         names = list(dict.fromkeys(chunk.removeprefix("CONTENT: ").splitlines()[0] for chunk in sources))
-        cited = [name for name in names if name.casefold() in message["content"].casefold()]
+        answer = content if preferred else message["content"]
+        cited = [name for name in names if name.casefold() in answer.casefold()]
         with st.container(border=True):
             st.markdown("**Cited sources**" if cited else "**Retrieved documents**")
             for name in cited or names:
@@ -123,7 +146,7 @@ def render_content(message):
             if st.button("Save to memory", key=f"approve-{message['id']}"):
                 api("/memories", "post", suggestion)
                 st.rerun()
-        if sources and not cache:
+        if sources and not cache and not message.get("conflict"):
             if st.button("Save as experience", key=f"episode-{message['id']}",
                          help="Remember this question and answer for related future chats."):
                 api(f"/memories/episodes/{message['id']}", "post")

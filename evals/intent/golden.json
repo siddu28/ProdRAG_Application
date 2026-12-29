@@ -1,0 +1,136 @@
+{
+  "dev": {
+    "previous": [
+      "Can you remind me what I just asked?",
+      "Which question did I ask immediately before this one?",
+      "Read back the last thing I typed.",
+      "What was my most recent query?"
+    ],
+    "history": [
+      "Have pods ever come up in our chats?",
+      "Find earlier messages about VPA",
+      "What subjects have we covered together?"
+    ],
+    "episode": [
+      "Which solution worked for my pod crash last time?",
+      "What did we decide about Postgres?",
+      "Recall the fix we used for Redis."
+    ],
+    "name": [
+      "By what name do you know me?",
+      "Can you recall my given name?"
+    ],
+    "preferences": [
+      "What answer style do I prefer?",
+      "Which of my preferences do you remember?"
+    ],
+    "profile": [
+      "What details about me are on file?",
+      "What is my occupation?"
+    ],
+    "direct": [
+      "What was the previous annual leave policy?",
+      "Which name is listed in the handbook?",
+      "How long is the session timeout?",
+      "How do we solve a pod startup failure?",
+      "Which documents are required for leave?",
+      "What is the previous version of the handbook?",
+      "How does chat history work?",
+      "How do I change my name in the employee portal?"
+    ],
+    "follow_up": [
+      "Tell me more about the above.",
+      "Could you expand on that?",
+      "Explain your last answer.",
+      "How is this different from the other one?"
+    ],
+    "multi": [
+      "Explain HPA and also cover vertical scaling.",
+      "Define a job then list its limitations."
+    ],
+    "help": [
+      "It's nice to meet you!",
+      "Thanks for all the help today!"
+    ]
+  },
+  "test": {
+    "previous": [
+      "Can you refresh my memory about what I asked a moment ago?",
+      "Which query preceded this message?",
+      "Say back the question I sent just now.",
+      "What did I ask last?"
+    ],
+    "history": [
+      "Were deployment failures discussed earlier?",
+      "Have we ever chatted about leave?",
+      "Did Redis come up in any of our earlier conversations?"
+    ],
+    "episode": [
+      "What got our service running again last time?",
+      "How did we fix the pod issue?",
+      "Which approach did we end up choosing?"
+    ],
+    "name": [
+      "What name have you stored for me?",
+      "Do you remember my name?"
+    ],
+    "preferences": [
+      "Can you list my saved preferences?",
+      "How do I prefer you to respond?"
+    ],
+    "profile": [
+      "What personal facts do you have about me?",
+      "What is my job role?"
+    ],
+    "direct": [
+      "How much annual leave did the previous policy allow?",
+      "Explain the history of Kubernetes.",
+      "Who is named as the manager in the previous handbook?",
+      "How do I debug a pod in Pending state?",
+      "What is the default Redis port?",
+      "Which policy was active in 2024?",
+      "What is the name of the London office manager?",
+      "What are the rules for retaining chat messages?",
+      "How many days of annual leave are employees entitled to?"
+    ],
+    "follow_up": [
+      "Can you give an example of what you mean?",
+      "How is it different from VPA?",
+      "Explain your previous response more simply.",
+      "Why would that happen?"
+    ],
+    "multi": [
+      "What is HPA and what is VPA?",
+      "Describe pods then explain services."
+    ],
+    "help": [
+      "Hello",
+      "Much appreciated!",
+      "Have a pleasant day!"
+    ]
+  },
+  "audit": {
+    "previous": ["What was the thing I asked you moments ago?", "Bring back my most recent prompt.", "Could you restate the very last question from me?"],
+    "history": ["Have we talked about DNS errors before?", "Look for past chats about deployments.", "Was autoscaling ever mentioned in this conversation?"],
+    "episode": ["What stopped our pods from crashing last time?", "How did we resolve the worker timeout?"],
+    "name": ["Which name do you use for me?", "What did I tell you my name was?"],
+    "preferences": ["Can you recall how I like my replies?", "Show my preferences."],
+    "profile": ["What information do you keep about me?", "Show my saved memories."],
+    "help": ["Good afternoon!", "Thanks a bunch for helping out."],
+    "direct": ["What was the previous sick leave entitlement?", "How can I resolve a Redis timeout?", "Describe Linux memory management.", "Which file contains the previous policy?", "What are the backup retention requirements?", "What is the difference between HPA and VPA?"],
+    "follow_up": ["Can you elaborate on your answer?", "Why does it do that?", "And the other one?"],
+    "multi": ["Explain deployments and list two reasons pods crash.", "What is DNS? How can I debug it?"]
+  },
+  "holdout": {
+    "previous": ["Please recall the query I most recently submitted.", "What was I asking a few seconds ago?", "Could you read my previous question back to me?"],
+    "history": ["Have we discussed the payroll system?", "Can you locate prior conversations about network outages?"],
+    "episode": ["Which workaround finally worked for us?", "What did we choose for our cache?"],
+    "name": ["Can you tell me my name?", "What was the name I introduced myself with?"],
+    "preferences": ["What kind of responses do I usually prefer?", "Tell me my preferred answer style."],
+    "profile": ["Which facts about me do you recall?", "What do you know about me?"],
+    "help": ["Good evening!", "Thank you for everything."],
+    "direct": ["How do I resolve a service timeout?", "Explain the previous travel reimbursement rules.", "How long can backups be kept?", "What does the latest handbook say about holidays?", "Describe what a Kubernetes node does.", "How do deployments differ from jobs?"],
+    "follow_up": ["Can you break that down for me?", "Go into more detail on your previous explanation.", "What about its drawbacks?"],
+    "multi": ["What is a namespace and how do I create one?", "Describe the schedule and list the exceptions."]
+  }
+}

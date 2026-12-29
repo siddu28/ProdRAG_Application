@@ -3,6 +3,9 @@
 
 DATA/
 docs/
+!docs/Document-versioning-interview-guide.md
+!docs/Document-versioning-interview-guide.html
+!docs/Document-versioning-interview-guide.pdf
 enterprise_env/
 
 # Python

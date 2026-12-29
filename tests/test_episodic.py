@@ -51,10 +51,27 @@ class EpisodeTests(unittest.TestCase):
             self.assertIn("restart worker", result)
 
     @patch.object(ep, "invoke")
-    @patch.object(ep, "context", return_value=[])
+    @patch.object(ep, "context", return_value=None)
     def test_no_context_no_model(self, context, invoke):
         ep.review("u", "t", 1)
         invoke.assert_not_called()
+
+    @patch.object(ep.frameworks, "safe_contexts", return_value=True)
+    @patch.object(ep.freshness, "snapshot", return_value=("new", {}))
+    @patch.object(ep, "enabled", return_value=True)
+    @patch.object(ep.database, "pool")
+    def test_confirmation_inherits_only_current_evidence(self, pool, enabled, snapshot, safe):
+        db = pool.connection.return_value.__enter__.return_value
+        assistant = dict(id=1, role="assistant", content="Restart the Redis worker.", status="Answered",
+                         documented=True, snapshot="old")
+        db.execute.return_value.fetchall.return_value = [
+            dict(id=2, role="user", content="That worked!", status=None), assistant]
+        with patch.object(ep.settings, "TOKEN_INDEX", True):
+            self.assertIsNone(ep.context("u", "t", 2))
+            assistant["snapshot"] = "new"
+            turns, source = ep.context("u", "t", 2)
+            self.assertEqual(source, "new")
+            self.assertEqual(len(turns), 2)
 
     def test_reject_unconfirmed_action_from_earlier_question(self):
         self.turns[0]["content"] += " Increase the limit to 512Mi?"

@@ -19,13 +19,24 @@ def retrieve_node(state: AgentState):
     with logfire.span("Knowledge Retrieval", searches=len(queries)) as span:
         ranked = []
         scores = []
+        provenance = {}
+        groups = state.get("period_groups") or [None]
+        covered = set()
         for index, query in enumerate(queries, 1):
             if len(queries) > 1:
                 progress(f"Searching part {index} of {len(queries)}")
-            ranked.append(search_and_rank(query, state, progress, scores.append))
+            for pos, group in enumerate(groups):
+                if group:
+                    progress("Searching versions for " + next(iter(group.values())).split(" |")[0])
+                hits = search_and_rank(query, state, progress, scores.append, group, provenance)
+                if hits:
+                    covered.add(pos)
+                ranked.append(hits)
         # Interleave by rank so one part cannot crowd out all the other evidence.
         combined = dict.fromkeys(doc for row in zip_longest(*ranked) for doc in row if doc)
         selected = list(combined)[:settings.FINAL_K]
+        if len(covered) < len(groups):
+            selected = []
         if settings.TOKEN_INDEX:
             from app.services.retrieval.token_budget import pack
             formatted_docs = pack(selected)
@@ -33,22 +44,23 @@ def retrieve_node(state: AgentState):
             formatted_docs = [f"CONTENT: {doc}" for doc in selected]
         if formatted_docs:
             progress(f"Selected {len(formatted_docs)} chunks for the answer")
-        uncertain = len(scores) != len(queries) or any(score < .85 for score in scores)
+        uncertain = bool(state.get("period_groups")) or len(scores) != len(queries) or any(score < .85 for score in scores)
         span.set_attribute("review_recommended", uncertain)
 
     return {
         "documents": formatted_docs,
+        "source_versions": [provenance.get(doc, "") for doc in selected[:len(formatted_docs)]],
         "uncertain_evidence": uncertain,
         "status": "Finished document search.",
         "plan": state["plan"] + ["Context Retrieved"]
     }
 
 
-def search_and_rank(query, state, progress, on_score=None):
+def search_and_rank(query, state, progress, on_score=None, group=None, provenance=None):
     with logfire.span("Search and rank"):
         raw_results = search_enterprise_knowledge(query, limit=settings.CANDIDATES, progress=progress,
                                                   workspace=state.get("workspace"),
-                                                  versions=state.get("visible_versions"))
+                                                  versions=list(group) if group else state.get("visible_versions"))
         if settings.LOCAL_RAG:
             with logfire.span("Retrieval guardrails", candidates=len(raw_results)) as check:
                 safe = passages(raw_results)
@@ -60,7 +72,13 @@ def search_and_rank(query, state, progress, on_score=None):
             progress("No matching chunks found")
         logfire.info(f"Retrieved {len(raw_results)} candidates from Vector DB")
         
-        doc_contents = [f"{doc['source']}\n{doc['content']}" for doc in raw_results]
+        doc_contents = []
+        for doc in raw_results:
+            prefix = f"Publication window: {group[doc['version_id']]}\n" if group else ""
+            entry = f"{doc['source']}\n{prefix}{doc['content']}"
+            if provenance is not None:
+                provenance.setdefault(entry, doc.get("version_id", ""))
+            doc_contents.append(entry)
         
         if settings.HYBRID:
             mode = settings.RERANK_MODE

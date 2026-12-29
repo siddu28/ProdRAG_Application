@@ -54,6 +54,31 @@ def review_uploads(files):
                 process_documents([file], "separate")
 
 
+def validity_editor(row):
+    with st.expander("Effective dates"):
+        with st.form("validity-" + row["version_id"]):
+            left, right = st.columns(2)
+            start = left.date_input("First valid day", value=row.get("effective_from"),
+                                    min_value="1900-01-01", max_value="2099-12-31")
+            end = right.date_input("First invalid day", value=row.get("effective_until"),
+                                   min_value="1900-01-01", max_value="2099-12-31")
+            st.caption("Dates use midnight UTC. Leave the start blank to use publication time and the end blank for no expiry.")
+            if st.form_submit_button("Save dates"):
+                if start and end and start >= end:
+                    st.error("End date must follow the start date.")
+                    return
+                try:
+                    response = requests.put(f"{base_url}/documents/versions/{row['version_id']}/validity",
+                        headers=headers(), timeout=20, json={
+                            "effective_from": start.isoformat() if start else None,
+                            "effective_until": end.isoformat() if end else None})
+                    if response.ok:
+                        st.rerun()
+                    st.error("Could not save the dates. Refresh and check the selected version.")
+                except requests.RequestException:
+                    st.error("Could not reach the document service.")
+
+
 def document_versions(rows):
     names = {r["document_id"]: r["filename"] for r in rows if not r["shared"]}
     selected = st.selectbox("Document", list(names), format_func=names.get)
@@ -66,6 +91,21 @@ def document_versions(rows):
             with details:
                 st.markdown(f"**Version {number}** · {status.title()}")
                 st.caption(f"{row['source']} · {row['chunks']} chunks")
+                st.caption(f"From {row.get('effective_from') or 'publication'} · Until {row.get('effective_until') or 'no expiry'}")
+            validity_editor(row)
+            primary = row.get("source_authority") == "primary"
+            st.caption("Priority · " + ("Primary" if primary else "Reference"))
+            if st.button("Use as reference" if primary else "Mark primary", key="authority-" + row["version_id"],
+                         help="A primary version can settle a conflict with a private reference. Ties stay unresolved."):
+                try:
+                    response = requests.put(f"{base_url}/documents/versions/{row['version_id']}/authority",
+                                            headers=headers(), json={"priority": "reference" if primary else "primary"},
+                                            timeout=15)
+                    if response.ok:
+                        st.rerun()
+                    st.error("Could not update priority.")
+                except requests.RequestException:
+                    st.error("Refresh to check the version priority.")
             if status not in ("pending", "superseded"):
                 continue
             action = "Publish" if status == "pending" else "Restore"
@@ -88,10 +128,14 @@ def inventory(rows):
         ("Active documents", len(active)),
         ("Active chunks", sum(r["chunks"] for r in active)),
         ("Pending revisions", sum(r["status"] == "pending" for r in rows)),
-        ("Historical versions", sum(r["status"] == "superseded" for r in rows)),
+        ("Historical versions", sum(r["status"] in ("superseded", "expired") for r in rows)),
     ]
     for column, (label, value) in zip(st.columns(4), metrics):
         column.metric(label, f"{value:,}", border=True)
+    scheduled = sum(r["status"] == "scheduled" for r in rows)
+    expired = sum(r["status"] == "expired" for r in rows)
+    if scheduled or expired:
+        st.caption(f"Scheduled versions · {scheduled}   |   Expired versions · {expired}")
     if not active:
         st.info("No active documents in this view.")
         return
@@ -131,7 +175,7 @@ visible = [r for r in rows if view == all_docs or r["shared"] == (view == shared
 inventory(visible)
 if view == mine and visible and "document_id" in visible[0]:
     st.subheader("Manage document versions")
-    st.caption("Publishing or restoring switches search to the selected version.")
+    st.caption("Set dates before publishing a revision. A future start keeps the previous version available until the switch, unless it expires first.")
     document_versions(visible)
 st.divider()
 st.caption("Groq receives questions and relevant passages. Logfire records processing stages and file metadata.")

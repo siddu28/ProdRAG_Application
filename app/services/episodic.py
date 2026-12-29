@@ -11,7 +11,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.gateway import get_langchain_llm
 from app.guardrails import frameworks
-from app.services import automatic_memory as rules, chat_memory, database
+from app.services import automatic_memory as rules, chat_memory, database, freshness
+from app.config import settings
 from app.tracing import invoke
 
 _pool = None
@@ -95,32 +96,44 @@ def enabled(db, user, thread, lock=False):
 
 
 def context(user, thread, message):
+    """Return safe turns and their document snapshot, or None when extraction should skip."""
     with database.pool.connection() as db:
         if not enabled(db, user, thread):
-            return []
-        rows = db.execute("""SELECT id, role, content, metadata->>'status' AS status FROM messages
+            return None
+        rows = db.execute("""SELECT id, role, content, metadata->>'status' AS status,
+                             metadata->>'source_snapshot' AS snapshot,
+                             metadata->'sources' <> '[]'::jsonb AS documented FROM messages
                              WHERE conversation_id=%s AND id<=%s ORDER BY id DESC LIMIT 5""",
                           (thread, message)).fetchall()
+        stamp = None
+        if settings.TOKEN_INDEX and any(r.get("documented") for r in rows):
+            stamp, _ = freshness.snapshot(db, user)
     if not rows or rows[0]["id"] != message or rows[0]["role"] != "user":
-        return []
+        return None
     turns = []
+    source = None
     for row in rows:
+        if row["status"] in {"Source conflict", "Saved experiences"} or (
+                stamp and row.get("documented") and row.get("snapshot") != stamp):
+            break
         if row["status"] in {"Insufficient evidence", "Account memory", "Assistant guidance", "Conversation history"}:
             break
         content = " ".join(row["content"].split())
         if row["role"] == "assistant":
+            if row.get("documented"):
+                source = stamp
             # Keep the recommendation, omitting fenced code and unrelated examples.
             content = content.split(chr(96) * 3)[0].replace(chr(96), "").replace("**", "")
             content = re.split(r"\bfor example\b|https?://", content, flags=re.I)[0][:650]
         if not content or rules.SKIP.search(content):
-            return []
+            return None
         turns.append({"role": row["role"], "content": content[:1600]})
     turns.reverse()
     if not rules.event_type(turns[-1]["content"]):
-        return []
+        return None
     if len(turns) == 1 and len(turns[0]["content"].split()) < 4:
-        return []
-    return turns if frameworks.safe_contexts([t["content"] for t in turns]) else []
+        return None
+    return (turns, source) if frameworks.safe_contexts([t["content"] for t in turns]) else None
 
 
 def duplicate(episode, previous):
@@ -139,10 +152,11 @@ def duplicate(episode, previous):
 def review(user, thread, message):
     try:
         with logfire.span("Review episodic memory", message_id=message) as span:
-            turns = context(user, thread, message)
-            if not turns:
+            evidence = context(user, thread, message)
+            if not evidence:
                 span.set_attribute("decision", "skipped")
                 return
+            turns, source = evidence
             raw = invoke(get_langchain_llm("episode"), [
                 ("system", PROMPT), ("human", json.dumps(turns, ensure_ascii=False))], "episode")
             episode = parse(raw, turns)
@@ -158,9 +172,9 @@ def review(user, thread, message):
                     span.set_attribute("decision", "duplicate")
                     return
                 item = chat_memory.save(db, user, "episode", episode.display(), thread, automatic=True)
-                db.execute("""UPDATE user_memories SET episode_data=%s WHERE id=%s AND user_id=%s
+                db.execute("""UPDATE user_memories SET episode_data=%s,source_snapshot=%s WHERE id=%s AND user_id=%s
                               AND automatic AND episode_data IS NULL""",
-                           (Jsonb({**episode.model_dump(), "message_id": message}), item, user))
+                           (Jsonb({**episode.model_dump(), "message_id": message}), source, item, user))
                 span.set_attribute("decision", "saved")
     except Exception as exc:
         logfire.warning("Episode extraction unavailable", reason=type(exc).__name__)

@@ -157,4 +157,62 @@ $env:LOCAL_RAG = 'true'
 
 The migration labels existing baseline points in place, checks them and marks the previously searchable baselines active. Rerunning skips already published rows. New shared sources added through CLI ingestion also require the seed, hash and publication steps. Re-ingesting a published shared file cannot replace its contents through the regular CLI.
 
-**Scope.** Active means selected for current search. It does not certify factual freshness or set effective dates. Historical date queries, conflict resolution and revalidation of claims in chat memory are later phases. An in-flight question can finish using the snapshot it started with.
+An in-flight question can finish using the snapshot it started with.
+
+## Phase 4 · Date-aware retrieval
+
+### Setting dates
+
+Open **Documents → My Documents → Manage document versions**. Select a file and expand **Effective dates** on a version. The first valid day is inclusive and the first invalid day is exclusive. Both boundaries use midnight UTC. Blank start uses the recorded publication time. Blank end means no explicit expiry. Enter the dates before publishing a pending revision. You can also correct dates on your own published versions. These changes affect historical answers immediately.
+
+For example, give v1 a start of 2025-01-01, then publish v2 with a start of 2026-01-01 and an end of 2027-01-01. A question about 2025 uses v1. A question about 2026 uses v2. At the start of 2027 neither version qualifies for current search. To introduce a scheduled v3, save its future start and publish it. The previous version remains searchable until the switch or its own expiry, whichever comes first. Publishing a pending version requires the same verification as Phase 3.
+
+### What the database records
+
+The API startup migration adds document_publications with one event per activation. The initial import uses the last recorded publication timestamp for each previously published version. Earlier restores that were never logged cannot be reconstructed. Restoring a version now adds an event and preserves earlier periods. The document_versions status still tracks the publication pointer used to serialize writes. The API computes searchable, scheduled and expired states at request time. No timer, background worker or vector rewrite is needed.
+
+The first interval begins at the owner-entered start or activation time. A restore begins no earlier than the restore event. Later activations cut off earlier intervals at their start, so an expired revision cannot silently expose an older version. Backdating a version before another version's first day can remove the latter's entire interval. Pending, failed, archived and foreign private versions are ineligible. Publication history is evidence of availability only. The system does not infer legal or factual validity from a file's contents.
+
+### How to test
+
+| Question | Selection |
+|---|---|
+| What is our current leave policy? | Versions valid at query time |
+| What was the leave policy as of 2025-06-01? | Versions overlapping that UTC day |
+| What was the leave policy in 2025? | Versions overlapping that calendar year |
+| What was the previous leave policy? | Most recently ended interval for each document |
+| Compare the previous and current leave policies. | Documents represented on both sides |
+| Compare the leave policy in 2025 and 2026. | Two date ranges, searched independently |
+| Compare leave policy v1 and v2. | Published local sequence numbers, independent of filename suffixes |
+
+Use a four-digit year or ISO date. The deterministic English parser also recognizes yesterday, tomorrow, last year and next year. It does not resolve arbitrary natural-language ranges. When a year or day covers multiple revisions, retrieval searches the revisions separately and interleaves their results before packing. Requests exceeding four search groups require a narrower period. Historical questions bypass answer caching. For current questions, the eligible ID snapshot participates in the cache key. No eligible interval means a fixed missing-evidence response. A historical request never intentionally retries against today's corpus.
+
+Both the dense and BM25 branches receive workspace and version filters. Temporal labels are added below the filename in retrieved excerpts for historical questions. The generator is instructed to cite the source and version and to require evidence for both sides.
+
+## Phase 5 — Conflicts and memory freshness
+
+After the date and access filters, the responder checks the screened passages that fit the answer context. It compares sentences about the query from different documents. It skips comparisons across distinct requested periods and disjoint publication windows. Two revisions of one document remain a timeline.
+
+* If two relevant statements have the same wording and unit but a different single quantity, the responder quotes them directly. No conflict judge is needed.
+* If wording differs, shared units, changed numbers and opposing policy language can trigger one Groq review of up to six pairs. The judge returns pair indices only. A failed or malformed review produces a warning. The app checks quotations through output guardrails before displaying them.
+* For one clear current conflict, a single primary version can take priority over a reference in the same library scope. Both quotes remain visible. Ties, cross-library disagreements and historical conflicts require confirmation. Marking a document primary is an owner preference for that version. It does not change publication dates, reactivate an expired document or promote future revisions.
+* Detection is limited to the retrieved context and English patterns. It can miss paraphrases and claims split across passages, or flag similar wording about different groups. It shows one example pair. Upload time alone never sets priority.
+
+### How stale answers are kept out of prompts
+
+The app fingerprints the eligible version IDs, document IDs, scope, effective dates and priorities. PostgreSQL stores this SHA-256 fingerprint in assistant message metadata, conversation summaries and document-derived episodes. Redis uses it in the cache partition. A change to even an unrelated eligible document can force a fresh search. This conservative choice avoids having to infer which other documents could change an answer. Historical requests bypass the cache. Detected conflict replies cannot be cached or saved as experiences.
+
+For a follow-up, the app keeps the original user question and replaces outdated document replies in the prompt. It rebuilds an outdated summary as needed. PostgreSQL filters eligible episode IDs before Qdrant similarity search. A confirmed fix that uses a document recommendation inherits its snapshot. Older manual question-and-answer episodes without provenance are treated as historical. Older automatic episodes without provenance cannot reliably be linked back to a document. Personal facts and independently reported experiences remain available. Explicit experience recall can still show historical answers with a warning. The original transcript stays intact.
+
+### Test in a separate account
+
+1. Upload HR.txt containing “Employees are entitled to take 15 days of annual leave.” Ask about annual leave and save the answer as an experience.
+2. Publish a revision with 25 days. Ask again in a new chat and in the original chat. Check for 25 days and the historical label in Manage memories.
+3. Upload Benefits.txt with the 15-day sentence as a separate active document. Ask again. Both quotations should appear with a conflict warning.
+4. In My Documents, mark the 25-day version primary. Ask again. The primary quote and filename appear as the answer. Open “Why the primary source was used” to inspect the reference. Mark both primary to test an unresolved tie.
+
+Logfire spans include `Check document memory freshness` and `Check source conflicts`. A cache hit skips retrieval and conflict analysis.
+
+## Phase 6 — Lifecycle evaluation
+
+The [evaluation report](../../evals/versioning/phase6.md) covers the isolated service run on 29 December 2026. All 36 lifecycle checks and eight answer scenarios passed. The detector flagged five of six contradictions and zero of six compatible pairs. It missed a disagreement between two exclusive weekdays. See the [six-phase interview guide](../../docs/Document-versioning-interview-guide.md) for the design decisions and worked examples.

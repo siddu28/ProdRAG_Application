@@ -38,4 +38,4 @@ class ChatMemoryTests(unittest.TestCase):
         self.assertIn("Earlier topic", context)
         self.assertIn("Hello", context)
         self.assertNotIn("very long", context)
-        self.assertEqual(db.execute.call_args.args[1], ("thread", 2, "Earlier topic"))
+        self.assertEqual(db.execute.call_args.args[1], ("thread", 2, "Earlier topic", None))

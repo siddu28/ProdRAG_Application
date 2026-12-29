@@ -17,11 +17,9 @@ def tags(document, version, number):
 
 
 def visible_versions(db, user):
-    rows = db.execute("""SELECT v.version_id FROM document_versions v
-        JOIN document_catalog c USING(document_id)
-        WHERE (c.owner_id IS NULL OR c.owner_id=%s) AND v.status='active'
-          AND NOT v.staged AND v.profile=%s ORDER BY v.version_id""", (user, settings.PROFILE))
-    return [str(row["version_id"]) for row in rows]
+    from app.services.retrieval.temporal import plan
+    _, groups = plan(db, user, "")
+    return sorted(groups[0]) if groups else []
 
 
 def collections():
@@ -98,6 +96,9 @@ def publish(db, user, version, current):
         return row["version_number"]
     if row["status"] not in ("pending", "superseded") or (row["status"] == "pending" and not row["staged"]):
         raise HTTPException(409, "Version is unavailable for publication.")
+    if row["effective_until"] and db.execute("SELECT %s <= clock_timestamp() AS expired",
+                                            (row["effective_until"],)).fetchone()["expired"]:
+        raise HTTPException(409, "This version has expired. Review its dates before publishing.")
     active = db.execute("""SELECT version_id FROM document_versions
         WHERE document_id=%s AND status='active' FOR UPDATE""", (row["document_id"],)).fetchone()
     if not active or active["version_id"] != current:

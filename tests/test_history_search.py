@@ -1,6 +1,6 @@
 import os
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 with patch.dict(os.environ, LOCAL_RAG="true"):
     from app.services import history_search as history
@@ -8,6 +8,31 @@ with patch.dict(os.environ, LOCAL_RAG="true"):
 
 
 class HistoryTests(unittest.TestCase):
+    def test_previous_question_routing(self):
+        self.assertEqual(classify("Your previous question in this chat was:"), "memory")
+        self.assertEqual(history.parse("My last question was?"), history.Request("", "previous_question"))
+        self.assertIsNone(history.parse("Your previous question in this chat was: How do I fix a pod?"))
+        for q in ("what's the previous question i asked?", "What’s my last question?",
+                  "what is the preivous questuion I asked", "What did I just ask you?",
+                  "Repeat my last question in this chat", "what did I ask last?"):
+            self.assertEqual(classify(q), "memory", q)
+            self.assertEqual(history.parse(q), history.Request("", "previous_question"), q)
+        for q in ("What was the previous annual leave policy?", "Explain the previous question in detail"):
+            self.assertIsNone(history.parse(q))
+
+    @patch.object(history, "rank", side_effect=AssertionError("No semantic ranking needed"))
+    def test_previous_question_is_local_and_skips_retries(self, rank):
+        db = Mock()
+        request = history.parse("What's the previous question I asked?")
+        db.execute.return_value.fetchone.side_effect = [
+            dict(id=6, content="Your previous question in this chat was:"),
+            dict(id=4, content="What was my last question?"),
+            dict(id=2, content="How many days of leave?"), None]
+        self.assertIn("How many days of leave?", history.recall(db, "user", "chat", request))
+        self.assertEqual(db.execute.call_args.args[1], ("user", "chat", 4, 4))
+        self.assertIn("couldn't find", history.recall(db, "user", "new", request))
+        rank.assert_not_called()
+
     def test_previous_discussion(self):
         for q in ("have we previously discussed regarding the fixing pod issue?",
                   "have discussed previously related to fixing the pod running issue?",

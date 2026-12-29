@@ -32,10 +32,29 @@ FILLER = re.compile(r"\b(?:previously|before|earlier|already|last time|so far|ti
 PAST_DISCUSSION = re.compile(
     r"\b(?:discussed|talked about|chatted about|mentioned|asked about|covered)\b", re.I)
 PAST_CONTEXT = re.compile(r"\b(?:previously|before|earlier|already|last time|in the past)\b", re.I)
+PREVIOUS_QUESTION = re.compile(
+    r"(?:please )?(?:(?:can|could|would) you )?(?:(?:tell|show) me |repeat |remind me (?:of )?)?"
+    r"(?:(?:what(?: is| was|['’]s) )?(?:my|the) (?:very )?(?:previous|preivous|last|most recent) "
+    r"(?:question|questuion|message|query|prompt)(?: (?:that )?i (?:asked|sent)(?: you)?)?"
+    r"|what did i (?:just ask(?: you)?|ask(?: you)? (?:last|previously|before(?: this)?|just now)))"
+    r"(?: in (?:this|the current) (?:chat|conversation))?", re.I)
+
+
+RECALL_FRAGMENT = re.compile(
+    r"(?:my|your|the) (?:previous|last|most recent) (?:question|message|query|prompt)"
+    r"(?: in (?:this|the current) (?:chat|conversation))? (?:was|is)", re.I)
+
+
+def asks_previous(question):
+    # A pasted answer heading alone is a retry. A heading followed by text is not.
+    q = " ".join(question.split()).strip(" .?!:")
+    return bool(PREVIOUS_QUESTION.fullmatch(q) or RECALL_FRAGMENT.fullmatch(q))
 
 
 def parse(question):
     q = " ".join(question.split()).strip(" .?!")
+    if asks_previous(q):
+        return Request("", "previous_question")
     if ASK_LAST.fullmatch(q):
         return Request("", "last")
     if len(q) > 320 or re.search(r"[?!;]|\b(?:and|then) (?:how|what|can|please|explain|show)\b", q, re.I):
@@ -113,8 +132,48 @@ def display(text):
     return re.sub(r"([\\\[\]*_\x60<>])", r"\\\1", " ".join(text.split()))
 
 
+def inferred_request(question):
+    """Extract topic and scope locally after semantic classification."""
+    marker = SCOPE.search(question)
+    where = marker[1].casefold() if marker else "all"
+    scope = "current" if where in {"current", "this"} else "all" if where == "all" else "other"
+    text = FILLER.sub(" ", SCOPE.sub(" ", question))
+    stop = set("a an the i we my our me you did do have had was were is it any in of on for "
+               "ever come up earlier already can could please show find list topics subjects what "
+               "questions messages chats discussions conversations discussed discussion talk talked "
+               "mention mentioned cover covered together before about previous past has been".split())
+    topic = " ".join(w for w in text.strip(" .?!").split() if w.casefold() not in stop)
+    return Request(topic, scope)
+
+
+def previous_question(db, user, thread):
+    # The current turn is recorded only after the answer is generated.
+    before = None
+    while True:
+        row = db.execute("""SELECT m.id,m.content,
+            (SELECT a.metadata->>'history_scope' FROM messages a
+             WHERE a.conversation_id=m.conversation_id AND a.id>m.id
+             ORDER BY a.id LIMIT 1) AS recall_scope FROM messages m
+            JOIN conversations c ON c.id=m.conversation_id
+            WHERE c.user_id=%s AND c.id=%s AND m.role='user'
+              AND (%s::bigint IS NULL OR m.id < %s)
+            ORDER BY m.id DESC LIMIT 1""", (user, thread, before, before)).fetchone()
+        if not row:
+            return "I couldn't find an earlier question in this chat."
+        before = row["id"]
+        text = row["content"]
+        # A retry should not repeat the recall request, even from before this route existed.
+        if row.get("recall_scope") == "previous_question" or asks_previous(text):
+            continue
+        if issue(text):
+            return "I couldn't safely display your previous question."
+        return "Your previous question in this chat was:\n\n" + display(text)
+
+
 def recall(db, user, thread, request):
     with logfire.span("Search PostgreSQL conversation history", scope=request.scope) as span:
+        if request.scope == "previous_question":
+            return previous_question(db, user, thread)
         rows = db.execute(SEARCH, dict(user=user, thread=thread, scope=request.scope,
                                        topic=request.topic)).fetchall()
         # Earlier versions routed some history checks to the document responder.

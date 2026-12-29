@@ -54,11 +54,18 @@ def compact(summary, older):
     return summary
 
 
-def rolling_history(db, thread):
-    previous = db.execute("SELECT summary,through_id FROM conversation_summaries WHERE conversation_id=%s",
-                          (thread,)).fetchone() or {"summary": "", "through_id": 0}
+def rolling_history(db, thread, snapshot=None):
+    previous = db.execute("""SELECT summary,through_id FROM conversation_summaries WHERE conversation_id=%s
+                          AND source_snapshot IS NOT DISTINCT FROM %s::text""",
+                          (thread, snapshot)).fetchone() or {"summary": "", "through_id": 0}
     rows = db.execute("""WITH history AS (
-                         SELECT id,role,content,metadata->>'status' AS status,
+                         SELECT id,role,metadata->>'status' AS status,
+                                CASE WHEN role='assistant' AND %s::text IS NOT NULL AND
+                                    ((metadata->'sources' <> '[]'::jsonb AND
+                                      metadata->>'source_snapshot' IS DISTINCT FROM %s::text)
+                                     OR metadata->>'status' IN ('Source conflict','Saved experiences')
+                                     OR content LIKE 'Matching saved experiences%%')
+                                THEN '[Old answer omitted. Retrieve fresh evidence.]' ELSE content END AS content,
                                 lead(metadata->>'status') OVER (ORDER BY id) AS next_status
                          FROM messages WHERE conversation_id=%s AND id>%s)
                        SELECT id,role,content FROM history
@@ -66,7 +73,7 @@ def rolling_history(db, thread):
                              IS DISTINCT FROM 'Blocked by guardrails.'
                          AND coalesce(CASE WHEN role='user' THEN next_status ELSE status END, '')
                              NOT IN ('Assistant guidance', 'Conversation history')
-                       ORDER BY id""", (thread, previous["through_id"])).fetchall()
+                       ORDER BY id""", (snapshot, snapshot, thread, previous["through_id"])).fetchall()
     lines = [f"{r['role']}: {clean_history(r['content'])}" for r in rows]
     total, cut = 0, len(rows)
     for line in reversed(lines):
@@ -83,15 +90,16 @@ def rolling_history(db, thread):
         older = "\n".join(lines[:cut])
         with logfire.span("Roll conversation summary", messages=cut):
             summary = clean_history(compact(summary, older))
-            db.execute("""INSERT INTO conversation_summaries(conversation_id,through_id,summary)
-                       VALUES(%s,%s,%s) ON CONFLICT(conversation_id) DO UPDATE SET
-                       through_id=excluded.through_id,summary=excluded.summary,updated_at=now()""",
-                       (thread, rows[cut-1]["id"], summary))
+            db.execute("""INSERT INTO conversation_summaries(conversation_id,through_id,summary,source_snapshot)
+                       VALUES(%s,%s,%s,%s) ON CONFLICT(conversation_id) DO UPDATE SET
+                       through_id=excluded.through_id,summary=excluded.summary,updated_at=now(),
+                       source_snapshot=excluded.source_snapshot""",
+                       (thread, rows[cut-1]["id"], summary, snapshot))
     return (f"Earlier chat summary: {summary}\n" if summary else "") + "\n".join(lines[cut:])
 
 
 def list_items(db, user):
-    return db.execute("""SELECT id,kind,body,source_thread,updated_at,automatic,episode_data FROM user_memories
+    return db.execute("""SELECT id,kind,body,source_thread,updated_at,automatic,episode_data,source_snapshot FROM user_memories
                       WHERE user_id=%s ORDER BY updated_at DESC""", (user,)).fetchall()
 
 
@@ -244,7 +252,7 @@ def context(items, user, question):
             with logfire.span("Recall account episodes"):
                 hits = client.query_points(
                     collection_name=EPISODES, query=embed_query(question), limit=2,
-                    query_filter=models.Filter(must=[models.FieldCondition(
+                    query_filter=models.Filter(must=[models.HasIdCondition(has_id=list(episodes)), models.FieldCondition(
                         key="owner", match=models.MatchValue(value=answer_cache.owner_key(user)))]),
                     score_threshold=0.70 if RECALL.search(question) else 0.78).points
                 selected = [episodes[str(hit.id)] for hit in hits if str(hit.id) in episodes]

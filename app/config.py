@@ -10,6 +10,8 @@ class Settings:
         load_dotenv("storage/services.env")
         os.environ.update(LOCAL_MODE="true", LANGSMITH_TRACING="false")
     CACHE_ENABLED = LOCAL_RAG and os.getenv("USE_SEMANTIC_CACHE", "true").lower() == "true"
+    SEMANTIC_ROUTING = LOCAL_RAG and os.getenv("SEMANTIC_ROUTING", "true").lower() == "true"
+    GROQ_INTENT_FALLBACK = LOCAL_RAG and os.getenv("GROQ_INTENT_FALLBACK", "false").lower() == "true"
     LOCAL_GROQ_MODEL = os.getenv("LOCAL_GROQ_MODEL", "openai/gpt-oss-20b")
     VECTOR_SIZE = 384 if LOCAL_RAG else 768
 

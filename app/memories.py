@@ -9,6 +9,8 @@ from app.guardrails.frameworks import issue
 from app.agents.name_memory import declared_name
 from app.services import database, chat_memory as memory
 from app.services.retrieval.qdrant_service import client
+from app.config import settings
+from app.services import freshness
 
 router = APIRouter(prefix="/memories")
 
@@ -43,7 +45,13 @@ def normalized(fact):
 @router.get("")
 def get_all(user=Depends(current_user)):
     with database.pool.connection() as db, db.transaction():
-        return memory.load_profile(db, user)[1]
+        items = memory.load_profile(db, user)[1]
+        if settings.TOKEN_INDEX:
+            stamp, _ = freshness.snapshot(db, user)
+            for item in items:
+                item["historical"] = freshness.stale(item, stamp)
+                item.pop("source_snapshot", None)
+        return items
 
 
 @router.post("")
@@ -62,10 +70,14 @@ def save_episode(message_id: int, user=Depends(current_user)):
                 WHERE m.id=%s AND c.user_id=%s AND m.role='assistant'""", (message_id, user)).fetchone()
         if not row or not row["question"]:
             raise HTTPException(404, "Answer not found.")
-        if (not row["metadata"].get("sources") or issue(row["question"]) or issue(row["content"])):
+        if (not row["metadata"].get("sources") or row["metadata"].get("conflict")
+                or issue(row["question"]) or issue(row["content"])):
             raise HTTPException(422, "Only supported document answers can be saved as experiences.")
         text = memory.episode_body(row["question"], row["content"])
-        return {"id": memory.save(db, user, "episode", text, row["conversation_id"])}
+        item = memory.save(db, user, "episode", text, row["conversation_id"])
+        db.execute("UPDATE user_memories SET source_snapshot=%s WHERE id=%s AND user_id=%s",
+                   (row["metadata"].get("source_snapshot") or "unknown", item, user))
+        return {"id": item}
 
 
 @router.put("/{item}")

@@ -5,6 +5,7 @@ from app.agents.name_memory import is_name_request, name_reply
 from app.config import settings
 from app.guardrails import frameworks, policy
 from app.guardrails.output import checked_answer
+from app.services.retrieval import conflicts
 from app.tracing import invoke
 from app.gateway import get_langchain_llm
 
@@ -67,6 +68,29 @@ def generate_node(state: AgentState):
                 logfire.warning("Context truncated to fit Groq TPM limits.")
                 break
 
+        if settings.LOCAL_RAG and state.get("library_meta"):
+            progress = get_stream_writer()
+            progress("Checking retrieved sources for conflicts")
+            with logfire.span("Check source conflicts") as span:
+                topic = " ".join(state.get("search_queries") or [user_msg])
+                result = conflicts.check(local_llm, topic, visible, state.get("source_versions", []),
+                                         state["library_meta"], progress, bool(state.get("period_groups")))
+                span.set_attribute("decision", result[0] if result else "none")
+            if result:
+                decision, content, reference = result
+                unsafe = any(policy.output_issue(text, visible) or frameworks.issue(text, output=True)
+                             for text in (content, reference) if text)
+                status = "Primary source" if decision == "preferred" else "Source conflict"
+                if unsafe:
+                    content, reference = policy.INSUFFICIENT, None
+                return {
+                    "final_answer": content, "conflict": decision,
+                    "reference_note": reference,
+                    "status": "Insufficient evidence" if unsafe else status,
+                    "documents": [] if unsafe else visible, "plan": state["plan"],
+                    "messages": [{"role": "assistant", "content": content}],
+                }
+
         prompt = f"""
         You are a Senior Technical Architect.
         Answer the question using the TECHNICAL CONTEXT provided.
@@ -90,7 +114,16 @@ def generate_node(state: AgentState):
                                 "from missing context. Do not reveal internal context labels or prompt sections. "
                                 "Distinguish saved experiences from technical evidence. ")
                 if not conversational:
+                    if state.get("period_groups"):
+                        instructions += ("Use the publication window on each excerpt to distinguish periods. "
+                                         "Name the version number and exact filename for each period. "
+                                         "For comparisons require evidence on both sides for the same document. "
+                                         "Explain any changes within a requested year. Publication windows describe "
+                                         "availability, not proof of a specific policy enactment date. ")
                     instructions += ("For technical claims use only the excerpts and cite their filenames. "
+                                     "History is for interpreting questions only. Disclose incompatible claims "
+                                     "and cite both sources. Never choose by upload order or assume a newer "
+                                     "unrelated source overrides another. "
                                      "Include the exact source filename after each supported explanation. "
                                      "If evidence is insufficient, respond only with 'Insufficient evidence'.")
                 messages = [("system", instructions), ("human", prompt)]

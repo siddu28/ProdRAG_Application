@@ -1,8 +1,11 @@
 import hashlib
+from datetime import UTC, date, datetime, time
+from pydantic import BaseModel
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 from uuid import UUID
+from typing import Literal
 from app.accounts import current_user
 from app.config import settings
 from app.guardrails.frameworks import issue, Unavailable
@@ -34,17 +37,91 @@ def versions(user=Depends(current_user)):
 
 
 def document_inventory(db, user, profile):
+    from app.services.retrieval.temporal import select, timeline
+    now = datetime.now(UTC)
+    periods = timeline(db, user, profile)
+    current = {p.version for p in select(periods, "current", now)}
+    upcoming = {p.version for p in periods if p.start > now}
     rows = db.execute("""SELECT c.document_id,c.filename,c.owner_id IS NULL AS shared,
                     v.version_id,v.version_number,v.chunks,v.status,
+                    v.effective_from,v.effective_until,v.source_authority,
                     v.raw_key,active.version_id AS current_id
             FROM document_catalog c JOIN document_versions v USING(document_id)
             JOIN document_versions active ON active.document_id=c.document_id AND active.status='active'
             WHERE active.profile=%s AND NOT active.staged AND v.profile=active.profile
-              AND (c.owner_id=%s OR (c.owner_id IS NULL AND v.version_id=active.version_id))
+              AND (c.owner_id=%s OR c.owner_id IS NULL)
             ORDER BY c.filename,c.document_id,v.version_number DESC""", (profile, user)).fetchall()
+    result = []
     for row in rows:
+        key = str(row["version_id"])
+        if row["shared"] and key not in current:
+            continue
+        if key in current:
+            row["status"] = "active"
+        elif key in upcoming:
+            row["status"] = "scheduled"
+        elif row["status"] in ("active", "superseded") and row["effective_until"] and row["effective_until"] <= now:
+            row["status"] = "expired"
+        elif row["status"] == "active":
+            row["status"] = "unavailable"
+        for field in ("effective_from", "effective_until"):
+            if row[field]:
+                row[field] = row[field].astimezone(UTC).date()
         row["source"] = Path(row.pop("raw_key")).name
-    return rows
+        result.append(row)
+    return result
+
+
+class Validity(BaseModel):
+    effective_from: date | None
+    effective_until: date | None
+
+
+def set_validity(db, user, version, dates):
+    start, end = dates.effective_from, dates.effective_until
+    if start and end and start >= end:
+        raise HTTPException(422, "End date must be later than the start date.")
+    db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", ("upload:" + str(user),))
+    updated = db.execute("""UPDATE document_versions v SET effective_from=%s,effective_until=%s
+        FROM document_catalog c WHERE c.document_id=v.document_id AND c.owner_id=%s
+        AND v.version_id=%s AND v.profile=%s AND v.status IN ('active','superseded','pending')""",
+        (datetime.combine(start, time.min, UTC) if start else None,
+         datetime.combine(end, time.min, UTC) if end else None, user, version, settings.PROFILE))
+    if not updated.rowcount:
+        raise HTTPException(404, "Version not found.")
+
+
+@router.put("/documents/versions/{version}/validity")
+def validity(version: UUID, dates: Validity, user=Depends(current_user)):
+    if not settings.TOKEN_INDEX:
+        raise HTTPException(409, "Validity requires the local BGE profile.")
+    with database.pool.connection() as db, db.transaction():
+        set_validity(db, user, version, dates)
+    answer_cache.invalidate(user)
+    return {"updated": True}
+
+
+class Authority(BaseModel):
+    priority: Literal["primary", "reference"]
+
+
+def set_authority(db, user, version, priority):
+    updated = db.execute("""UPDATE document_versions v SET source_authority=%s
+        FROM document_catalog c WHERE c.document_id=v.document_id AND c.owner_id=%s
+        AND v.version_id=%s AND v.profile=%s AND v.status IN ('active','superseded','pending')""",
+        (priority, user, version, settings.PROFILE))
+    if not updated.rowcount:
+        raise HTTPException(404, "Version not found.")
+
+
+@router.put("/documents/versions/{version}/authority")
+def authority(version: UUID, value: Authority, user=Depends(current_user)):
+    if not settings.TOKEN_INDEX:
+        raise HTTPException(409, "Priority requires the local BGE profile.")
+    with database.pool.connection() as db, db.transaction():
+        set_authority(db, user, version, value.priority)
+    answer_cache.invalidate(user)
+    return {"updated": True}
 
 
 @router.post("/documents/versions/{version}/publish")

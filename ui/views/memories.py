@@ -30,6 +30,8 @@ for item in memories:
     with st.container(border=True):
         st.caption(item["kind"].title() + (" · Automatically saved" if item["automatic"] else ""))
         if item["kind"] == "episode":
+            if item.get("historical"):
+                st.caption("Historical answer · excluded from current document answers. Ask again for fresh evidence.")
             st.text(item["body"])
         else:
             value = st.text_area("Saved text", item["body"], key="value-" + key,
