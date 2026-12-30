@@ -6,7 +6,33 @@ from workspace_api import api, base_url, headers
 state = st.session_state
 
 
+LABELS = {"private": "Private", "everyone": "Everyone", "selected": "Selected users"}
+admin = state.get("is_admin", False)
+upload_access = {"visibility": "private", "recipients": []}
+users = {}
+
+
+def audience_editor(key, row):
+    scope = st.radio("Document visibility", list(LABELS), format_func=LABELS.get,
+                     index=list(LABELS).index(row["visibility"]), key="scope-" + key, horizontal=True)
+    selected = []
+    if scope == "selected":
+        selected = st.multiselect("Share with", list(users), format_func=users.get,
+                                  default=[uid for uid in row["recipients"] if uid in users],
+                                  key="people-" + key)
+        if not selected:
+            st.caption("Select at least one recipient.")
+    return {"visibility": scope, "recipients": selected}
+
+
+def invalid(access):
+    return access["visibility"] == "selected" and not access["recipients"]
+
+
 def process_documents(files, choice=None):
+    if invalid(upload_access):
+        st.error("Select at least one recipient.")
+        return
     reviews = state.setdefault("upload_reviews", {})
     for file in files:
         if file.size > 10 * 1024 * 1024:
@@ -15,7 +41,7 @@ def process_documents(files, choice=None):
         with st.spinner(f"Checking {file.name}..."):
             try:
                 r = requests.post(f"{base_url}/documents", headers=headers(),
-                                  params={"choice": choice},
+                                  params={"choice": choice}, data=upload_access,
                                   files={"file": (file.name, file.getvalue())}, timeout=300)
                 data = r.json()
                 reviews.pop(file.file_id, None)
@@ -29,7 +55,7 @@ def process_documents(files, choice=None):
                         st.success(f"Saved v{data['version']} of {name} for review. Search still uses the indexed version.")
                     else:
                         state.files[name] = data["chunks"]
-                        st.success(f"Indexed {name}.")
+                        st.success(f"Indexed {name}. Visibility is {LABELS[upload_access['visibility']]}.")
                 elif r.status_code == 409 and isinstance(data.get("detail"), dict):
                     reviews[file.file_id] = data["detail"]["matches"]
                 else:
@@ -82,6 +108,14 @@ def validity_editor(row):
 def document_versions(rows):
     names = {r["document_id"]: r["filename"] for r in rows if not r["shared"]}
     selected = st.selectbox("Document", list(names), format_func=names.get)
+    if admin and selected:
+        current = next(r for r in rows if r["document_id"] == selected)
+        with st.expander("Manage access / " + LABELS[current["visibility"]]):
+            access = audience_editor(selected, current)
+            st.caption("Access covers all published versions, including history and future revisions. Removing access stops new searches. Previous chat messages remain.")
+            if st.button("Save access", key="save-" + selected, disabled=invalid(access)):
+                api(f"/documents/{selected}/sharing", "put", access)
+                st.rerun()
     for row in rows:
         if row["shared"] or row["document_id"] != selected:
             continue
@@ -142,7 +176,7 @@ def inventory(rows):
     st.subheader("Available for search")
     st.dataframe([{
         "Document": r["source"],
-        "Library": "Shared" if r["shared"] else "Private",
+        "Access": LABELS.get(r.get("visibility"), "Shared" if r["shared"] else "Private"),
         "Version": f"v{r['version_number']}" if "version_number" in r else "—",
         "Chunks": r["chunks"],
     } for r in active], hide_index=True, width="stretch",
@@ -154,15 +188,22 @@ all_docs, shared, mine = "All Documents", "Shared Knowledge Base", "My Documents
 view = st.segmented_control("Library", [all_docs, shared, mine], default=all_docs,
                             label_visibility="collapsed", width="stretch") or all_docs
 if view == mine:
-    st.caption("Your uploads are private to your account and available across your chats.")
+    if admin:
+        users = {u["id"]: u["username"] for u in api("/documents/recipients")}
+        st.caption("Manage your uploads here. Other users see shared files in Shared Knowledge Base.")
+    else:
+        st.caption("Your uploads are private to your account and available across your chats.")
     with st.container(border=True):
         files = st.file_uploader("Upload documents", type=["pdf", "txt", "md", "csv", "html", "htm", "docx", "pptx"],
                                  accept_multiple_files=True, key=f"files-{state.username}")
-        if st.button("Process Documents", type="primary", disabled=not files):
+        if admin:
+            upload_access = audience_editor("upload", upload_access)
+            st.caption("Visibility applies to new documents. Revisions and duplicates keep existing access.")
+        if st.button("Process Documents", type="primary", disabled=not files or invalid(upload_access)):
             process_documents(files)
         review_uploads(files)
 elif view == shared:
-    st.caption("These documents are available to everyone. Only administrators can change them.")
+    st.caption("Includes the common library and documents shared with you. Manage your own uploads in My Documents.")
 else:
     st.caption("Search uses shared documents and your private uploads. Open My Documents to upload or manage versions.")
 
@@ -171,7 +212,9 @@ if not rows and state.files:
     # The legacy retrieval profile provides file counts without version records.
     rows = [dict(source=name, shared=False, status="active", chunks=count)
             for name, count in state.files.items()]
-visible = [r for r in rows if view == all_docs or r["shared"] == (view == shared)]
+visible = [r for r in rows if view == all_docs
+           or (view == shared and (r["shared"] or r.get("visibility") in ("everyone", "selected")))
+           or (view == mine and not r["shared"])]
 inventory(visible)
 if view == mine and visible and "document_id" in visible[0]:
     st.subheader("Manage document versions")

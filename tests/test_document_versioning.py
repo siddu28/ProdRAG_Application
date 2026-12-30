@@ -160,6 +160,35 @@ class UploadTests(unittest.TestCase):
                         workspace=sha256(str(a).encode()).hexdigest()[:24], versions=visible_versions(db, a))
                     return [r["content"] for r in hits]
 
+                # Sharing one version must not expose the owner's workspace, drafts or recipient list.
+                from app.ingestion.uploads import Sharing, set_sharing, document_inventory, workspace_key
+                from app.services.freshness import snapshot
+                third = uuid4()
+                db.execute("INSERT INTO users(id) VALUES (%s)", (third,))
+                doc = db.execute("SELECT document_id FROM document_versions WHERE version_id=%s",
+                                 (v1,)).fetchone()["document_id"]
+                before, _ = snapshot(db, third)
+                with self.assertRaises(HTTPException) as denied:
+                    set_sharing(db, a, doc, Sharing(visibility="everyone"))
+                self.assertEqual(denied.exception.status_code, 403)
+                db.execute("UPDATE users SET is_admin=true WHERE id=%s", (a,))
+                set_sharing(db, a, doc, Sharing(visibility="selected", recipients=[third]))
+                after, meta = snapshot(db, third)
+                self.assertNotEqual(before, after)
+                self.assertEqual(list(meta), [str(v1)])
+                self.assertTrue(meta[str(v1)]["shared"])
+                self.assertNotIn(str(v1), visible_versions(db, b))
+                self.assertEqual(document_inventory(db, third, settings.PROFILE)[0]["recipients"], [])
+                hits = qdrant_service.search_enterprise_knowledge("annual leave", workspace=workspace_key(third),
+                        versions=visible_versions(db, third), shared_versions=list(meta))
+                self.assertEqual({hit["version_id"] for hit in hits}, {str(v1)})
+                set_sharing(db, a, doc, Sharing(visibility="everyone"))
+                self.assertIn(str(v1), visible_versions(db, b))
+                set_sharing(db, a, doc, Sharing(visibility="private"))
+                self.assertEqual(snapshot(db, third)[0], before)
+                self.assertNotIn(str(v1), visible_versions(db, b))
+                db.execute("UPDATE users SET is_admin=false WHERE id=%s", (a,))
+
                 def fail_second(collection, **kwargs):
                     if collection == settings.HYBRID_COLLECTION:
                         raise RuntimeError("second write failed")

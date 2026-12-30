@@ -11,7 +11,8 @@ client = QdrantClient(
     api_key=settings.QDRANT_API_KEY
 )
 
-def search_enterprise_knowledge(query: str, limit: int = 8, progress=None, workspace=None, versions=None):
+def search_enterprise_knowledge(query: str, limit: int = 8, progress=None, workspace=None, versions=None,
+                                shared_versions=()):
     """
     Performs a high-precision search in the enterprise knowledge base.
     Uses the modern query_points interface.
@@ -30,6 +31,10 @@ def search_enterprise_knowledge(query: str, limit: int = 8, progress=None, works
             visible = [models.IsEmptyCondition(is_empty=models.PayloadField(key="workspace"))]
             if workspace:
                 visible.append(models.FieldCondition(key="workspace", match=models.MatchValue(value=workspace)))
+            # Authorize individual published versions, never the publisher's whole workspace.
+            allowed = set(versions or ()).intersection(shared_versions) if settings.TOKEN_INDEX else set()
+            if allowed:
+                visible.append(models.FieldCondition(key="version_id", match=models.MatchAny(any=list(allowed))))
             filters = models.Filter(should=visible)
             if settings.TOKEN_INDEX:
                 if versions == []:
@@ -52,7 +57,7 @@ def search_enterprise_knowledge(query: str, limit: int = 8, progress=None, works
                 if settings.TOKEN_INDEX and versions is not None and res.payload.get("version_id") not in versions:
                     continue
                 owner = res.payload.get("workspace")
-                if owner and owner != workspace:
+                if owner and owner != workspace and res.payload.get("version_id") not in allowed:
                     continue
                 if str(res.payload.get("source_type", "")).startswith("uploads/") and not owner:
                     continue

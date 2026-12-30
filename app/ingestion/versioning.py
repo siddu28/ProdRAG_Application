@@ -186,5 +186,5 @@ def classify_upload(db, user, name, digest, path, workspace, choice):
         db.execute("UPDATE document_versions SET status='active',published_at=now() WHERE version_id=%s",
                    (version_id,))
     return dict(action="revision" if previous else "new", name=previous["filename"] if previous else name,
-                chunks=len(chunks), version=number, staged=bool(previous))
+                chunks=len(chunks), version=number, staged=bool(previous), document_id=document)
 

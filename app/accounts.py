@@ -18,8 +18,12 @@ bearer = HTTPBearer(auto_error=False)
 dummy = hasher.hash(secrets.token_urlsafe(32))
 
 
-class Credentials(BaseModel):
+class LoginCredentials(BaseModel):
     username: str = Field(pattern=r"^[a-zA-Z0-9_.-]{3,48}$")
+    password: SecretStr = Field(min_length=1, max_length=256)
+
+
+class Credentials(LoginCredentials):
     password: SecretStr = Field(min_length=12, max_length=256)
 
 
@@ -93,7 +97,7 @@ def register(data: Credentials):
 
 
 @router.post("/auth/login")
-def login(data: Credentials):
+def login(data: LoginCredentials):
     with database.pool.connection() as db:
         user = db.execute("SELECT id,username,password_hash FROM users WHERE username=%s",
                           (data.username.lower(),)).fetchone()
@@ -129,7 +133,7 @@ def conversations(user=Depends(current_user)):
                            (user,)).fetchall()
         files = db.execute("SELECT filename,chunks FROM documents WHERE user_id=%s ORDER BY filename",
                            (user,)).fetchall()
-        account = db.execute("""SELECT username,auto_memory,
+        account = db.execute("""SELECT username,auto_memory,is_admin,
                              (SELECT count(*) FROM sessions WHERE user_id=users.id AND expires_at>now())
                              AS active_session_count FROM users WHERE id=%s""", (user,)).fetchone()
         return {"chats": chats, "files": files, **account}

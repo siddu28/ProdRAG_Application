@@ -31,9 +31,9 @@ class Period:
 def timeline(db, user, profile):
     rows = db.execute("""SELECT c.document_id,v.version_id,v.version_number,v.effective_from,
                  v.effective_until,p.activated_at
-        FROM document_catalog c JOIN document_versions v USING(document_id)
+        FROM accessible_documents(%s) c JOIN document_versions v USING(document_id)
         JOIN document_publications p USING(version_id)
-        WHERE (c.owner_id IS NULL OR c.owner_id=%s) AND v.profile=%s AND NOT v.staged
+        WHERE v.profile=%s AND NOT v.staged
           AND v.status IN ('active','superseded','expired')
         ORDER BY c.document_id,p.event_id""", (user, profile))
     return periods(rows)

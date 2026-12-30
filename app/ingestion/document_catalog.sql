@@ -10,6 +10,27 @@ CREATE TABLE IF NOT EXISTS document_catalog (
     UNIQUE NULLS NOT DISTINCT (owner_id, source_group, filename)
 );
 
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin boolean NOT NULL DEFAULT false;
+ALTER TABLE document_catalog ADD COLUMN IF NOT EXISTS visibility text NOT NULL DEFAULT 'private'
+    CHECK (visibility IN ('private','everyone','selected'));
+CREATE TABLE IF NOT EXISTS document_recipients (
+    document_id uuid REFERENCES document_catalog ON DELETE CASCADE,
+    user_id uuid REFERENCES users ON DELETE CASCADE,
+    PRIMARY KEY (document_id,user_id)
+);
+CREATE INDEX IF NOT EXISTS recipient_documents ON document_recipients(user_id,document_id);
+
+-- Every reader uses the same permission check, including historical queries.
+CREATE OR REPLACE FUNCTION accessible_documents(viewer uuid)
+RETURNS SETOF document_catalog LANGUAGE sql STABLE AS $$
+    SELECT c.* FROM document_catalog c
+    WHERE c.owner_id IS NULL OR c.owner_id=viewer OR (
+        EXISTS (SELECT FROM users u WHERE u.id=c.owner_id AND u.is_admin)
+        AND (c.visibility='everyone' OR (c.visibility='selected' AND EXISTS (
+            SELECT FROM document_recipients r WHERE r.document_id=c.document_id AND r.user_id=viewer)))
+    )
+$$;
+
 CREATE TABLE IF NOT EXISTS document_versions (
     version_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     document_id uuid NOT NULL REFERENCES document_catalog ON DELETE CASCADE,

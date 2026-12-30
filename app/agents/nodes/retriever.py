@@ -58,7 +58,9 @@ def retrieve_node(state: AgentState):
 
 def search_and_rank(query, state, progress, on_score=None, group=None, provenance=None):
     with logfire.span("Search and rank"):
+        shared = [vid for vid, meta in state.get("library_meta", {}).items() if meta["shared"]]
         raw_results = search_enterprise_knowledge(query, limit=settings.CANDIDATES, progress=progress,
+                                                  **({"shared_versions": shared} if shared else {}),
                                                   workspace=state.get("workspace"),
                                                   versions=list(group) if group else state.get("visible_versions"))
         if settings.LOCAL_RAG:

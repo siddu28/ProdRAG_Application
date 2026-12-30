@@ -5,14 +5,14 @@ from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 from uuid import UUID
-from typing import Literal
+from typing import Annotated, Literal
 from app.accounts import current_user
 from app.config import settings
 from app.guardrails.frameworks import issue, Unavailable
 from app.services import database
 from zipfile import ZipFile
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, Form
 import logfire
 
 from app.ingestion.processor import process_file
@@ -42,15 +42,17 @@ def document_inventory(db, user, profile):
     periods = timeline(db, user, profile)
     current = {p.version for p in select(periods, "current", now)}
     upcoming = {p.version for p in periods if p.start > now}
-    rows = db.execute("""SELECT c.document_id,c.filename,c.owner_id IS NULL AS shared,
+    rows = db.execute("""SELECT c.document_id,c.filename,c.owner_id IS DISTINCT FROM %s AS shared,
+                    CASE WHEN c.owner_id IS NULL THEN 'everyone' ELSE c.visibility END AS visibility,
+                    ARRAY(SELECT r.user_id FROM document_recipients r
+                          WHERE r.document_id=c.document_id AND c.owner_id=%s) AS recipients,
                     v.version_id,v.version_number,v.chunks,v.status,
                     v.effective_from,v.effective_until,v.source_authority,
                     v.raw_key,active.version_id AS current_id
-            FROM document_catalog c JOIN document_versions v USING(document_id)
+            FROM accessible_documents(%s) c JOIN document_versions v USING(document_id)
             JOIN document_versions active ON active.document_id=c.document_id AND active.status='active'
             WHERE active.profile=%s AND NOT active.staged AND v.profile=active.profile
-              AND (c.owner_id=%s OR c.owner_id IS NULL)
-            ORDER BY c.filename,c.document_id,v.version_number DESC""", (profile, user)).fetchall()
+            ORDER BY c.filename,c.document_id,v.version_number DESC""", (user, user, user, profile)).fetchall()
     result = []
     for row in rows:
         key = str(row["version_id"])
@@ -141,8 +143,65 @@ def publish_version(version: UUID, current: UUID, user=Depends(current_user)):
     return {"version": number, "status": "active"}
 
 
+Audience = Literal["private", "everyone", "selected"]
+
+
+class Sharing(BaseModel):
+    visibility: Audience
+    recipients: list[UUID] = []
+
+
+def require_admin(db, user):
+    if not db.execute("SELECT 1 FROM users WHERE id=%s AND is_admin", (user,)).fetchone():
+        raise HTTPException(403, "Administrator access required.")
+    if not settings.TOKEN_INDEX:
+        raise HTTPException(409, "Sharing requires the local BGE profile.")
+
+
+@router.get("/documents/recipients")
+def recipients(user=Depends(current_user)):
+    with database.pool.connection() as db:
+        require_admin(db, user)
+        return db.execute("SELECT id,username FROM users WHERE id<>%s ORDER BY username", (user,)).fetchall()
+
+
+def validate_sharing(db, user, audience):
+    require_admin(db, user)
+    ids = set(audience.recipients)
+    if (audience.visibility == "selected") != bool(ids) or user in ids:
+        raise HTTPException(422, "Choose other users only for selected access.")
+    if ids and db.execute("SELECT count(*) AS n FROM users WHERE id=ANY(%s::uuid[])",
+                          (list(ids),)).fetchone()["n"] != len(ids):
+        raise HTTPException(422, "Refresh and select existing users.")
+
+
+def set_sharing(db, user, document, audience):
+    validate_sharing(db, user, audience)
+    updated = db.execute("""UPDATE document_catalog SET visibility=%s
+                          WHERE document_id=%s AND owner_id=%s""", (audience.visibility, document, user))
+    if not updated.rowcount:
+        raise HTTPException(404, "Document not found.")
+    db.execute("DELETE FROM document_recipients WHERE document_id=%s", (document,))
+    if audience.recipients:
+        db.execute("""INSERT INTO document_recipients(document_id,user_id)
+                      SELECT %s,unnest(%s::uuid[])""", (document, list(set(audience.recipients))))
+
+
+@router.put("/documents/{document}/sharing")
+def sharing(document: UUID, audience: Sharing, user=Depends(current_user)):
+    with database.pool.connection() as db, db.transaction():
+        set_sharing(db, user, document, audience)
+    return {"updated": True}
+
+
 @router.post("/documents")
-def upload(file: UploadFile, user=Depends(current_user), choice: str | None = None):
+def upload(file: UploadFile, user=Depends(current_user), choice: str | None = None,
+           visibility: Annotated[Audience, Form()] = "private",
+           recipients: Annotated[list[UUID] | None, Form()] = None):
+    audience = Sharing(visibility=visibility, recipients=recipients or [])
+    if visibility != "private" or recipients:
+        with database.pool.connection() as db:
+            validate_sharing(db, user, audience)
     name = file.filename or ""
     ext = Path(name).suffix.lower()
     if (not name or len(name) > 110 or issue(name) or re.search(r'[<>:"/\\|?*\x00-\x1f]', name)
@@ -173,6 +232,9 @@ def upload(file: UploadFile, user=Depends(current_user), choice: str | None = No
                 if settings.TOKEN_INDEX:
                     with database.pool.connection() as db, db.transaction():
                         result = classify_upload(db, user, name, digest, path, workspace, choice)
+                        # Revisions inherit access. A duplicate must never publish an existing file.
+                        if result["action"] == "new" and visibility != "private":
+                            set_sharing(db, user, result["document_id"], audience)
                     if result["action"] == "new":
                         answer_cache.invalidate(user)
                     logfire.info("Upload classified", action=result["action"], version=result["version"])

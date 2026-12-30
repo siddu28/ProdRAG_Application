@@ -79,6 +79,7 @@ if local:
         st.stop()
     library = api("/conversations")
     state.username = library["username"]
+    state.is_admin = library.get("is_admin", False)
     titles = {c["id"]: c["title"] for c in library["chats"]}
     state.files = {d["filename"]: d["chunks"] for d in library.get("files", [])}
     state.auto_memory = library["auto_memory"]
@@ -98,7 +99,7 @@ else:
 state.titles = titles
 if local:
     with st.sidebar:
-        with st.expander(state.username, icon=":material/account_circle:"):
+        with st.expander(state.username + (" · Administrator" if state.is_admin else ""), icon=":material/account_circle:"):
             if library.get("active_session_count", 1) > 1:
                 st.caption(f"{library['active_session_count']} active sessions")
                 if st.button("Sign out other sessions", width="stretch"):

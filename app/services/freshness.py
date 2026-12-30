@@ -9,11 +9,11 @@ def snapshot(db, user, groups=None):
     if groups is None:
         _, groups = temporal.plan(db, user, "")
     ids = sorted({vid for group in groups for vid in group})
-    rows = db.execute("""SELECT v.version_id,c.document_id,c.owner_id IS NULL AS shared,
+    rows = db.execute("""SELECT v.version_id,c.document_id,c.owner_id IS DISTINCT FROM %s AS shared,
                          v.source_authority,v.effective_from,v.effective_until
-                         FROM document_versions v JOIN document_catalog c USING(document_id)
-                         WHERE v.version_id=ANY(%s::uuid[]) AND (c.owner_id=%s OR c.owner_id IS NULL)
-                         AND NOT v.staged ORDER BY v.version_id""", (ids, user))
+                         FROM document_versions v JOIN accessible_documents(%s) c USING(document_id)
+                         WHERE v.version_id=ANY(%s::uuid[])
+                         AND NOT v.staged ORDER BY v.version_id""", (user, user, ids))
     meta = {str(r["version_id"]): dict(document=str(r["document_id"]), shared=r["shared"],
             authority=r["source_authority"], start=str(r["effective_from"]), end=str(r["effective_until"]))
             for r in rows}
