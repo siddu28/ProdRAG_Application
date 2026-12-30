@@ -1,6 +1,6 @@
 import hashlib
 from datetime import UTC, date, datetime, time
-from pydantic import BaseModel
+from pydantic import AwareDatetime, BaseModel
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
@@ -33,6 +33,7 @@ def versions(user=Depends(current_user)):
     if not settings.TOKEN_INDEX:
         return []
     with database.pool.connection() as db:
+        database.require_permission(db, user, "documents.read")
         return document_inventory(db, user, settings.PROFILE)
 
 
@@ -46,19 +47,32 @@ def document_inventory(db, user, profile):
                     CASE WHEN c.owner_id IS NULL THEN 'everyone' ELSE c.visibility END AS visibility,
                     ARRAY(SELECT r.user_id FROM document_recipients r
                           WHERE r.document_id=c.document_id AND c.owner_id=%s) AS recipients,
+                    ARRAY(SELECT d.department_id FROM document_departments d
+                          WHERE d.document_id=c.document_id AND c.owner_id=%s) AS departments,
+                    c.access_from,c.access_until, v.staged,
+                    review.id AS review_id,review.state AS review_state,
+                    review.note AS review_note,review.reviewer_id,
+                    CASE WHEN c.access_until <= statement_timestamp() THEN 'expired'
+                         WHEN c.access_from > statement_timestamp() THEN 'scheduled'
+                         ELSE 'open' END AS access_status,
                     v.version_id,v.version_number,v.chunks,v.status,
                     v.effective_from,v.effective_until,v.source_authority,
                     v.raw_key,active.version_id AS current_id
             FROM accessible_documents(%s) c JOIN document_versions v USING(document_id)
             JOIN document_versions active ON active.document_id=c.document_id AND active.status='active'
+            LEFT JOIN LATERAL (SELECT id,state,note,reviewer_id FROM document_reviews
+                 WHERE version_id=v.version_id AND c.owner_id=%s
+                 ORDER BY submitted_at DESC LIMIT 1) review ON true
             WHERE active.profile=%s AND NOT active.staged AND v.profile=active.profile
-            ORDER BY c.filename,c.document_id,v.version_number DESC""", (user, user, user, profile)).fetchall()
+            ORDER BY c.filename,c.document_id,v.version_number DESC""", (user, user, user, user, user, profile)).fetchall()
     result = []
     for row in rows:
         key = str(row["version_id"])
         if row["shared"] and key not in current:
             continue
-        if key in current:
+        if row["review_state"] == "rejected":
+            row["status"] = "rejected"
+        elif key in current:
             row["status"] = "active"
         elif key in upcoming:
             row["status"] = "scheduled"
@@ -80,12 +94,14 @@ class Validity(BaseModel):
 
 
 def set_validity(db, user, version, dates):
+    database.require_permission(db, user, "documents.publish")
     start, end = dates.effective_from, dates.effective_until
     if start and end and start >= end:
         raise HTTPException(422, "End date must be later than the start date.")
     db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", ("upload:" + str(user),))
     updated = db.execute("""UPDATE document_versions v SET effective_from=%s,effective_until=%s
         FROM document_catalog c WHERE c.document_id=v.document_id AND c.owner_id=%s
+        AND NOT EXISTS (SELECT FROM document_reviews r WHERE r.version_id=v.version_id AND r.state='pending')
         AND v.version_id=%s AND v.profile=%s AND v.status IN ('active','superseded','pending')""",
         (datetime.combine(start, time.min, UTC) if start else None,
          datetime.combine(end, time.min, UTC) if end else None, user, version, settings.PROFILE))
@@ -108,8 +124,11 @@ class Authority(BaseModel):
 
 
 def set_authority(db, user, version, priority):
+    database.require_permission(db, user, "documents.publish")
+    db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", ("upload:" + str(user),))
     updated = db.execute("""UPDATE document_versions v SET source_authority=%s
         FROM document_catalog c WHERE c.document_id=v.document_id AND c.owner_id=%s
+        AND NOT EXISTS (SELECT FROM document_reviews r WHERE r.version_id=v.version_id AND r.state='pending')
         AND v.version_id=%s AND v.profile=%s AND v.status IN ('active','superseded','pending')""",
         (priority, user, version, settings.PROFILE))
     if not updated.rowcount:
@@ -133,6 +152,7 @@ def publish_version(version: UUID, current: UUID, user=Depends(current_user)):
         raise HTTPException(409, "Publication requires the local BGE profile.")
     try:
         with database.pool.connection() as db, db.transaction():
+            database.require_permission(db, user, "documents.publish")
             number = publish(db, user, version, current)
     except (HTTPException, Unavailable):
         raise
@@ -143,17 +163,19 @@ def publish_version(version: UUID, current: UUID, user=Depends(current_user)):
     return {"version": number, "status": "active"}
 
 
-Audience = Literal["private", "everyone", "selected"]
+Audience = Literal["private", "everyone", "selected", "departments"]
 
 
 class Sharing(BaseModel):
     visibility: Audience
     recipients: list[UUID] = []
+    departments: list[UUID] = []
+    access_from: AwareDatetime | None = None
+    access_until: AwareDatetime | None = None
 
 
-def require_admin(db, user):
-    if not db.execute("SELECT 1 FROM users WHERE id=%s AND is_admin", (user,)).fetchone():
-        raise HTTPException(403, "Administrator access required.")
+def require_sharing(db, user, permission="documents.share"):
+    database.require_permission(db, user, permission)
     if not settings.TOKEN_INDEX:
         raise HTTPException(409, "Sharing requires the local BGE profile.")
 
@@ -161,27 +183,65 @@ def require_admin(db, user):
 @router.get("/documents/recipients")
 def recipients(user=Depends(current_user)):
     with database.pool.connection() as db:
-        require_admin(db, user)
-        return db.execute("SELECT id,username FROM users WHERE id<>%s ORDER BY username", (user,)).fetchall()
+        require_sharing(db, user)
+        return db.execute("SELECT id,username FROM users WHERE is_active AND id<>%s ORDER BY username", (user,)).fetchall()
+
+
+@router.get("/documents/departments")
+def shareable_departments(user=Depends(current_user)):
+    with database.pool.connection() as db:
+        require_sharing(db, user, "departments.share")
+        return db.execute("""SELECT department_id AS id,name FROM shareable_departments
+                             WHERE user_id=%s ORDER BY name""", (user,)).fetchall()
 
 
 def validate_sharing(db, user, audience):
-    require_admin(db, user)
+    start, end = audience.access_from, audience.access_until
+    if start and end and start >= end:
+        raise HTTPException(422, "Access must end after it begins.")
+    if end and end <= datetime.now(UTC):
+        raise HTTPException(422, "Choose a future expiration time.")
+    if audience.visibility == "private" and (start or end):
+        raise HTTPException(422, "Private documents do not need sharing dates.")
+    if audience.visibility == "departments":
+        require_sharing(db, user, "departments.share")
+        groups = set(audience.departments)
+        if not groups or audience.recipients:
+            raise HTTPException(422, "Select one or more departments only.")
+        available = db.execute("""SELECT count(*) AS n FROM shareable_departments
+                                  WHERE user_id=%s AND department_id=ANY(%s::uuid[])""",
+                               (user, list(groups))).fetchone()["n"]
+        if available != len(groups):
+            raise HTTPException(403, "You cannot share with those departments.")
+        return
+    if audience.visibility == "private":
+        if audience.departments or audience.recipients:
+            raise HTTPException(422, "Private documents cannot have recipients.")
+        # A publisher can always withdraw their own document.
+        database.require_permission(db, user, "documents.upload")
+        return
+    require_sharing(db, user)
+    if audience.departments:
+        raise HTTPException(422, "Choose departments only for department access.")
     ids = set(audience.recipients)
     if (audience.visibility == "selected") != bool(ids) or user in ids:
         raise HTTPException(422, "Choose other users only for selected access.")
-    if ids and db.execute("SELECT count(*) AS n FROM users WHERE id=ANY(%s::uuid[])",
+    if ids and db.execute("SELECT count(*) AS n FROM users WHERE is_active AND id=ANY(%s::uuid[])",
                           (list(ids),)).fetchone()["n"] != len(ids):
         raise HTTPException(422, "Refresh and select existing users.")
 
 
 def set_sharing(db, user, document, audience):
     validate_sharing(db, user, audience)
-    updated = db.execute("""UPDATE document_catalog SET visibility=%s
-                          WHERE document_id=%s AND owner_id=%s""", (audience.visibility, document, user))
+    updated = db.execute("""UPDATE document_catalog SET visibility=%s,access_from=%s,access_until=%s
+                          WHERE document_id=%s AND owner_id=%s""", (audience.visibility, audience.access_from, audience.access_until, document, user))
     if not updated.rowcount:
         raise HTTPException(404, "Document not found.")
     db.execute("DELETE FROM document_recipients WHERE document_id=%s", (document,))
+    db.execute("DELETE FROM document_departments WHERE document_id=%s", (document,))
+    if audience.departments:
+        db.execute("""INSERT INTO document_departments(document_id,department_id)
+                      SELECT %s,unnest(%s::uuid[])""", (document, list(set(audience.departments))))
     if audience.recipients:
         db.execute("""INSERT INTO document_recipients(document_id,user_id)
                       SELECT %s,unnest(%s::uuid[])""", (document, list(set(audience.recipients))))
@@ -197,10 +257,15 @@ def sharing(document: UUID, audience: Sharing, user=Depends(current_user)):
 @router.post("/documents")
 def upload(file: UploadFile, user=Depends(current_user), choice: str | None = None,
            visibility: Annotated[Audience, Form()] = "private",
-           recipients: Annotated[list[UUID] | None, Form()] = None):
-    audience = Sharing(visibility=visibility, recipients=recipients or [])
-    if visibility != "private" or recipients:
-        with database.pool.connection() as db:
+           recipients: Annotated[list[UUID] | None, Form()] = None,
+           departments: Annotated[list[UUID] | None, Form()] = None,
+           access_from: Annotated[AwareDatetime | None, Form()] = None,
+           access_until: Annotated[AwareDatetime | None, Form()] = None):
+    audience = Sharing(visibility=visibility, recipients=recipients or [], departments=departments or [],
+                       access_from=access_from, access_until=access_until)
+    with database.pool.connection() as db:
+        database.require_permission(db, user, "documents.upload")
+        if visibility != "private" or recipients or departments or access_from or access_until:
             validate_sharing(db, user, audience)
     name = file.filename or ""
     ext = Path(name).suffix.lower()

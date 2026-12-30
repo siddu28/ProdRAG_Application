@@ -158,6 +158,7 @@ def classify_upload(db, user, name, digest, path, workspace, choice):
     previous = next((row for row in rows if str(row["version_id"]) == target), None)
     version_id = uuid4()
     if previous:
+        database.require_permission(db, user, "documents.revise")
         folder = f"uploads/{workspace}/{version_id}"
         key = f"{folder}/{name}"
         raw = Path("storage/staged/raw") / key

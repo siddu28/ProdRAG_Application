@@ -173,7 +173,8 @@ memories = api("/memories") if local and any(m.get("suggestion") for m in messag
 for message in messages:
     render_message(message)
 
-if prompt := st.chat_input("Ask about your documentation..."):
+can_ask = not local or {"chat.ask", "documents.read"} <= state.permissions
+if prompt := st.chat_input("Ask about your documentation...", disabled=not can_ask):
     if local and state.thread == "new":
         state.thread = api("/conversations", "post")["id"]
         st.query_params["chat"] = state.thread

@@ -23,6 +23,8 @@ if settings.LOCAL_RAG:
     from app.guardrails.local import guard
     from app.ingestion.uploads import router, workspace_key
     from app.accounts import current_user, router as accounts
+    from app.administration import router as administration
+    from app.ingestion.reviews import router as reviews
     from app.services import database
     from app.services import chat_memory, automatic_memory, history_search, episodic, freshness
     from app.memories import router as memories
@@ -50,6 +52,8 @@ if settings.LOCAL_RAG:
 
     app.include_router(router)
     app.include_router(accounts)
+    app.include_router(administration)
+    app.include_router(reviews)
     app.include_router(memories)
 
 
@@ -93,6 +97,8 @@ def authorized_thread(request: QueryRequest, user=Depends(current_user)):
         except ValueError:
             raise HTTPException(422, "Create a conversation first.") from None
         with database.pool.connection() as db:
+            database.require_permission(db, user, "chat.ask")
+            database.require_permission(db, user, "documents.read")
             database.owned(db, user, thread)
         request.thread_id = str(thread)
     return user

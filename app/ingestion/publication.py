@@ -92,6 +92,9 @@ def publish(db, user, version, current):
         AND v.profile=%s FOR UPDATE""", (user, version, settings.PROFILE)).fetchone()
     if not row:
         raise HTTPException(404, "Version not found.")
+    if row["staged"] and db.execute("""SELECT FROM document_reviews WHERE version_id=%s
+                                     AND state IN ('pending','rejected')""", (version,)).fetchone() is not None:
+        raise HTTPException(409, "This revision cannot be published directly.")
     if row["status"] == "active":
         return row["version_number"]
     if row["status"] not in ("pending", "superseded") or (row["status"] == "pending" and not row["staged"]):

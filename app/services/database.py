@@ -27,6 +27,8 @@ CREATE TABLE IF NOT EXISTS sessions (
     token_hash text PRIMARY KEY, user_id uuid REFERENCES users ON DELETE CASCADE NOT NULL,
     expires_at timestamptz NOT NULL
 );
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS session_id uuid NOT NULL DEFAULT gen_random_uuid();
+CREATE UNIQUE INDEX IF NOT EXISTS sessions_public_id ON sessions(session_id);
 CREATE TABLE IF NOT EXISTS conversations (
     id uuid PRIMARY KEY, user_id uuid REFERENCES users ON DELETE CASCADE NOT NULL,
     title text NOT NULL DEFAULT 'New chat', created_at timestamptz NOT NULL DEFAULT now(),
@@ -89,6 +91,13 @@ SELECT u.id AS user_id, u.username, count(s.user_id) AS active_session_count,
 FROM users u LEFT JOIN sessions s ON s.user_id=u.id AND s.expires_at>now()
 GROUP BY u.id;
 """
+
+
+def require_permission(db, user, permission):
+    granted = db.execute("""SELECT 1 FROM user_permissions
+                            WHERE user_id=%s AND permission=%s""", (user, permission)).fetchone()
+    if not granted:
+        raise HTTPException(403, "Your role does not allow this action.")
 
 
 def start():

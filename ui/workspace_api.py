@@ -17,11 +17,15 @@ def headers():
 
 def api(path, method="get", data=None):
     try:
-        r = requests.request(method, base_url + path, headers=headers(), json=data, timeout=40)
+        r = requests.request(method, base_url + path, headers=headers(), json=data, timeout=300 if path.endswith("/decision") else 40)
         if r.status_code == 401:
             st.session_state.clear()
             st.session_state.checked_cookie = True
             st.rerun()
+        if path.startswith(("/admin/", "/reviews", "/documents/")) and r.status_code in (403, 404, 409, 422, 503):
+            detail = r.json().get("detail")
+            st.error(detail if isinstance(detail, str) else "Invalid settings. Refresh and try again.")
+            st.stop()
         if r.status_code == 422:
             st.error("Check your memory entry. Use a plain name or up to 500 characters of text.")
             st.stop()

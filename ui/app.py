@@ -66,9 +66,6 @@ if local:
         st.Page("views/memories.py", title="Memories", icon=":material/psychology:", url_path="memories"),
         st.Page("views/evaluation.py", title="Evaluation", icon=":material/monitoring:", url_path="evaluation"),
     ])
-page = st.navigation(pages, position="hidden")
-if page.url_path == "evaluation":
-    st.set_page_config(page_title="Evaluation · Enterprise RAG", layout="wide")
 
 if local:
     if not state.get("checked_cookie"):
@@ -79,7 +76,9 @@ if local:
         st.stop()
     library = api("/conversations")
     state.username = library["username"]
-    state.is_admin = library.get("is_admin", False)
+    state.role_name = library.get("role_name", "member")
+    state.departments = library.get("departments", [])
+    state.permissions = set(library.get("permissions", []))
     titles = {c["id"]: c["title"] for c in library["chats"]}
     state.files = {d["filename"]: d["chunks"] for d in library.get("files", [])}
     state.auto_memory = library["auto_memory"]
@@ -96,10 +95,19 @@ else:
     titles = {k: v[0]["content"] if v else "New chat" for k, v in reversed(state.chats.items())}
 
 
+if local and "users.manage" in state.permissions:
+    pages.append(st.Page("views/administration.py", title="Administration",
+                         icon=":material/admin_panel_settings:", url_path="administration"))
+page = st.navigation(pages, position="hidden")
+if page.url_path in ("evaluation", "administration"):
+    st.set_page_config(page_title=page.title + " | Enterprise RAG", layout="wide")
+
 state.titles = titles
 if local:
     with st.sidebar:
-        with st.expander(state.username + (" · Administrator" if state.is_admin else ""), icon=":material/account_circle:"):
+        with st.expander(state.username + " · " + state.role_name.title(), icon=":material/account_circle:"):
+            if state.departments:
+                st.caption("Departments: " + ", ".join(state.departments))
             if library.get("active_session_count", 1) > 1:
                 st.caption(f"{library['active_session_count']} active sessions")
                 if st.button("Sign out other sessions", width="stretch"):

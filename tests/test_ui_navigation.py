@@ -48,6 +48,8 @@ class NavigationTests(unittest.TestCase):
     def test_pages_keep_selected_chat(self):
         responses = {
             "/conversations": dict(username="test", auto_memory=True, active_session_count=2,
+                                   role_name="member", permissions=["chat.ask", "documents.read", "documents.upload",
+                                                                  "documents.revise", "documents.publish"],
                                    chats=[dict(id=str(i), title=f"Chat {i}") for i in range(12)]),
             "/conversations/7": [dict(role="user", content="Selected chat")],
             "/documents/versions": [
@@ -125,3 +127,112 @@ class NavigationTests(unittest.TestCase):
             self.assertEqual(app.query_params["chat"], "7")
             self.assertTrue(app.chat_input)
 
+
+    def test_administration(self):
+        app = self.app
+        app.session_state.checked_cookie = True
+        app.session_state.token = "fake"
+        rows = [dict(id=uid, username=uid, role_name=role, session_count=0, is_active=True,
+                     created_at="2026-01-01") for uid, role in [("boss", "admin"), ("sam", "member")]]
+        roles = [dict(name=role, permissions=perms) for role, perms in
+                 [("admin", ["users.manage"]), ("member", ["documents.upload"]), ("viewer", ["chat.ask"])]]
+        responses = {
+            "/conversations": dict(username="boss", role_name="admin", auto_memory=True,
+                                   permissions=["users.manage"], chats=[]),
+            "/admin/users": dict(self_id="boss", accounts=rows, roles=roles),
+            "/admin/users/boss/sessions": [], "/admin/users/sam/sessions": [],
+        }
+        def respond(method, url, **kwargs):
+            r = Mock(status_code=200)
+            r.json.return_value = responses[url.removeprefix("http://test")]
+            return r
+        with patch("requests.request", side_effect=respond):
+            app.run()
+            self.assertEqual(len(app.sidebar.get("page_link")), 5)
+            app.switch_page("views/administration.py").run()
+            self.assertFalse(app.exception)
+            self.assertTrue(app.toggle[0].disabled)
+            app.selectbox[2].set_value("sam").run()
+            self.assertFalse(app.toggle[0].disabled)
+            app.selectbox[3].set_value("viewer").run()
+            self.assertFalse(app.exception)
+            self.assertTrue(next(b for b in app.button if b.label == "Save changes").disabled)
+            app.checkbox[0].check().run()
+            self.assertFalse(next(b for b in app.button if b.label == "Save changes").disabled)
+
+    def test_manager_department_picker(self):
+        app = self.app
+        app.session_state.checked_cookie = True
+        app.session_state.token = "fake"
+        responses = {
+            "/conversations": dict(username="hr_manager", role_name="manager", departments=["HR"],
+                                   permissions=["documents.read", "documents.upload", "departments.share"],
+                                   auto_memory=True, chats=[]),
+            "/documents/departments": [dict(id="hr", name="HR")],
+            "/documents/versions": [],
+        }
+        def respond(method, url, **kwargs):
+            r = Mock(status_code=200)
+            r.json.return_value = responses[url.removeprefix("http://test")]
+            return r
+        with patch("requests.request", side_effect=respond):
+            app.run()
+            app.switch_page("views/documents.py").run()
+            app.segmented_control[0].set_value("My Documents").run()
+            self.assertFalse(app.exception)
+            self.assertEqual(app.radio[0].options, ["Private", "Departments"])
+            app.radio[0].set_value("departments").run()
+            self.assertFalse(app.exception)
+            self.assertEqual(app.multiselect[0].options, ["HR"])
+            app.multiselect[0].set_value(["hr"]).run()
+            self.assertFalse(app.exception)
+
+    def test_review_assignment_and_decision(self):
+        app = self.app
+        app.session_state.checked_cookie = True
+        app.session_state.token = "fake"
+        draft = dict(filename="Handbook", source="Handbook_v2.txt", document_id="doc",
+                     shared=False, version_id="v2", current_id="v1", version_number=2,
+                     chunks=1, status="pending", staged=True)
+        responses = {
+            "/conversations": dict(username="member", role_name="member", auto_memory=True,
+                                   permissions=["documents.read", "documents.upload", "documents.revise"], chats=[]),
+            "/documents/versions": [draft],
+            "/reviews/reviewers": [dict(id="mgr", username="manager", role_name="manager")],
+            "/reviews": [dict(id="review", filename="Handbook", version_number=2, username="member",
+                              submitted_at="2026-01-01T00:00:00Z", visibility="private", source_authority=None,
+                              effective_from=None, effective_until=None)],
+            "/reviews/review/preview": {"chunks": ["Updated policy text"]},
+        }
+        def respond(method, url, **kwargs):
+            r = Mock(status_code=200)
+            path = url.removeprefix("http://test")
+            if path == "/reviews/submit/v2":
+                self.assertEqual(kwargs["json"], {"current":"v1", "reviewer_id":"mgr"})
+                draft.update(review_state="pending", reviewer_id="mgr", review_id="review")
+                r.json.return_value = {"id":"review"}
+            elif path == "/reviews/review/decision":
+                self.assertEqual(kwargs["json"]["action"], "approve")
+                responses["/reviews"] = []
+                r.json.return_value = {"state":"approved"}
+            else:
+                r.json.return_value = responses[path]
+            return r
+        with patch("requests.request", side_effect=respond):
+            app.run()
+            app.switch_page("views/documents.py").run()
+            app.segmented_control[0].set_value("My Documents").run()
+            self.assertFalse(app.exception)
+            app.selectbox[1].set_value("mgr").run()
+            app.button(key="send-v2").click().run()
+            self.assertFalse(app.exception)
+            self.assertTrue(app.button(key="withdraw-review"))
+            responses["/conversations"].update(username="manager", permissions=["documents.read", "documents.review"])
+            app.run()
+            app.segmented_control[0].set_value("Approvals").run()
+            self.assertFalse(app.exception)
+            self.assertEqual(app.text[0].value, "Updated policy text")
+            app.checkbox[0].check().run()
+            next(b for b in app.button if b.label == "Approve and publish").click().run()
+            self.assertFalse(app.exception)
+            self.assertTrue(app.success)

@@ -153,3 +153,135 @@ $env:LOCAL_RAG = 'true'
 ```
 
 The sample command upserts the true files, Intel 5-Level Paging revision 1.1 and A NUMA API for Linux into the active collection. It preserves unrelated points. The PDF loader reads embedded text only. Parsed chunks are in storage/processed.
+
+## Local document roles (RBAC phase 1)
+
+PostgreSQL assigns one role per account through `users.role_name`. New accounts get
+`member`. The first migration copies existing administrator status and retains
+`admin_before_rbac` only on upgraded databases as historical data. Changing that
+field has no effect. The API reports the current role and permissions in
+`GET /conversations`. Streamlit displays the role beside the username.
+
+| Role | Ask and read | Upload and stage revisions | Publish, restore, edit dates and priority | Share with everyone or selected users |
+| --- | --- | --- | --- | --- |
+| Viewer | Yes | No | No | No |
+| Editor | Yes | Yes | No | No |
+| Member | Yes | Yes | Yes | No |
+| Manager | Yes | Yes | Yes | No |
+| Admin | Yes | Yes | Yes | Yes |
+
+An initial private upload becomes searchable immediately. Publishing applies to
+revisions. Document changes remain owner-only. An administrator cannot edit
+another account's files. Removing a publisher's sharing permission hides their
+shares from recipients while that permission is absent. Restoring it restores
+the existing audience. Earlier chat messages remain available.
+
+Use this read-only PostgreSQL query to inspect effective permissions.
+
+```sql
+SELECT u.username, u.role_name, array_agg(p.permission ORDER BY p.permission) AS permissions
+FROM users u LEFT JOIN user_permissions p ON p.user_id = u.id
+GROUP BY u.id, u.username, u.role_name ORDER BY u.username;
+```
+
+The `roles`, `permissions` and `role_permissions` tables define grants. The
+`user_permissions` view resolves them on each request. Audit viewing remains reserved for a later phase.
+
+## Account administration (RBAC phase 2)
+
+Sign in with an account that has `users.manage` and open **Administration**.
+Search by username, filter by role, and select an account to inspect its
+permissions. Choose a role or change **Account active**, review the preview,
+confirm and select **Save changes**. Administrators cannot edit their own
+access. Two simultaneous changes to the same account can trigger a conflict.
+Refresh and review the latest account settings before retrying.
+
+- Changing a role or disabling an account ends its sessions and outstanding
+  browser tickets. A disabled user cannot sign in. Reactivation requires a
+  new sign-in. Existing chats, memories and documents are retained.
+- Disabling an account suspends its outgoing document shares. They become
+  visible again when the owner is active and has sharing permission. Inactive
+  users are excluded from the recipient picker. Saving a new recipient list
+  replaces previous recipients, including any disabled accounts.
+- Under **Active sessions**, use **Sign out** for one session or confirm
+  **End all sessions** for a user with multiple sessions. Manage your own
+  sessions from the sidebar. Session identifiers shown here are random IDs.
+- Session revocation blocks future authenticated requests. It does not clear
+  content already displayed in a browser or cancel work already running.
+
+The local API exposes `GET /admin/users`, `PUT /admin/users/{target}` and
+`GET` or `DELETE /admin/users/{target}/sessions`. Include the optional
+`session_id` query parameter on DELETE to end a single session.
+
+## Department access (RBAC phase 3)
+
+In **Administration**, expand **Departments** to create a department. Select an
+account and edit its department membership. Multiple memberships are supported.
+Confirm and save. Membership edits end existing sessions. Sign back in to use
+the new access. Users cannot edit their own membership.
+
+In **Documents > My Documents**, select **Departments** for a new file or open
+**Manage access** for a file you own. Administrators can select any department.
+Managers can select their own departments. A user in any selected department can
+read the document. Other existing visibility options still work. Published
+history and future versions inherit document access. An administrator does
+not automatically receive access to other users' department files.
+
+PostgreSQL stores departments, memberships and file grants in `departments`,
+`department_members` and `document_departments`. The `shareable_departments`
+view checks the publisher's current access. If a manager leaves a department,
+their outgoing shares to it stop working until the required access returns.
+The `accessible_documents` function resolves the reader's current access before
+version selection, dense and BM25 searches, and cache lookup. Removing access
+does not erase answers already saved in chat history.
+
+For a new local demo database, run `python -m app.create_department_demo` once
+after the local API migration. It prints initial passwords for newly created
+accounts and skips existing usernames. Use only for a local demo. Disable the
+accounts after testing. The sample files in `examples/department-sharing` are
+not automatically indexed.
+
+Try uploading Engineering.txt as engineering_manager with Engineering selected.
+Sign in as engineering_member and ask "What day is the Orchid architecture
+review?" The file says Tuesday. Check that finance_member cannot see the file
+in Shared Knowledge Base or retrieve it as a source. Use separate browser
+profiles when testing multiple accounts at once.
+
+## Temporary sharing and revision approval (RBAC phase 4)
+
+In **Documents > My Documents**, use **Manage access** or the upload form.
+Choose Everyone, Selected users or Departments. Set optional start and end
+times in IST (UTC+05:30). Blank fields mean immediate access and no expiry.
+The same window applies to the entire selected audience. PostgreSQL stores
+timezone-aware timestamps in document_catalog.access_from and access_until.
+The start is inclusive and the end exclusive. The owner retains access.
+
+Document effective dates still control which revision applies. The sharing
+window controls whether the reader can search any revision, including past
+ones. Eligibility is recalculated on the next request, before cache lookup
+and search. Ending access does not cancel an in-flight request or erase
+previous chat messages. Refresh an open Documents page to update its list.
+
+First uploads keep existing behavior. Editors need a reviewer for revisions.
+Owners with publishing permission may publish their own revisions directly
+or request a review. The reviewer gets access to the submitted draft only.
+Approval keeps the document's existing audience and effective dates.
+
+1. Sign in as hr_member and upload examples/approval/Juniper_v1.txt, then
+   Juniper_v2.txt separately. Select the existing document if prompted.
+2. Open the staged version, select Submit for approval, choose hr_manager
+   and send the request. Members can try this without changing roles.
+3. Sign in as hr_manager. Under Documents > Approvals inspect the text,
+   confirm review, and approve or reject. Rejection requires a note.
+4. As the author, ask "What day is the Juniper orientation workshop?"
+   The initial version says Tuesday. After approval it says Thursday.
+
+Managers must still share a department with the author. An administrator
+may review across departments. A reviewer cannot approve their own draft.
+Pending requests block direct publication and edits to priority or dates.
+The owner can withdraw and reassign if necessary. Rejected drafts cannot
+be published. Upload corrected content to create a new revision.
+If the active version changes, withdraw and resubmit against the new base.
+PostgreSQL stores decisions and notes in document_reviews. Approval reuses
+the existing publication checks and index verification. A failure rolls
+back the decision and keeps the previous version active.

@@ -34,7 +34,8 @@ def digest(token):
 def current_user(auth: HTTPAuthorizationCredentials | None = Depends(bearer)):
     if auth:
         with database.pool.connection() as db:
-            row = db.execute("""SELECT user_id FROM sessions WHERE token_hash=%s AND expires_at>now()""",
+            row = db.execute("""SELECT user_id FROM sessions JOIN users ON users.id=sessions.user_id
+                                WHERE token_hash=%s AND expires_at>now() AND users.is_active""",
                              (digest(auth.credentials),)).fetchone()
             if row:
                 return row["user_id"]
@@ -98,14 +99,14 @@ def register(data: Credentials):
 
 @router.post("/auth/login")
 def login(data: LoginCredentials):
-    with database.pool.connection() as db:
-        user = db.execute("SELECT id,username,password_hash FROM users WHERE username=%s",
+    with database.pool.connection() as db, db.transaction():
+        user = db.execute("SELECT id,username,password_hash,is_active FROM users WHERE username=%s FOR SHARE",
                           (data.username.lower(),)).fetchone()
         try:
             hasher.verify(user["password_hash"] if user else dummy, data.password.get_secret_value())
         except VerifyMismatchError:
             raise HTTPException(401, "Invalid username or password.") from None
-        if not user:
+        if not user or not user["is_active"]:
             raise HTTPException(401, "Invalid username or password.")
         return issue(db, user)
 
@@ -133,7 +134,12 @@ def conversations(user=Depends(current_user)):
                            (user,)).fetchall()
         files = db.execute("SELECT filename,chunks FROM documents WHERE user_id=%s ORDER BY filename",
                            (user,)).fetchall()
-        account = db.execute("""SELECT username,auto_memory,is_admin,
+        account = db.execute("""SELECT username,auto_memory,role_name,
+                             role_name='admin' AS is_admin,
+                             ARRAY(SELECT d.name FROM department_members m JOIN departments d ON d.id=m.department_id
+                                   WHERE m.user_id=users.id ORDER BY d.name) AS departments,
+                             ARRAY(SELECT permission FROM user_permissions
+                                   WHERE user_id=users.id ORDER BY permission) AS permissions,
                              (SELECT count(*) FROM sessions WHERE user_id=users.id AND expires_at>now())
                              AS active_session_count FROM users WHERE id=%s""", (user,)).fetchone()
         return {"chats": chats, "files": files, **account}

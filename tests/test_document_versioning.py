@@ -97,7 +97,7 @@ class UploadTests(unittest.TestCase):
             schema = "test_uploads_" + uuid4().hex
             db.execute(f"CREATE SCHEMA {schema}")
             db.execute(f"SET LOCAL search_path TO {schema}")
-            db.execute("CREATE TABLE users(id uuid PRIMARY KEY)")
+            db.execute("CREATE TABLE users(id uuid PRIMARY KEY,username text)")
             db.execute("INSERT INTO users VALUES (%s),(%s)", (a, b))
             db.execute("""CREATE TABLE documents(user_id uuid,filename text,chunks int,
                        revision uuid,updated_at timestamptz, PRIMARY KEY(user_id,filename))""")
@@ -171,7 +171,7 @@ class UploadTests(unittest.TestCase):
                 with self.assertRaises(HTTPException) as denied:
                     set_sharing(db, a, doc, Sharing(visibility="everyone"))
                 self.assertEqual(denied.exception.status_code, 403)
-                db.execute("UPDATE users SET is_admin=true WHERE id=%s", (a,))
+                db.execute("UPDATE users SET role_name='admin' WHERE id=%s", (a,))
                 set_sharing(db, a, doc, Sharing(visibility="selected", recipients=[third]))
                 after, meta = snapshot(db, third)
                 self.assertNotEqual(before, after)
@@ -182,12 +182,93 @@ class UploadTests(unittest.TestCase):
                 hits = qdrant_service.search_enterprise_knowledge("annual leave", workspace=workspace_key(third),
                         versions=visible_versions(db, third), shared_versions=list(meta))
                 self.assertEqual({hit["version_id"] for hit in hits}, {str(v1)})
+                from datetime import datetime, UTC, timedelta
+                future = datetime.now(UTC) + timedelta(days=2)
+                with self.assertRaises(HTTPException):
+                    set_sharing(db, a, doc, Sharing(visibility="everyone", access_until=future, access_from=future))
+                set_sharing(db, a, doc, Sharing(visibility="everyone", access_from=future))
+                self.assertNotIn(str(v1), visible_versions(db, b))
+                self.assertIn(str(v1), visible_versions(db, a))
+                set_sharing(db, a, doc, Sharing(visibility="everyone", access_until=future))
+                self.assertIn(str(v1), visible_versions(db, b))
+                db.execute("UPDATE document_catalog SET access_until=now() WHERE document_id=%s", (doc,))
+                self.assertEqual(snapshot(db, third)[0], before)
+                self.assertNotIn(str(v1), visible_versions(db, b))
+                self.assertIn(str(v1), visible_versions(db, a))
+                from app.services.retrieval.temporal import timeline
+                self.assertFalse(timeline(db, third, settings.PROFILE))
                 set_sharing(db, a, doc, Sharing(visibility="everyone"))
                 self.assertIn(str(v1), visible_versions(db, b))
                 set_sharing(db, a, doc, Sharing(visibility="private"))
                 self.assertEqual(snapshot(db, third)[0], before)
                 self.assertNotIn(str(v1), visible_versions(db, b))
-                db.execute("UPDATE users SET is_admin=false WHERE id=%s", (a,))
+                db.execute("UPDATE users SET role_name='member' WHERE id=%s", (a,))
+
+                # The same PostgreSQL scope drives inventory, cache snapshots and hybrid search.
+                hr, eng = uuid4(), uuid4()
+                db.execute("INSERT INTO departments(id,name) VALUES (%s,'HR'),(%s,'Engineering')", (hr, eng))
+                db.execute("UPDATE users SET role_name='manager' WHERE id=%s", (a,))
+                db.execute("INSERT INTO department_members VALUES (%s,%s),(%s,%s),(%s,%s)",
+                           (a, hr, third, hr, b, eng))
+                with self.assertRaises(HTTPException) as denied:
+                    set_sharing(db, a, doc, Sharing(visibility="departments", departments=[eng, hr]))
+                self.assertEqual(denied.exception.status_code, 403)
+                set_sharing(db, a, doc, Sharing(visibility="departments", departments=[hr]))
+                self.assertNotIn(str(v1), visible_versions(db, b))
+                self.assertEqual(document_inventory(db, third, settings.PROFILE)[0]["visibility"], "departments")
+                stamp, meta = snapshot(db, third)
+                self.assertNotEqual(stamp, before)
+                hits = qdrant_service.search_enterprise_knowledge("annual leave", workspace=workspace_key(third),
+                        versions=visible_versions(db, third), shared_versions=list(meta))
+                self.assertEqual({hit["version_id"] for hit in hits}, {str(v1)})
+                for uid in (third, a):
+                    db.execute("DELETE FROM department_members WHERE user_id=%s", (uid,))
+                    self.assertEqual(snapshot(db, third)[0], before)
+                    db.execute("INSERT INTO department_members VALUES (%s,%s)", (uid, hr))
+                db.execute("UPDATE users SET role_name='admin' WHERE id=%s", (a,))
+                set_sharing(db, a, doc, Sharing(visibility="departments", departments=[hr, eng]))
+                self.assertIn(str(v1), visible_versions(db, b))
+                self.assertIn(str(v1), visible_versions(db, third))
+                set_sharing(db, a, doc, Sharing(visibility="private"))
+                self.assertFalse(db.execute("SELECT 1 FROM document_departments").fetchone())
+                db.execute("UPDATE users SET role_name='member' WHERE id=%s", (a,))
+
+                from app.ingestion.reviews import Submission, Decision, submit, decide, preview, inbox
+                from app.services import database
+                from contextlib import nullcontext
+                db.execute("UPDATE users SET role_name='editor' WHERE id=%s", (a,))
+                db.execute("UPDATE users SET role_name='manager' WHERE id IN (%s,%s)", (third, b))
+                for reviewer in (a, b):
+                    with self.assertRaises(HTTPException):
+                        submit(db, a, v2, Submission(reviewer_id=reviewer, current=v1))
+                request = Submission(reviewer_id=third, current=v1)
+                withdrawn = submit(db, a, v2, request)["id"]
+                decide(db, a, withdrawn, Decision(action="withdraw"))
+                review = submit(db, a, v2, request)["id"]
+                with patch.object(database.pool, "connection", return_value=nullcontext(db)):
+                    self.assertEqual(inbox(third)[0]["id"], review)
+                    self.assertIn(changed, preview(review, third)["chunks"])
+                    with self.assertRaises(HTTPException):
+                        preview(review, b)
+                with self.assertRaises(HTTPException):
+                    publish(db, a, v2, v1)
+                approval = Decision(action="approve")
+                with self.assertRaises(HTTPException):
+                    decide(db, a, review, approval)
+                with self.assertRaises(HTTPException):
+                    decide(db, third, review, Decision(action="reject"))
+                db.execute("DELETE FROM department_members WHERE user_id=%s", (third,))
+                with self.assertRaises(HTTPException):
+                    decide(db, third, review, approval)
+                db.execute("INSERT INTO department_members VALUES (%s,%s)", (third, hr))
+                other = db.execute("""SELECT version_id FROM document_versions WHERE document_id=%s
+                                    AND version_number=3""", (doc,)).fetchone()["version_id"]
+                rejected = submit(db, a, other, request)["id"]
+                with patch("app.guardrails.frameworks.issue", return_value=None):
+                    decide(db, third, rejected, Decision(action="reject", note="Correct the number."))
+                with self.assertRaises(HTTPException):
+                    publish(db, a, other, v1)
+                self.assertIn(original, search())
 
                 def fail_second(collection, **kwargs):
                     if collection == settings.HYBRID_COLLECTION:
@@ -198,17 +279,20 @@ class UploadTests(unittest.TestCase):
                     publish(db, b, v2, v1)
                 with patch.object(client, "upsert", side_effect=fail_second):
                     with self.assertRaisesRegex(RuntimeError, "second write failed"), db.transaction():
-                        publish(db, a, v2, v1)
+                        decide(db, third, review, approval)
                 self.assertIn(original, search())
                 self.assertNotIn(changed, search())
                 with patch.object(client, "retrieve", return_value=[]):
                     with self.assertRaisesRegex(RuntimeError, "Missing version points"), db.transaction():
-                        publish(db, a, v2, v1)
+                        decide(db, third, review, approval)
                 self.assertNotIn(changed, search())
                 from app.services.freshness import snapshot
                 from app.ingestion.uploads import set_authority
                 before, _ = snapshot(db, a)
-                self.assertEqual(publish(db, a, v2, v1), 2)
+                self.assertEqual(decide(db, third, review, approval), (a, "approved"))
+                with self.assertRaises(HTTPException):
+                    decide(db, third, review, approval)
+                db.execute("UPDATE users SET role_name='member' WHERE id IN (%s,%s,%s)", (a,b,third))
                 self.assertEqual(publish(db, a, v2, v1), 2)
                 after, meta = snapshot(db, a)
                 self.assertNotEqual(before, after)

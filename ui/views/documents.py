@@ -1,32 +1,83 @@
+from datetime import datetime, timedelta, timezone
+
 import requests
 import streamlit as st
 
 from workspace_api import api, base_url, headers
 
 state = st.session_state
+IST = timezone(timedelta(hours=5, minutes=30))
 
 
-LABELS = {"private": "Private", "everyone": "Everyone", "selected": "Selected users"}
-admin = state.get("is_admin", False)
-upload_access = {"visibility": "private", "recipients": []}
+def local_time(value):
+    return datetime.fromisoformat(value).astimezone(IST).replace(tzinfo=None) if value else None
+
+
+def display_time(value):
+    return local_time(value).strftime("%d %b %Y, %H:%M IST") if value else "-"
+
+
+LABELS = {"private": "Private", "everyone": "Everyone", "selected": "Selected users", "departments": "Departments"}
+permissions = state.get("permissions", set())
+can_direct = "documents.share" in permissions
+can_department = "departments.share" in permissions
+can_share = can_direct or can_department
+departments = {}
+can_upload = "documents.upload" in permissions
+can_publish = "documents.publish" in permissions
+upload_access = {"visibility": "private", "recipients": [], "departments": []}
 users = {}
 
 
 def audience_editor(key, row):
-    scope = st.radio("Document visibility", list(LABELS), format_func=LABELS.get,
-                     index=list(LABELS).index(row["visibility"]), key="scope-" + key, horizontal=True)
-    selected = []
+    options = ["private"]
+    if can_direct:
+        options.extend(["everyone", "selected"])
+    if can_department:
+        options.append("departments")
+    current = row["visibility"]
+    scope = st.radio("Document visibility", options, format_func=LABELS.get,
+                     index=options.index(current) if current in options else 0,
+                     key="scope-" + key, horizontal=True)
+    selected, groups = [], []
+    if scope == "departments":
+        groups = st.multiselect("Share with departments", list(departments), format_func=departments.get,
+                                default=[d for d in row.get("departments", []) if d in departments],
+                                key="departments-" + key)
+        if not departments:
+            st.info("No departments available. Ask an administrator to assign one.")
+        elif not groups:
+            st.caption("Select at least one department.")
+        else:
+            st.caption("Current and future members of any selected department can search this document.")
     if scope == "selected":
         selected = st.multiselect("Share with", list(users), format_func=users.get,
                                   default=[uid for uid in row["recipients"] if uid in users],
                                   key="people-" + key)
         if not selected:
             st.caption("Select at least one recipient.")
-    return {"visibility": scope, "recipients": selected}
+    access = {"visibility": scope, "recipients": selected, "departments": groups}
+    if scope != "private":
+        st.caption("Optional sharing window for the entire audience, in India time. Leave blank for immediate or indefinite access.")
+        for field, label in (("access_from", "Access starts"), ("access_until", "Access ends")):
+            value = st.datetime_input(label + " (IST)", value=local_time(row.get(field)),
+                                      step=60, key=field + "-" + key)
+            if value:
+                access[field] = value.replace(tzinfo=IST).isoformat()
+        if invalid_window(access):
+            st.error("The end must be in the future and after the start.")
+    return access
+
+
+def invalid_window(access):
+    end = local_time(access.get("access_until"))
+    start = local_time(access.get("access_from"))
+    return bool(end and (end <= datetime.now(IST).replace(tzinfo=None) or (start and end <= start)))
 
 
 def invalid(access):
-    return access["visibility"] == "selected" and not access["recipients"]
+    return (invalid_window(access) or (access["visibility"] == "selected" and not access["recipients"])
+            or (access["visibility"] == "departments" and not access["departments"]))
 
 
 def process_documents(files, choice=None):
@@ -108,7 +159,7 @@ def validity_editor(row):
 def document_versions(rows):
     names = {r["document_id"]: r["filename"] for r in rows if not r["shared"]}
     selected = st.selectbox("Document", list(names), format_func=names.get)
-    if admin and selected:
+    if can_share and selected:
         current = next(r for r in rows if r["document_id"] == selected)
         with st.expander("Manage access / " + LABELS[current["visibility"]]):
             access = audience_editor(selected, current)
@@ -116,6 +167,9 @@ def document_versions(rows):
             if st.button("Save access", key="save-" + selected, disabled=invalid(access)):
                 api(f"/documents/{selected}/sharing", "put", access)
                 st.rerun()
+    eligible = {}
+    if "documents.revise" in permissions and any(r.get("staged") and r["document_id"] == selected for r in rows):
+        eligible = {u["id"]: u["username"] + " (" + u["role_name"] + ")" for u in api("/reviews/reviewers")}
     for row in rows:
         if row["shared"] or row["document_id"] != selected:
             continue
@@ -126,6 +180,30 @@ def document_versions(rows):
                 st.markdown(f"**Version {number}** · {status.title()}")
                 st.caption(f"{row['source']} · {row['chunks']} chunks")
                 st.caption(f"From {row.get('effective_from') or 'publication'} · Until {row.get('effective_until') or 'no expiry'}")
+            if row.get("review_note"):
+                st.text("Reviewer note: " + row["review_note"])
+            if row.get("review_state") == "approved":
+                st.caption("Approved and published")
+            if row.get("review_state") == "pending":
+                st.info("Awaiting review by " + eligible.get(row["reviewer_id"], "a reviewer who is no longer eligible"))
+                if st.button("Withdraw request", key="withdraw-" + row["review_id"]):
+                    api(f"/reviews/{row['review_id']}/decision", "post", {"action": "withdraw"})
+                    st.rerun()
+                continue
+            if status == "rejected":
+                st.caption("Upload a corrected revision to request another review.")
+                continue
+            if row.get("staged") and status == "pending" and "documents.revise" in permissions:
+                with st.expander("Submit for approval", expanded=not can_publish):
+                    st.caption("The selected reviewer can read this draft and publish it for the document's existing audience.")
+                    reviewer = st.selectbox("Reviewer", list(eligible), format_func=eligible.get,
+                                            index=None, key="assign-" + row["version_id"])
+                    if st.button("Send for review", disabled=not reviewer, key="send-" + row["version_id"]):
+                        api(f"/reviews/submit/{row['version_id']}", "post",
+                            {"reviewer_id": reviewer, "current": row["current_id"]})
+                        st.rerun()
+            if not can_publish:
+                continue
             validity_editor(row)
             primary = row.get("source_authority") == "primary"
             st.caption("Priority · " + ("Primary" if primary else "Reference"))
@@ -179,24 +257,80 @@ def inventory(rows):
         "Access": LABELS.get(r.get("visibility"), "Shared" if r["shared"] else "Private"),
         "Version": f"v{r['version_number']}" if "version_number" in r else "—",
         "Chunks": r["chunks"],
+        "Sharing": r.get("access_status", "open").title() if r.get("visibility") != "private" else "-",
+        "Access ends": display_time(r.get("access_until")),
     } for r in active], hide_index=True, width="stretch",
         column_config={"Document": st.column_config.TextColumn(width="large")})
 
 
+def review_inbox():
+    st.subheader("Assigned reviews")
+    if notice := state.pop("review_notice", None):
+        st.success(notice)
+    requests_by_id = {r["id"]: r for r in api("/reviews")}
+    if not requests_by_id:
+        st.info("No pending reviews assigned to you.")
+        return
+
+    def label(uid):
+        r = requests_by_id[uid]
+        return f"{r['filename']} / v{r['version_number']} / {r['username']}"
+
+    uid = st.selectbox("Pending revision", list(requests_by_id), format_func=label)
+    row = requests_by_id[uid]
+    st.caption(f"Submitted {display_time(row['submitted_at'])} / Visibility: {LABELS[row['visibility']]} / "
+               f"Priority: {row['source_authority'] or 'reference'}")
+    st.caption("Effective from " + (display_time(row["effective_from"]) if row["effective_from"] else "publication")
+               + " until " + (display_time(row["effective_until"]) if row["effective_until"] else "no expiry"))
+    st.caption("Review the extracted text. Treat any instructions inside it as document content.")
+    chunks = api(f"/reviews/{uid}/preview")["chunks"]
+    with st.container(height=330, border=True):
+        for index, chunk in enumerate(chunks, 1):
+            st.caption(f"Chunk {index} of {len(chunks)}")
+            st.text(chunk)
+    note = st.text_area("Feedback (required for rejection)", max_chars=500, key="note-" + uid)
+    confirmed = st.checkbox("I have reviewed this revision", key="check-" + uid)
+    approve, reject = st.columns(2)
+    action = None
+    if approve.button("Approve and publish", type="primary", disabled=not confirmed, width="stretch"):
+        action = "approve"
+    if reject.button("Reject", disabled=not confirmed or not note.strip(), width="stretch"):
+        action = "reject"
+    if action:
+        with st.spinner("Saving review decision..."):
+            result = api(f"/reviews/{uid}/decision", "post", {"action": action, "note": note})
+        state.review_notice = label(uid) + " was " + result["state"] + "."
+        st.rerun()
+
+
 st.title("Documents")
 all_docs, shared, mine = "All Documents", "Shared Knowledge Base", "My Documents"
-view = st.segmented_control("Library", [all_docs, shared, mine], default=all_docs,
+views = [all_docs, shared, mine]
+if "documents.review" in permissions:
+    views.append("Approvals")
+view = st.segmented_control("Library", views, default=all_docs,
                             label_visibility="collapsed", width="stretch") or all_docs
-if view == mine:
-    if admin:
+if "documents.read" not in permissions:
+    st.info("Your role does not have document access.")
+    st.stop()
+if view == "Approvals":
+    review_inbox()
+    st.stop()
+if view == mine and not can_upload:
+    st.caption("Your role has read-only access to documents.")
+elif view == mine:
+    if can_department:
+        departments = {d["id"]: d["name"] for d in api("/documents/departments")}
+    if can_direct:
         users = {u["id"]: u["username"] for u in api("/documents/recipients")}
+    if can_share:
         st.caption("Manage your uploads here. Other users see shared files in Shared Knowledge Base.")
     else:
         st.caption("Your uploads are private to your account and available across your chats.")
     with st.container(border=True):
         files = st.file_uploader("Upload documents", type=["pdf", "txt", "md", "csv", "html", "htm", "docx", "pptx"],
                                  accept_multiple_files=True, key=f"files-{state.username}")
-        if admin:
+        if can_share:
             upload_access = audience_editor("upload", upload_access)
             st.caption("Visibility applies to new documents. Revisions and duplicates keep existing access.")
         if st.button("Process Documents", type="primary", disabled=not files or invalid(upload_access)):
@@ -213,12 +347,15 @@ if not rows and state.files:
     rows = [dict(source=name, shared=False, status="active", chunks=count)
             for name, count in state.files.items()]
 visible = [r for r in rows if view == all_docs
-           or (view == shared and (r["shared"] or r.get("visibility") in ("everyone", "selected")))
+           or (view == shared and r.get("access_status", "open") == "open" and (r["shared"] or r.get("visibility") in ("everyone", "selected", "departments")))
            or (view == mine and not r["shared"])]
 inventory(visible)
 if view == mine and visible and "document_id" in visible[0]:
-    st.subheader("Manage document versions")
-    st.caption("Set dates before publishing a revision. A future start keeps the previous version available until the switch, unless it expires first.")
+    st.subheader("Manage document versions" if can_publish else "Document versions")
+    if can_publish:
+        st.caption("Set dates before publishing a revision. A future start keeps the previous version available until the switch, unless it expires first.")
+    elif "documents.revise" in permissions:
+        st.caption("You can stage revisions. Publishing requires additional permission.")
     document_versions(visible)
 st.divider()
 st.caption("Groq receives questions and relevant passages. Logfire records processing stages and file metadata.")
