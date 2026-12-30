@@ -14,7 +14,7 @@ st.caption("Automatically save clear introductions, preferences, work roles and 
            "Reported outcomes and decisions are reviewed in the background. "
            "Turning this off keeps existing memories and manual saving available.")
 st.caption("Saved across your chats. Forgetting an item removes it from account memory. "
-           "Original conversations keep their own history.")
+           "Document experiences are hidden when their evidence changes. Ask again for current information.")
 with st.form("add_memory", clear_on_submit=True):
     kind = st.selectbox("Type", ["name", "preference", "fact"])
     body = st.text_input("What should I remember?", max_chars=500)

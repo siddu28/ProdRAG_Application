@@ -90,7 +90,7 @@ def parse(raw, turns):
 
 def enabled(db, user, thread, lock=False):
     row = db.execute("""SELECT u.auto_memory FROM users u JOIN conversations c ON c.user_id=u.id
-                        WHERE u.id=%s AND c.id=%s""" + (" FOR UPDATE OF c,u" if lock else ""),
+                        WHERE u.id=%s AND c.id=%s AND u.is_active""" + (" FOR UPDATE OF c,u" if lock else ""),
                      (user, thread)).fetchone()
     return row and row["auto_memory"]
 
@@ -102,7 +102,7 @@ def context(user, thread, message):
             return None
         rows = db.execute("""SELECT id, role, content, metadata->>'status' AS status,
                              metadata->>'source_snapshot' AS snapshot,
-                             metadata->'sources' <> '[]'::jsonb AS documented FROM messages
+                             (metadata->'sources' <> '[]'::jsonb OR metadata->>'source_snapshot' IS NOT NULL) AS documented FROM messages
                              WHERE conversation_id=%s AND id<=%s ORDER BY id DESC LIMIT 5""",
                           (thread, message)).fetchall()
         stamp = None
@@ -165,6 +165,9 @@ def review(user, thread, message):
                 return
             with database.pool.connection() as db, db.transaction():
                 if not enabled(db, user, thread, lock=True):
+                    return
+                if source and freshness.snapshot(db, user)[0] != source:
+                    span.set_attribute("decision", "access changed")
                     return
                 existing = db.execute("""SELECT episode_data FROM user_memories WHERE user_id=%s
                     AND episode_data IS NOT NULL ORDER BY updated_at DESC LIMIT 30""", (user,))

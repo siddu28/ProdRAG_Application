@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 from app.accounts import current_user
 from app.config import settings
 from app.guardrails.frameworks import issue, Unavailable
-from app.services import database
+from app.services import audit, database
 from zipfile import ZipFile
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, Form
@@ -115,6 +115,8 @@ def validity(version: UUID, dates: Validity, user=Depends(current_user)):
         raise HTTPException(409, "Validity requires the local BGE profile.")
     with database.pool.connection() as db, db.transaction():
         set_validity(db, user, version, dates)
+        audit.annotate(effective_from=dates.effective_from.isoformat() if dates.effective_from else None,
+                       effective_until=dates.effective_until.isoformat() if dates.effective_until else None)
     answer_cache.invalidate(user)
     return {"updated": True}
 
@@ -141,6 +143,7 @@ def authority(version: UUID, value: Authority, user=Depends(current_user)):
         raise HTTPException(409, "Priority requires the local BGE profile.")
     with database.pool.connection() as db, db.transaction():
         set_authority(db, user, version, value.priority)
+        audit.annotate(priority=value.priority)
     answer_cache.invalidate(user)
     return {"updated": True}
 
@@ -160,6 +163,7 @@ def publish_version(version: UUID, current: UUID, user=Depends(current_user)):
         logfire.error("Version verification failed", kind=type(exc).__name__)
         raise HTTPException(503, "Could not verify the version. Refresh and retry.") from exc
     answer_cache.invalidate(user)
+    audit.annotate(version=number, previous_version=str(current))
     return {"version": number, "status": "active"}
 
 
@@ -233,6 +237,10 @@ def validate_sharing(db, user, audience):
 
 def set_sharing(db, user, document, audience):
     validate_sharing(db, user, audience)
+    audit.annotate(visibility=audience.visibility, recipients=sorted(map(str, audience.recipients)),
+                   departments=sorted(map(str, audience.departments)),
+                   access_from=audience.access_from.isoformat() if audience.access_from else None,
+                   access_until=audience.access_until.isoformat() if audience.access_until else None)
     updated = db.execute("""UPDATE document_catalog SET visibility=%s,access_from=%s,access_until=%s
                           WHERE document_id=%s AND owner_id=%s""", (audience.visibility, audience.access_from, audience.access_until, document, user))
     if not updated.rowcount:
@@ -302,6 +310,9 @@ def upload(file: UploadFile, user=Depends(current_user), choice: str | None = No
                             set_sharing(db, user, result["document_id"], audience)
                     if result["action"] == "new":
                         answer_cache.invalidate(user)
+                    audit.annotate(resource=result.get("document_id"), classification=result["action"],
+                                   comparison=result.get("comparison", {}).get("classification", result.get("match")),
+                                   version=result["version"])
                     logfire.info("Upload classified", action=result["action"], version=result["version"])
                     return result
                 count = process_file(str(path), name, folder, workspace=workspace)

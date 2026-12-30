@@ -125,7 +125,17 @@ class UploadTests(unittest.TestCase):
                     spaced = original.replace("receive ", "receive   ").replace("days of", "days\nof")
                     self.assertEqual(upload(a, "renamed.txt", spaced)["match"], "normalized")
                 self.assertEqual(scan.call_count, 2)
-                self.assertEqual(upload(a, "HR_v2.txt", changed)["version"], 2)
+                with self.assertRaises(HTTPException) as ambiguous:
+                    upload(a, "Other_Policy.txt", changed)
+                match = ambiguous.exception.detail["matches"][0]
+                self.assertEqual(match["classification"], "potential_conflict")
+                self.assertEqual(match["changes"][0]["previous"], original)
+                self.assertEqual(match["changes"][0]["incoming"], changed)
+                self.assertEqual(client.upsert.call_count, 2)
+                revision = upload(a, "HR_v2.txt", changed)
+                self.assertEqual(revision["version"], 2)
+                self.assertEqual(revision["comparison"]["classification"], "revision")
+                self.assertIn("number", revision["comparison"]["changes"][0]["signals"])
                 staged = upload(a, "copy.txt", changed.replace("20", " 20"))
                 self.assertTrue(staged["staged"])
                 self.assertEqual(staged["match"], "normalized")

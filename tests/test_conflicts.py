@@ -65,7 +65,6 @@ class ConflictTests(unittest.TestCase):
         items = personal + [legacy, dict(legacy, source_snapshot="old")]
         self.assertEqual(freshness.current_items(items, "new"), personal)
         self.assertEqual(len(freshness.current_items(items, "old")), 3)
-        self.assertIn("Historical answer", freshness.historical_items(items, "new")[-1]["body"])
         self.assertFalse(legacy["body"].startswith("Historical"))
 
     @unittest.skipUnless(os.getenv("TEST_CATALOG_DB") == "1", "Requires local PostgreSQL")

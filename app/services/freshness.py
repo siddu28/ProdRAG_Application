@@ -37,8 +37,45 @@ def current_items(items, stamp):
     return [item for item in items if not stale(item, stamp)]
 
 
-def historical_items(items, stamp):
-    """Explicit transcript recall may show the old answer with a warning."""
-    return [dict(item, body="Historical answer. Verify against current documents before use.\n" + item["body"])
-            if stale(item, stamp) else item for item in items]
 
+HIDDEN = "This answer is hidden because its source access can no longer be verified."
+
+
+def document_scope(meta):
+    # Follow-ups can use earlier turns and episodes, not just the final cited chunks.
+    return sorted({row["document"] for row in meta.values()})
+
+
+def accessible_ids(db, user):
+    return {str(row["document_id"]) for row in db.execute(
+        "SELECT document_id FROM accessible_documents(%s)", (user,))}
+
+
+def transcript(db, user, rows):
+    """Keep the original record server-side. Never return restricted metadata or chunks."""
+    visible = None
+    stamp = None
+    hidden = 0
+    for row in rows:
+        meta = row["metadata"]
+        scope = meta.pop("_document_scope", None)
+        if row["role"] != "assistant":
+            continue
+        if scope:
+            if visible is None:
+                visible = accessible_ids(db, user)
+            allowed = set(scope).issubset(visible)
+        elif (meta.get("source_snapshot") or meta.get("sources") or meta.get("reference_note")
+              or meta.get("conflict") or meta.get("cache")
+              or meta.get("status") in {"Saved experiences", "Source conflict", "Primary source"}
+              or row["content"].startswith("Matching saved experiences")):
+            # Legacy records have no document IDs. Only an identical evidence set proves access.
+            if stamp is None:
+                stamp, _ = snapshot(db, user)
+            allowed = meta.get("source_snapshot") == stamp
+        else:
+            continue
+        if not allowed:
+            row.update(content=HIDDEN, metadata={"status": "Restricted", "sources": []})
+            hidden += 1
+    return hidden

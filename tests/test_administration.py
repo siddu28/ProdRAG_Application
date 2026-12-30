@@ -11,7 +11,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app import accounts, administration
-from app.services import database
+from app.services import database, audit
 
 
 @unittest.skipUnless(os.getenv("TEST_CATALOG_DB") == "1", "Requires local PostgreSQL")
@@ -25,7 +25,14 @@ class AdministrationTests(unittest.TestCase):
         db.execute(database.SCHEMA, prepare=False)
         db.execute(Path("app/ingestion/document_catalog.sql").read_text(encoding="utf8"), prepare=False)
         self.enterContext(patch.object(database.pool, "connection", return_value=nullcontext(db)))
+        self.db = db
         app = FastAPI()
+        app.add_middleware(audit.AuditMiddleware)
+        app.include_router(audit.routes(accounts.current_user))
+        from app import memories
+        from app.ingestion import uploads
+        app.include_router(memories.router)
+        app.include_router(uploads.router)
         app.include_router(accounts.router)
         app.include_router(administration.router)
         self.client = self.enterContext(TestClient(app))
@@ -105,3 +112,74 @@ class AdministrationTests(unittest.TestCase):
         edit.update(previous_departments=[dep])
         self.assertEqual(c.put(self.path, headers=self.admin, json=edit).json()["revoked"], 1)
         self.assertEqual(c.get("/conversations", headers=login).status_code, 401)
+
+    def test_audit_authorization_and_minimization(self):
+        c = self.client
+        self.assertEqual(c.get("/admin/audit", headers=self.member).status_code, 403)
+        self.assertEqual(c.get("/admin/users", headers=self.member).status_code, 403)
+        self.assertEqual(c.get("/admin/users").status_code, 401)
+        c.put(self.path, headers=self.admin, json=self.edit).raise_for_status()
+        c.post("/auth/login", json=self.creds).raise_for_status()
+        result = c.get("/admin/audit", headers=self.admin)
+        result.raise_for_status()
+        self.assertNotIn(self.creds["password"], result.text)
+        self.assertNotIn(self.admin["Authorization"], result.text)
+        events = result.json()["events"]
+        update = next(e for e in events if e["action"] == "account.update")
+        self.assertEqual(update["actor_id"], str(self.actor))
+        self.assertEqual(update["resource_id"], str(self.target))
+        self.assertEqual(update["details"]["new_role"], "editor")
+        narrow = c.get("/admin/audit", headers=self.admin, params={
+            "actor":str(self.target), "outcome":"denied", "action":"users.list"}).json()
+        self.assertEqual(len(narrow["events"]), 1)
+        page = c.get("/admin/audit?limit=1", headers=self.admin).json()
+        self.assertTrue(page["more"])
+        item = page["events"][0]["id"]
+        older = c.get("/admin/audit", headers=self.admin, params={"before":item}).json()
+        self.assertTrue(all(e["id"] < item for e in older["events"]))
+
+    def test_revocation_hides_answers_and_saved_experiences(self):
+        from app.services import freshness, answer_cache
+        from app.config import settings
+        from psycopg.types.json import Jsonb
+        db, c = self.db, self.client
+        thread, doc, version = uuid4(), uuid4(), uuid4()
+        db.execute("INSERT INTO conversations(id,user_id) VALUES (%s,%s)", (thread, self.target))
+        db.execute("""INSERT INTO document_catalog(document_id,owner_id,source_group,filename,visibility)
+                      VALUES(%s,%s,'uploads','restricted.txt','everyone')""", (doc, self.actor))
+        db.execute("""INSERT INTO document_versions(version_id,document_id,version_number,content_hash,
+                      raw_key,chunks,profile,status) VALUES(%s,%s,1,%s,'sample',1,%s,'active')""",
+                   (version, doc, 'a'*64, settings.PROFILE))
+        stamp, meta = freshness.snapshot(db,self.target)
+        self.assertEqual(freshness.document_scope(meta), [str(doc)])
+        body = "sensitive test value"
+        for metadata in ({"_document_scope":[str(doc)],"source_snapshot":stamp,"sources":[body],
+                          "reference_note":body, "cache":"exact"},
+                         {"sources":[body], "source_snapshot":stamp},
+                         {"status":"Saved experiences", "_document_scope":[str(doc)]}):
+            database.record(db,thread,"Question?",dict(answer=body,**metadata))
+        db.execute("""INSERT INTO user_memories(id,user_id,kind,body,source_snapshot)
+                      VALUES (%s,%s,'episode',%s,%s),(%s,%s,'preference','Short answers',null)""",
+                   (uuid4(),self.target,body,stamp,uuid4(),self.target))
+        path = f"/conversations/{thread}"
+        before = c.get(path,headers=self.member)
+        self.assertIn(body, before.text)
+        self.assertIn(body,c.get("/memories",headers=self.member).text)
+        db.execute("UPDATE document_catalog SET access_until=now() WHERE document_id=%s", (doc,))
+        after = c.get(path,headers=self.member)
+        after.raise_for_status()
+        self.assertNotIn(body,after.text)
+        self.assertIn("Question?", after.text)
+        self.assertEqual(sum(m.get("status")=="Restricted" for m in after.json()),3)
+        profile = c.get("/memories",headers=self.member)
+        self.assertNotIn(body,profile.text)
+        self.assertIn("Short answers",profile.text)
+        mid = before.json()[1]["id"]
+        self.assertEqual(c.post(f"/memories/episodes/{mid}",headers=self.member).status_code,403)
+        new, _ = freshness.snapshot(db,self.target)
+        self.assertNotEqual(answer_cache.tag((self.target,thread,stamp)), answer_cache.tag((self.target,thread,new)))
+        self.assertNotEqual(answer_cache.key((self.target,thread,stamp),"test"),answer_cache.key((self.target,thread,new),"test"))
+        self.assertEqual(c.get(path,headers=self.admin).status_code,404)
+        event = c.get("/admin/audit?action=history.read&outcome=allowed",headers=self.admin).json()
+        self.assertEqual(event["events"][0]["details"]["hidden_answers"],3)
+        self.assertNotIn(body,str(event))

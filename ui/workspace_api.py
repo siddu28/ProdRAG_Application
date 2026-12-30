@@ -22,7 +22,7 @@ def api(path, method="get", data=None):
             st.session_state.clear()
             st.session_state.checked_cookie = True
             st.rerun()
-        if path.startswith(("/admin/", "/reviews", "/documents/")) and r.status_code in (403, 404, 409, 422, 503):
+        if path.startswith(("/admin/", "/reviews", "/documents/", "/memories/episodes/")) and r.status_code in (403, 404, 409, 422, 503):
             detail = r.json().get("detail")
             st.error(detail if isinstance(detail, str) else "Invalid settings. Refresh and try again.")
             st.stop()

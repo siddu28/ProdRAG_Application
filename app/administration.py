@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, StrictBool
 
 from app.accounts import current_user
-from app.services import database
+from app.services import audit, database
 
 router = APIRouter(prefix="/admin", tags=["Administration"])
 
@@ -34,6 +34,7 @@ def create_department(data: DepartmentName, user=Depends(current_user)):
                           ON CONFLICT DO NOTHING RETURNING id,name""", (name,)).fetchone()
         if not row:
             raise HTTPException(409, "That department already exists.")
+        audit.annotate(resource=row["id"])
         return row
 
 
@@ -73,6 +74,8 @@ def update_account(target: UUID, change: AccountChange, user=Depends(current_use
             raise HTTPException(409, "Another administrator changed this account. Refresh before editing.")
         if not db.execute("SELECT 1 FROM roles WHERE name=%s", (change.role_name,)).fetchone():
             raise HTTPException(422, "Unknown role.")
+        audit.annotate(old_role=previous["role_name"], new_role=change.role_name,
+                       active=change.is_active, previously_active=previous["is_active"])
         membership_changed = False
         if change.departments is not None:
             current = {r["department_id"] for r in db.execute(
@@ -86,6 +89,8 @@ def update_account(target: UUID, change: AccountChange, user=Depends(current_use
                                    (ids,)).fetchone()["n"]
                 if count != len(ids):
                     raise HTTPException(422, "Unknown department.")
+                audit.annotate(added_departments=sorted(map(str, change.departments-current)),
+                               removed_departments=sorted(map(str, current-change.departments)))
                 db.execute("DELETE FROM department_members WHERE user_id=%s", (target,))
                 db.execute("""INSERT INTO department_members(user_id,department_id)
                               SELECT %s,unnest(%s::uuid[])""", (target, ids))
@@ -112,4 +117,5 @@ def revoke_sessions(target: UUID, session_id: UUID | None = None, user=Depends(c
         check_target(db, user, target)
         count = db.execute("""DELETE FROM sessions WHERE user_id=%s
                            AND (%s::uuid IS NULL OR session_id=%s)""", (target, session_id, session_id)).rowcount
+    audit.annotate(revoked=count)
     return {"revoked": count}

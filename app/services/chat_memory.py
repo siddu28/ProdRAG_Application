@@ -61,7 +61,7 @@ def rolling_history(db, thread, snapshot=None):
     rows = db.execute("""WITH history AS (
                          SELECT id,role,metadata->>'status' AS status,
                                 CASE WHEN role='assistant' AND %s::text IS NOT NULL AND
-                                    ((metadata->'sources' <> '[]'::jsonb AND
+                                    (((metadata->'sources' <> '[]'::jsonb OR metadata->>'source_snapshot' IS NOT NULL) AND
                                       metadata->>'source_snapshot' IS DISTINCT FROM %s::text)
                                      OR metadata->>'status' IN ('Source conflict','Saved experiences')
                                      OR content LIKE 'Matching saved experiences%%')

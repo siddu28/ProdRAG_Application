@@ -99,9 +99,9 @@ def nearest(scope, vector):
         "PARAMS", 2, "v", vector, "RETURN", 2, "distance", "payload", "DIALECT", 2)
 
 
-def save(scope, question, vector, answer, sources):
+def save(scope, question, vector, answer, sources, versions=()):
     name = key(scope, question)
-    payload = json.dumps(dict(question=question, answer=answer, sources=sources))
+    payload = json.dumps(dict(question=question, answer=answer, sources=sources, versions=versions))
     try:
         with client.pipeline() as pipe:
             pipe.hset(name, mapping={"scope": tag(scope), "vec": vector, "payload": payload})

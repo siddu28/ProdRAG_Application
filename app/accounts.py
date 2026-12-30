@@ -10,7 +10,8 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from langgraph.checkpoint.postgres import PostgresSaver
 from pydantic import BaseModel, Field, SecretStr
 
-from app.services import database, answer_cache
+from app.services import database, answer_cache, audit, freshness
+from app.config import settings
 
 router = APIRouter()
 hasher = PasswordHasher()
@@ -38,11 +39,13 @@ def current_user(auth: HTTPAuthorizationCredentials | None = Depends(bearer)):
                                 WHERE token_hash=%s AND expires_at>now() AND users.is_active""",
                              (digest(auth.credentials),)).fetchone()
             if row:
+                audit.annotate(actor=row["user_id"])
                 return row["user_id"]
     raise HTTPException(401, "Sign in to continue.")
 
 
 def issue(db, user):
+    audit.annotate(actor=user["id"])
     token = secrets.token_urlsafe(32)
     db.execute("DELETE FROM sessions WHERE expires_at<=now()")
     db.execute("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(%s,%s,now()+interval '24 hours')",
@@ -74,10 +77,11 @@ def browser_login(request: Request, ticket: str = Form(...)):
         if not row:
             raise HTTPException(401)
         changed = db.execute("""UPDATE sessions SET token_hash=%s
-                              WHERE token_hash=%s AND expires_at>now()""",
+                              WHERE token_hash=%s AND expires_at>now() RETURNING user_id""",
                              (digest(token), row["session_hash"]))
         if not changed.rowcount:
             raise HTTPException(401)
+        audit.annotate(actor=changed.fetchone()["user_id"])
     response = Response(status_code=204, headers={"Access-Control-Allow-Origin": origin,
                         "Access-Control-Allow-Credentials": "true", "Cache-Control": "no-store"})
     response.set_cookie("rag_session", token, httponly=True, samesite="strict",
@@ -156,6 +160,9 @@ def messages(thread: UUID, user=Depends(current_user)):
         database.owned(db, user, thread)
         rows = db.execute("""SELECT id,role,content,metadata,created_at FROM messages
                            WHERE conversation_id=%s ORDER BY id""", (thread,)).fetchall()
+        if settings.TOKEN_INDEX:
+            hidden = freshness.transcript(db, user, rows)
+            audit.annotate(hidden_answers=hidden)
         return [{**row.pop("metadata"), **row} for row in rows]
 
 

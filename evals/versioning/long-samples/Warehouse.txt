@@ -1,0 +1,9 @@
+Warehouse receiving and inventory reconciliation
+
+A delivery truck enters the marked unloading lane and stops beside the receiving bay. The receiving clerk compares the seal on the trailer with the seal recorded on the freight manifest. Packages with torn wrapping or visible water damage are placed in a separate inspection area. The clerk photographs the outer packaging before opening any damaged carton and links the photographs to the shipment record.
+
+A handheld scanner reads the barcode printed on each carton. The inventory system uses that barcode to retrieve the expected product code, lot number and storage zone. If a label is unreadable, the clerk checks the product markings against the packing list. Stock awaiting identification remains in the inspection area until the supplier confirms its origin.
+
+The forklift operator transfers accepted pallets to the assigned racks. Each rack has a location label at eye level. Scanning the pallet and the rack together updates the inventory map and makes the goods available for picking. A pallet that exceeds the available rack space is moved to the overflow zone and receives a temporary location label.
+
+At the end of unloading, the receiving clerk compares the quantities recorded by the scanner with the manifest. A discrepancy report lists missing cartons, unexpected items and goods held for inspection. The supplier receives a copy of the report along with the relevant shipment references. Once the quantities are reconciled, the warehouse system closes the delivery record and releases the receiving bay for the next truck.

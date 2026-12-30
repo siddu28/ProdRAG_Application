@@ -1,0 +1,108 @@
+[
+  {
+    "case": "copy",
+    "expected": "duplicate",
+    "prediction": "duplicate"
+  },
+  {
+    "case": "spacing",
+    "expected": "duplicate",
+    "prediction": "duplicate"
+  },
+  {
+    "case": "paraphrase",
+    "expected": "semantic_duplicate",
+    "prediction": "new",
+    "similarity": 0.843
+  },
+  {
+    "case": "reworded",
+    "expected": "semantic_duplicate",
+    "prediction": "new",
+    "similarity": 0.8966
+  },
+  {
+    "case": "reordered",
+    "expected": "semantic_duplicate",
+    "prediction": "review",
+    "similarity": 0.9887
+  },
+  {
+    "case": "number",
+    "expected": "potential_conflict",
+    "prediction": "new",
+    "similarity": 0.8878
+  },
+  {
+    "case": "negation",
+    "expected": "potential_conflict",
+    "prediction": "review",
+    "similarity": 0.9362
+  },
+  {
+    "case": "opposites",
+    "expected": "potential_conflict",
+    "prediction": "review",
+    "similarity": 0.9014
+  },
+  {
+    "case": "unit",
+    "expected": "potential_conflict",
+    "prediction": "review",
+    "similarity": 0.9871
+  },
+  {
+    "case": "weekday",
+    "expected": "potential_conflict",
+    "prediction": "review",
+    "similarity": 0.9108
+  },
+  {
+    "case": "scope",
+    "expected": "complementary",
+    "prediction": "new",
+    "similarity": 0.7951
+  },
+  {
+    "case": "extra",
+    "expected": "complementary",
+    "prediction": "review",
+    "similarity": 0.9195
+  },
+  {
+    "case": "related",
+    "expected": "complementary",
+    "prediction": "new",
+    "similarity": 0.7561
+  },
+  {
+    "case": "unrelated",
+    "expected": "new",
+    "prediction": "new",
+    "similarity": 0.4967
+  },
+  {
+    "case": "unrelated2",
+    "expected": "new",
+    "prediction": "new",
+    "similarity": 0.4445
+  },
+  {
+    "case": "revision",
+    "expected": "revision",
+    "prediction": "revision",
+    "similarity": 0.8878
+  },
+  {
+    "case": "long_change",
+    "expected": "potential_conflict",
+    "prediction": "review",
+    "similarity": 1.0
+  },
+  {
+    "case": "buried",
+    "expected": "potential_conflict",
+    "prediction": "new",
+    "similarity": 0.4979
+  }
+]

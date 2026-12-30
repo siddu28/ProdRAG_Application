@@ -4,7 +4,8 @@ import streamlit as st
 
 from workspace_api import api
 
-if "users.manage" not in st.session_state.get("permissions", set()):
+permissions = st.session_state.get("permissions", set())
+if not {"users.manage", "audit.read"} & permissions:
     st.error("Administrator access required.")
     st.stop()
 
@@ -17,9 +18,10 @@ labels = {
     "documents.publish": "Publish, restore and change dates or priority",
     "documents.share": "Share own documents with everyone or selected users",
     "departments.share": "Share documents with authorized departments",
+    "audit.read": "Inspect security audit events",
     "users.manage": "Manage accounts and sessions",
 }
-reserved = {"audit.read"}
+
 
 
 def refresh(message):
@@ -28,6 +30,12 @@ def refresh(message):
 
 
 st.title("Administration")
+if "audit.read" in permissions:
+    if "users.manage" not in permissions or st.segmented_control(
+            "Section", ["Users", "Audit log"], default="Users", width="stretch") == "Audit log":
+        from audit_log import render_audit
+        render_audit()
+        st.stop()
 if notice := st.session_state.pop("admin_notice", None):
     st.success(notice)
 data = api("/admin/users")
@@ -110,15 +118,13 @@ with right.container(border=True):
         st.info("Disabled accounts cannot sign in or use their permissions.")
     else:
         for permission in roles[role]:
-            if permission not in reserved:
-                st.write(labels.get(permission, permission))
+            st.write(labels.get(permission, permission))
         if "departments.share" in roles[role]:
             allowed = "All departments" if "documents.share" in roles[role] else (
                 ", ".join(departments[d] for d in groups) or "No assigned departments")
             st.caption("May share with " + allowed)
         st.caption("Document changes are limited to files owned by this account.")
-        if reserved.intersection(roles[role]):
-            st.caption("Audit viewing is a planned feature.")
+
 
 st.subheader("Active sessions")
 sessions = api(path + "/sessions")

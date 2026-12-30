@@ -174,7 +174,7 @@ An initial private upload becomes searchable immediately. Publishing applies to
 revisions. Document changes remain owner-only. An administrator cannot edit
 another account's files. Removing a publisher's sharing permission hides their
 shares from recipients while that permission is absent. Restoring it restores
-the existing audience. Earlier chat messages remain available.
+the existing audience. See Phase 5 for restrictions on historical answers.
 
 Use this read-only PostgreSQL query to inspect effective permissions.
 
@@ -185,7 +185,7 @@ GROUP BY u.id, u.username, u.role_name ORDER BY u.username;
 ```
 
 The `roles`, `permissions` and `role_permissions` tables define grants. The
-`user_permissions` view resolves them on each request. Audit viewing remains reserved for a later phase.
+`user_permissions` view resolves them on each request. Administrators can inspect events under Administration > Audit log.
 
 ## Account administration (RBAC phase 2)
 
@@ -285,3 +285,30 @@ If the active version changes, withdraw and resubmit against the new base.
 PostgreSQL stores decisions and notes in document_reviews. Approval reuses
 the existing publication checks and index verification. A failure rolls
 back the decision and keeps the previous version active.
+
+## Audit log and protected memory (RBAC phase 5)
+
+Open **Administration > Audit log**. Filter by actor, action, outcome and
+inclusive calendar dates in IST. Select an event for details. The API
+requires audit.read and uses a descending event ID cursor.
+
+The application stores metadata in audit_events. Allowed means the API
+operation succeeded. Denied includes unauthorized and hidden resources.
+Error covers invalid requests and execution failures. A filtered history
+read is allowed with hidden_answers in the details. A chat.query event may
+include source version IDs and the RAG trace ID. Audit starts with deployment
+and uses best-effort writes after requests. Monitor Logfire for "Audit
+persistence failed". The table has no automatic retention policy.
+
+Document-backed transcript responses are rechecked on every read. The app
+keeps user questions, but hides answers and their entire metadata when
+their evidence access cannot be confirmed. A conservative scope includes
+the documents eligible for the turn because follow-ups can use memory.
+An unrelated revocation can therefore hide a response too. Old answers
+without document IDs require an identical evidence fingerprint. Changes
+also exclude stale episodes from listings, saving and recall. Redis entries
+become ineligible when the scope changes and physically expire on their TTL.
+These checks are for the versioned local profile. They do not erase PostgreSQL
+history, checkpoints, previously displayed text, or user-entered information.
+
+See [the RBAC interview guide](docs/RBAC-interview-guide.html).

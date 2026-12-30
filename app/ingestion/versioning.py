@@ -6,11 +6,11 @@ from pathlib import Path
 from uuid import uuid4
 
 import logfire
-import numpy as np
 from fastapi import HTTPException
 
 from app.config import settings
 from app.ingestion.content_hash import normalized_hash
+from app.ingestion import comparison
 from app.services import database
 from app.services.retrieval.embedding import embed_texts
 
@@ -56,28 +56,37 @@ def evidence(name, text, previous, prior_text, similarity):
     return None, False
 
 
+def compare_pair(name, incoming, previous_name, previous, original_name=None):
+    result = comparison.compare(incoming, previous)
+    text, prior = incoming.identity, previous.identity
+    reason, automatic = evidence(name, text, previous_name, prior, result["similarity"])
+    if not reason and original_name and name.casefold() == original_name.casefold():
+        reason = "same original filename"
+    if not reason and result["classification"] == "new":
+        return None
+    if automatic:
+        result["classification"] = "revision"
+    elif result["classification"] == "new":
+        result["classification"] = "related"
+    return dict(result, reason=reason or "similar content", automatic=automatic)
+
+
 def candidates(name, chunks, rows):
     if not rows:
         return []
-    texts = [sample(chunks)]
+    incoming = comparison.profile(chunks, embed_texts)
     workspace = sha256(str(rows[0]["owner_id"]).encode()).hexdigest()[:24]
+    matches = []
     for row in rows:
         base = Path("storage/staged" if row["version_number"] > 1 else "storage")
         root = (base / "processed" / settings.PROFILE / "uploads" / workspace).resolve()
         path = (base / "processed" / settings.PROFILE / (row["raw_key"] + ".json")).resolve()
         path.relative_to(root)
-        texts.append(sample(json.loads(path.read_text(encoding="utf8"))["chunks"]))
-    vectors = np.asarray(embed_texts(texts), dtype=float)
-    vectors /= np.maximum(np.linalg.norm(vectors, axis=1, keepdims=True), 1e-12)
-    matches = []
-    for i, row in enumerate(rows, 1):
-        score = float(vectors[0] @ vectors[i])
-        reason, automatic = evidence(name, texts[0], Path(row["raw_key"]).name, texts[i], score)
-        if name.casefold() == row["filename"].casefold() and reason is None:
-            reason = "same original filename"
-        if reason:
-            matches.append(dict(name=row["filename"], target=str(row["version_id"]),
-                                reason=reason, automatic=automatic, similarity=round(score, 3)))
+        previous = comparison.profile(json.loads(path.read_text(encoding="utf8"))["chunks"], embed_texts)
+        match = compare_pair(name, incoming, Path(row["raw_key"]).name, previous, row["filename"])
+        if match:
+            matches.append(dict(match, name=row["filename"], target=str(row["version_id"]),
+                                previous_version=row["version_number"]))
     return sorted(matches, key=lambda m: (m["automatic"], m["similarity"]), reverse=True)
 
 
@@ -155,6 +164,8 @@ def classify_upload(db, user, name, digest, path, workspace, choice):
     with logfire.span("Compare document identity", candidates=len(rows)):
         matches = candidates(name, chunks, rows)
         target = decide(matches, choice)
+        selected = next((m for m in matches if m["target"] == target), None)
+        report = selected or ({"classification": "separate"} if matches else {"classification": "new"})
     previous = next((row for row in rows if str(row["version_id"]) == target), None)
     version_id = uuid4()
     if previous:
@@ -187,5 +198,5 @@ def classify_upload(db, user, name, digest, path, workspace, choice):
         db.execute("UPDATE document_versions SET status='active',published_at=now() WHERE version_id=%s",
                    (version_id,))
     return dict(action="revision" if previous else "new", name=previous["filename"] if previous else name,
-                chunks=len(chunks), version=number, staged=bool(previous), document_id=document)
+                chunks=len(chunks), version=number, staged=bool(previous), document_id=document, comparison=report)
 

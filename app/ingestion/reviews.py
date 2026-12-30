@@ -9,7 +9,7 @@ from app.accounts import current_user
 from app.config import settings
 from app.guardrails import frameworks
 from app.ingestion.publication import artifacts, publish
-from app.services import answer_cache, database
+from app.services import answer_cache, database, audit
 
 router = APIRouter(prefix="/reviews")
 
@@ -52,7 +52,9 @@ def submit(db, owner, version, data):
 @router.post("/submit/{version}")
 def request_review(version: UUID, data: Submission, user=Depends(current_user)):
     with database.pool.connection() as db, db.transaction():
-        return submit(db, user, version, data)
+        result = submit(db, user, version, data)
+        audit.annotate(reviewer=str(data.reviewer_id), review_id=str(result["id"]))
+        return result
 
 
 # Only assigned reviewers can inspect pending content, and only while still eligible.
@@ -129,6 +131,7 @@ def decision(review: UUID, data: Decision, user=Depends(current_user)):
         raise
     except Exception as exc:
         raise HTTPException(503, "Review could not be completed. Refresh and check the search index.") from exc
+    audit.annotate(decision=state, owner=str(owner))
     if state == "approved":
         answer_cache.invalidate(owner)
     return {"state": state}

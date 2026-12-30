@@ -19,6 +19,16 @@ pool = ConnectionPool(
 )
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS audit_events (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    actor_id uuid, action text NOT NULL, resource_id uuid,
+    outcome text NOT NULL CHECK (outcome IN ('allowed','denied','error')),
+    http_status integer NOT NULL, details jsonb NOT NULL DEFAULT '{}', trace_id text
+);
+CREATE INDEX IF NOT EXISTS audit_actor ON audit_events(actor_id,id DESC);
+CREATE INDEX IF NOT EXISTS audit_action ON audit_events(action,id DESC);
+CREATE INDEX IF NOT EXISTS audit_time ON audit_events(created_at DESC);
 CREATE TABLE IF NOT EXISTS users (
     id uuid PRIMARY KEY, username text UNIQUE NOT NULL, password_hash text NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now()

@@ -26,7 +26,7 @@ if settings.LOCAL_RAG:
     from app.administration import router as administration
     from app.ingestion.reviews import router as reviews
     from app.services import database
-    from app.services import chat_memory, automatic_memory, history_search, episodic, freshness
+    from app.services import audit, chat_memory, automatic_memory, history_search, episodic, freshness
     from app.memories import router as memories
     from app.agents.graph import workflow
     from langgraph.checkpoint.postgres import PostgresSaver
@@ -52,6 +52,8 @@ if settings.LOCAL_RAG:
 
     app.include_router(router)
     app.include_router(accounts)
+    app.add_middleware(audit.AuditMiddleware)
+    app.include_router(audit.routes(current_user))
     app.include_router(administration)
     app.include_router(reviews)
     app.include_router(memories)
@@ -157,6 +159,10 @@ def execute(request, send, user):
                 raise
             result = dict(question=policy.REDACTED, answer="Privacy checks are unavailable. Please retry shortly.",
                           status="error", steps=["Privacy checks unavailable"], sources=[], calls=0, tokens=0, seconds=0)
+        if settings.LOCAL_RAG:
+            audit.annotate(resource=UUID(request.thread_id), trace_id=result.get("trace_id"),
+                           blocked=result["status"] in (policy.BLOCKED, "Restricted"), failed=result["status"] == "error",
+                           chunks=len(result.get("sources", [])), cache=result.get("cache") or "none")
         describe_question(span, result)
         return result
 
@@ -177,8 +183,8 @@ def execute_turn(request, send, user):
     with database.turn(user, request.thread_id) as db:
         # Persist LangGraph checkpoints and the readable transcript atomically.
         agent = workflow.compile(checkpointer=PostgresSaver(db))
-        context_token = prompt_memory.set(None)
-        history_token = thread_history.set(None)
+        context_token = prompt_memory.set("")
+        history_token = thread_history.set("")
         try:
             result = run_turn(request, send, user, agent, revision, db)
         finally:
@@ -190,8 +196,16 @@ def execute_turn(request, send, user):
         if result["status"] == policy.BLOCKED:
             result["question"] = policy.REDACTED
             return result
+        dependencies = result.get("_document_scope")
+        if dependencies and not set(dependencies).issubset(freshness.accessible_ids(db, user)):
+            from psycopg import Rollback
+            result = dict(question=request.q, answer=freshness.HIDDEN, status="Restricted", sources=[],
+                          steps=["Source access changed"], seconds=result["seconds"], calls=result["calls"],
+                          tokens=result["tokens"])
+            raise Rollback()
         with logfire.span("Save conversation to PostgreSQL"):
             message_id = database.record(db, request.thread_id, request.q, result)
+    result.pop("_document_scope", None)
     if result.get("review_episode"):
         episodic.submit(user, request.thread_id, message_id)
     pending = result.pop("_cache_write", None)
@@ -303,6 +317,12 @@ def run_query(request, user, agent, revision, db):
             yield {"progress": "Loading conversation and account memory"}
             with logfire.span("Load account memory"):
                 version, items = chat_memory.load_profile(db, user)
+                memory_scope = {}
+                if settings.TOKEN_INDEX and any(m["kind"] == "episode" for m in items):
+                    memory_stamp, memory_scope = freshness.snapshot(db, user)
+                    filtered = freshness.current_items(items, memory_stamp)
+                    audit.annotate(hidden_episodes=len(items)-len(filtered))
+                    items = filtered
                 items = frameworks.safe_memories(items)
                 scope = (user, thread_id, f"{revision}.{version}")
                 read_request = {"name": "What is my name?", "preferences": "What are my preferences?",
@@ -313,11 +333,7 @@ def run_query(request, user, agent, revision, db):
                 automatic = db.execute("SELECT auto_memory FROM users WHERE id=%s", (user,)).fetchone()["auto_memory"]
                 recalling = not direct and (decision.label == "episode" or automatic_memory.RECALL_EPISODE.search(q))
                 if recalling:
-                    recalled = items
-                    if settings.TOKEN_INDEX:
-                        stamp, _ = freshness.snapshot(db, user)
-                        recalled = freshness.historical_items(items, stamp)
-                    direct = (episodic.recall(recalled, user, q), None)
+                    direct = (episodic.recall(items, user, q), None)
                 review = bool(not direct and automatic_memory.event_type(q))
                 if review:
                     direct = ("Thanks for the update. I'll check whether to save this experience in the background."
@@ -327,7 +343,10 @@ def run_query(request, user, agent, revision, db):
                     if candidates:
                         captured = chat_memory.auto_save(db, user, thread_id, candidates, items)
                         if captured:
-                            items = frameworks.safe_memories(chat_memory.list_items(db, user))
+                            items = chat_memory.list_items(db, user)
+                            if settings.TOKEN_INDEX:
+                                items = freshness.current_items(items, freshness.snapshot(db, user)[0])
+                            items = frameworks.safe_memories(items)
                         personal = True
                         if "?" not in q and len(candidates) == 1 and automatic_memory.standalone(q, candidates[0]):
                             kind, body = candidates[0]
@@ -351,6 +370,7 @@ def run_query(request, user, agent, revision, db):
                     initial_state.update(final_answer=answer, status="Account memory", plan=["Account memory"])
                     agent.update_state(config, initial_state, as_node="responder")
                     return {"question": q, "answer": answer, "status": "Saved experiences" if recalling else "Account memory", "automatic": captured,
+                            "_document_scope": freshness.document_scope(memory_scope) if recalling else [],
                             "review_episode": review and automatic,
                             "thought_process": ["Account memory"], "sources": [], "suggestion": suggestion}
                 personal = personal or bool(suggestion or chat_memory.RECALL.search(q))
@@ -393,6 +413,7 @@ def run_query(request, user, agent, revision, db):
                 logfire.warning("Rejected cached answer during output validation")
                 cached = None
             if cached:
+                audit.annotate(source_versions=getattr(cached, "versions", []))
                 yield {"progress": f"Reusing an {kind} match" if kind == "exact" else "Reusing a semantic match"}
                 initial_state.update(documents=cached.sources, final_answer=cached.answer,
                                      plan=["Cache hit"], status="Served from cache.")
@@ -400,6 +421,7 @@ def run_query(request, user, agent, revision, db):
                 agent.update_state(config, initial_state, as_node="responder")
                 return {"question": q, "answer": cached.answer, "cache": kind,
                         "source_snapshot": snapshot,
+                        "_document_scope": freshness.document_scope(initial_state["library_meta"]),
                         "thought_process": ["Cache hit"], "status": "Served from cache.",
                         "sources": cached.sources}
 
@@ -452,8 +474,11 @@ def run_query(request, user, agent, revision, db):
         answer = final_output.get("final_answer", "")
 
         pending = {}
+        versions = sorted(set(filter(None, final_output.get("source_versions", []))))
+        if db is not None:
+            audit.annotate(source_versions=versions)
         if vector is not None and answer and final_output.get("documents") and not final_output.get("conflict"):
-            pending["_cache_write"] = (scope, q, vector, answer, final_output["documents"])
+            pending["_cache_write"] = (scope, q, vector, answer, final_output["documents"], versions)
 
         # Store successful answer in semantic cache for future hits
         if not settings.LOCAL_RAG and os.getenv("USE_SEMANTIC_CACHE", "false").lower() == "true" and answer:
@@ -470,6 +495,7 @@ def run_query(request, user, agent, revision, db):
             "automatic": captured,
             "episode_count": len(episodes),
             "source_snapshot": snapshot,
+            "_document_scope": freshness.document_scope(initial_state["library_meta"]) if db is not None else [],
             "conflict": final_output.get("conflict"),
             "reference_note": final_output.get("reference_note"),
             **pending,

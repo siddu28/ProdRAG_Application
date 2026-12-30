@@ -95,7 +95,7 @@ else:
     titles = {k: v[0]["content"] if v else "New chat" for k, v in reversed(state.chats.items())}
 
 
-if local and "users.manage" in state.permissions:
+if local and {"users.manage", "audit.read"} & state.permissions:
     pages.append(st.Page("views/administration.py", title="Administration",
                          icon=":material/admin_panel_settings:", url_path="administration"))
 page = st.navigation(pages, position="hidden")

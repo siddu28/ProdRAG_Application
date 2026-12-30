@@ -103,8 +103,12 @@ def process_documents(files, choice=None):
                         reason = "Same normalized text" if data.get("match") == "normalized" else "Identical file"
                         st.info(f"{reason} as {name} (v{data['version']}, {location}). Skipped indexing.")
                     elif data.get("staged"):
+                        if data.get("comparison"):
+                            comparison_report(data["comparison"])
                         st.success(f"Saved v{data['version']} of {name} for review. Search still uses the indexed version.")
                     else:
+                        if data.get("comparison", {}).get("classification") == "new":
+                            st.caption("No matching upload found in your documents.")
                         state.files[name] = data["chunks"]
                         st.success(f"Indexed {name}. Visibility is {LABELS[upload_access['visibility']]}.")
                 elif r.status_code == 409 and isinstance(data.get("detail"), dict):
@@ -115,20 +119,55 @@ def process_documents(files, choice=None):
                 st.error("Could not index the file. Check the backend and retry.")
 
 
+COMPARISONS = {
+    "semantic_duplicate": ("Possible paraphrase", "The passages appear to cover the same facts. Skip the upload if nothing changed."),
+    "potential_conflict": ("Possible conflicting facts", "Check whether the passages refer to the same people, conditions and dates."),
+    "complementary": ("Related or additional information", "Keep separate if these documents serve different purposes."),
+    "revision": ("Revision identified", "Document identity matched. Check the staged version before publishing."),
+    "related": ("Possible revision", "Check the filename, document identifier and title."),
+}
+
+
+def comparison_report(match):
+    label, hint = COMPARISONS.get(match["classification"], COMPARISONS["related"])
+    with st.container(border=True):
+        st.subheader(label)
+        st.text(f"Compared with {match['name']} (v{match['previous_version']})")
+        st.caption(f"{match['reason'].capitalize()} / Mean chunk cosine {match['similarity']:.3f} / "
+                   f"Passage coverage {match['coverage']:.0%}")
+        st.write(hint)
+        for change in match["changes"]:
+            st.caption("Changed detail / " + ", ".join(change["signals"]))
+            old, new = st.columns(2)
+            old.markdown("**Existing text**")
+            old.text(change["previous"])
+            new.markdown("**Uploaded text**")
+            new.text(change["incoming"])
+        with st.expander("How to read these scores"):
+            st.write("Each chunk is matched with its closest chunk in the other document, in both directions. "
+                     "Coverage is the lower of the two shares of passages with a match of at least 0.82. "
+                     "High similarity can still hide different facts. This local check shows up to three "
+                     "possible changes and compares your uploads only.")
+
+
 def review_uploads(files):
     for file in files:
         matches = state.get("upload_reviews", {}).get(file.file_id)
         if not matches:
             continue
-        st.warning(f"Is {file.name} a revision of an existing document?")
+        st.warning(f"Review {file.name} before indexing. No changes have been made yet.")
         for match in matches:
-            st.caption(f"{match['name']} · {match['reason']} · cosine {match['similarity']:.3f}")
+            comparison_report(match)
             if st.button(f"Save revision of {match['name']}", key=file.file_id + match["target"]):
                 process_documents([file], match["target"])
                 break
         else:
-            if st.button("Index separately", key="separate-" + file.file_id):
+            separate, skip = st.columns(2)
+            if separate.button("Index separately", key="separate-" + file.file_id, width="stretch"):
                 process_documents([file], "separate")
+            if skip.button("Skip this upload", key="skip-" + file.file_id, width="stretch"):
+                state.upload_reviews.pop(file.file_id, None)
+                st.rerun()
 
 
 def validity_editor(row):
@@ -163,7 +202,7 @@ def document_versions(rows):
         current = next(r for r in rows if r["document_id"] == selected)
         with st.expander("Manage access / " + LABELS[current["visibility"]]):
             access = audience_editor(selected, current)
-            st.caption("Access covers all published versions, including history and future revisions. Removing access stops new searches. Previous chat messages remain.")
+            st.caption("Access covers all published versions, including history and future revisions. Revocation stops new searches and can hide earlier answers when chats reload.")
             if st.button("Save access", key="save-" + selected, disabled=invalid(access)):
                 api(f"/documents/{selected}/sharing", "put", access)
                 st.rerun()

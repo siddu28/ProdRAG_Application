@@ -78,6 +78,9 @@ def render_message(message):
 
 
 def render_content(message):
+    if message.get("status") == "Restricted":
+        st.info(message["content"])
+        return
     preferred = message.get("conflict") == "preferred" and message.get("status") in {"Primary source", "Source conflict"}
     if preferred:
         content = message["content"]

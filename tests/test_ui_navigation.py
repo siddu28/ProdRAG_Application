@@ -236,3 +236,58 @@ class NavigationTests(unittest.TestCase):
             next(b for b in app.button if b.label == "Approve and publish").click().run()
             self.assertFalse(app.exception)
             self.assertTrue(app.success)
+
+    def test_audit_filters(self):
+        app = self.app
+        app.session_state.checked_cookie = True
+        app.session_state.token = "fake"
+        def respond(method, url, **kwargs):
+            r = Mock(status_code=200)
+            if url.endswith("/conversations"):
+                r.json.return_value = dict(username="admin",role_name="admin",auto_memory=True,
+                                           permissions=["audit.read"],chats=[])
+            else:
+                self.assertIn("/admin/audit?", url)
+                r.json.return_value = dict(more=False,actions=["account.login"], actors=[],
+                    events=[dict(id=1, created_at="2026-02-01T10:00:00Z", username=None,
+                                 resource_id=None, http_status=401, outcome="denied", action="account.login")])
+            return r
+        with patch("requests.request",side_effect=respond) as calls:
+            app.run()
+            app.switch_page("views/administration.py").run()
+            self.assertFalse(app.exception)
+            self.assertEqual(app.dataframe[0].value.iloc[0]["Outcome"], "denied")
+            app.selectbox[2].set_value("denied").run()
+            self.assertFalse(app.exception)
+            self.assertIn("outcome=denied",calls.call_args.args[1])
+
+    def test_comparison_in_upload_form(self):
+        app = self.app
+        app.session_state.checked_cookie = True
+        app.session_state.token = "fake"
+        def respond(method, url, **kwargs):
+            r = Mock(status_code=200)
+            r.json.return_value = [] if url.endswith("/documents/versions") else dict(
+                username="sam", role_name="member", permissions=["documents.read", "documents.upload"],
+                auto_memory=True, chats=[])
+            return r
+        r = Mock(status_code=409, ok=False)
+        r.json.return_value = {"detail":{"matches":[dict(
+            name="Leave_v1.txt", previous_version=1, target="versionid", similarity=.888, coverage=1.,
+            reason="similar content", classification="potential_conflict", changes=[
+                dict(previous="25 days", incoming="30 days", signals=["number"])])]}}
+        with patch("requests.request",side_effect=respond), patch("requests.post",return_value=r) as post:
+            app.run()
+            app.switch_page("views/documents.py").run()
+            app.segmented_control[0].set_value("My Documents").run()
+            app.get("file_uploader")[0].upload("Handbook.txt",b"30 days","text/plain").run()
+            next(b for b in app.button if b.label=="Process Documents").click().run()
+            self.assertFalse(app.exception)
+            self.assertIn("30 days",[v.value for v in app.text])
+            self.assertIn("25 days",[v.value for v in app.text])
+            self.assertTrue(any(b.label=="Index separately" for b in app.button))
+            self.assertTrue(any(b.label=="Save revision of Leave_v1.txt" for b in app.button))
+            next(b for b in app.button if b.label=="Skip this upload").click().run()
+            self.assertFalse(app.exception)
+            self.assertEqual(post.call_count,1)
+            self.assertFalse(app.warning)

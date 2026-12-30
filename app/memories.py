@@ -10,7 +10,7 @@ from app.agents.name_memory import declared_name
 from app.services import database, chat_memory as memory
 from app.services.retrieval.qdrant_service import client
 from app.config import settings
-from app.services import freshness
+from app.services import freshness, audit
 
 router = APIRouter(prefix="/memories")
 
@@ -48,8 +48,11 @@ def get_all(user=Depends(current_user)):
         items = memory.load_profile(db, user)[1]
         if settings.TOKEN_INDEX:
             stamp, _ = freshness.snapshot(db, user)
+            filtered = freshness.current_items(items, stamp)
+            audit.annotate(hidden_episodes=len(items)-len(filtered))
+            items = filtered
             for item in items:
-                item["historical"] = freshness.stale(item, stamp)
+                item["historical"] = False
                 item.pop("source_snapshot", None)
         return items
 
@@ -70,6 +73,10 @@ def save_episode(message_id: int, user=Depends(current_user)):
                 WHERE m.id=%s AND c.user_id=%s AND m.role='assistant'""", (message_id, user)).fetchone()
         if not row or not row["question"]:
             raise HTTPException(404, "Answer not found.")
+        if settings.TOKEN_INDEX:
+            stamp, _ = freshness.snapshot(db, user)
+            if row["metadata"].get("source_snapshot") != stamp:
+                raise HTTPException(403, "Ask again with current sources before saving an experience.")
         if (not row["metadata"].get("sources") or row["metadata"].get("conflict")
                 or issue(row["question"]) or issue(row["content"])):
             raise HTTPException(422, "Only supported document answers can be saved as experiences.")
