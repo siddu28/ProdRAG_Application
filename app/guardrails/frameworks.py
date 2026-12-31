@@ -13,7 +13,7 @@ import httpx
 import logfire
 from anyio.from_thread import start_blocking_portal
 
-from app.guardrails import policy
+from app.guardrails import injection, policy
 
 _lock = Lock()
 _stack = ExitStack()
@@ -29,6 +29,8 @@ class Unavailable(RuntimeError):
 class _Request:
     output: bool
     check: Callable[[], str] | None
+    source: str | None = None
+    screened: bool = False
     verdict: str | None = None
     error: Exception | None = None
 
@@ -39,6 +41,19 @@ _request = ContextVar("colang_request")
 
 async def needs_semantic_check():
     return _request.get().check is not None
+
+
+async def screen_injection(text: str):
+    current = _request.get()
+    if current.source is None:
+        return "ALLOW"
+    try:
+        allowed = await asyncio.to_thread(injection.screen, text, current.source)
+        current.screened = allowed
+        return "ALLOW" if allowed else "BLOCK"
+    except Exception:
+        current.error = Unavailable("Local injection classifier unavailable")
+        return "BLOCK"
 
 
 async def _semantic(output):
@@ -80,7 +95,7 @@ def startup():
             yaml_content=Path(__file__).with_name("local_rails.yml").read_text("utf8"),
             colang_content=Path(__file__).with_name("local.co").read_text("utf8"))
         engine = Guardrails(config, use_iorails=False)
-        for action in (needs_semantic_check, classify_request, review_response):
+        for action in (screen_injection, needs_semantic_check, classify_request, review_response):
             engine.register_action(action, name=action.__name__)
         with ExitStack() as stack:
             portal = stack.enter_context(start_blocking_portal())
@@ -112,14 +127,14 @@ async def _run(engine, messages, direction, current):
         engine.rails_engine.events_history_cache.clear()
 
 
-def colang(text, *, output=False, check=None):
+def colang(text, *, output=False, check=None, source=None):
     """Return None on approval, otherwise the reason for refusing this draft."""
     from nemoguardrails.rails.llm.options import RailType, RailStatus
     text = " ".join(normalize(text).split())
     messages = [{"role": "user", "content": "Document question" if output else text}]
     if output:
         messages.append({"role": "assistant", "content": text})
-    current = _Request(output, check)
+    current = _Request(output, check, source)
     try:
         startup()
         portal, engine = _runtime
@@ -129,14 +144,16 @@ def colang(text, *, output=False, check=None):
         raise Unavailable("NeMo policy check unavailable") from None
     if current.error is not None:
         raise current.error
+    if source and not current.screened:
+        return "instruction"
     allowed = "PASS" if output else "ALLOW"
     if decision.status == RailStatus.PASSED and (check is None or current.verdict == allowed):
         return None
     return current.verdict if current.verdict in {"MISSING", "REVISE", "SOCIAL"} else "instruction"
 
 
-def nemo_blocks(text, output=False):
-    return colang(text, output=output) is not None
+def nemo_blocks(text, output=False, *, source=None):
+    return colang(text, output=output, source=source) is not None
 
 
 def redact(texts):
@@ -170,9 +187,9 @@ def precheck(text):
     return None
 
 
-def rail_issue(text, *, output=False, check=None):
+def rail_issue(text, *, output=False, check=None, source=None):
     with logfire.span("NeMo output rails" if output else "NeMo input rails") as span:
-        reason = colang(text, output=output, check=check)
+        reason = colang(text, output=output, check=check, source=source)
         span.set_attributes({"blocked": bool(reason), "flow": "local output" if output else "local input",
                              "decision": reason or "passed"})
         return reason
@@ -182,12 +199,18 @@ def issue(text, *, output=False, check=None):
     return precheck(text) or rail_issue(text, output=output, check=check)
 
 
-def passages(rows):
+def passages(rows, *, limit=None):
     rows = policy.safe_passages(rows)
     texts = [normalize(r["source"] + "\n" + r["content"]) for r in rows]
     masked = redact(texts)
     # Preserve exact source names. Exclude an unsafe legacy filename or passage.
-    return [r for r, text, safe in zip(rows, texts, masked) if text == safe and not nemo_blocks(safe)]
+    selected = []
+    for row, text, safe in zip(rows, texts, masked):
+        if text == safe and not nemo_blocks(safe, source="retrieval"):
+            selected.append(row)
+            if limit and len(selected) >= limit:
+                break
+    return selected
 
 
 def history(text):
@@ -202,9 +225,9 @@ def safe_memories(items):
             if text == masked and not policy.issue(text) and not nemo_blocks(text)]
 
 
-def safe_contexts(documents):
+def safe_contexts(documents, *, source=None):
     texts = [normalize(doc) for doc in documents]
-    return all(text == masked and not policy.issue(text) and not nemo_blocks(text)
+    return all(text == masked and not policy.issue(text) and not nemo_blocks(text, source=source)
                for text, masked in zip(texts, redact(texts)))
 
 
@@ -225,6 +248,6 @@ def upload_text(text):
         start = end
     pieces.append(text[start:])
     masked = "".join(redact(pieces))
-    if policy.issue(masked) or nemo_blocks(masked):
+    if policy.issue(masked) or nemo_blocks(masked, source="upload"):
         raise ValueError("Potentially unsafe document content")
     return masked

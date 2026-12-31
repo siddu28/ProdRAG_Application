@@ -65,8 +65,12 @@ def search_and_rank(query, state, progress, on_score=None, group=None, provenanc
                                                   versions=list(group) if group else state.get("visible_versions"))
         if settings.LOCAL_RAG:
             with logfire.span("Retrieval guardrails", candidates=len(raw_results)) as check:
-                safe = passages(raw_results)
-                check.set_attribute("excluded", len(raw_results) - len(safe))
+                if raw_results:
+                    progress("Screening retrieved passages for unsafe instructions")
+                # In fusion order, later candidates cannot displace an accepted top-k.
+                limit = settings.FINAL_K if settings.HYBRID and settings.RERANK_MODE == "off" else None
+                safe = passages(raw_results, limit=limit)
+                check.set_attribute("accepted", len(safe))
                 raw_results = safe
         if raw_results:
             progress(f"Found {len(raw_results)} screened candidates")

@@ -1,0 +1,68 @@
+import {test,expect} from "@playwright/test";
+import {randomBytes} from "node:crypto";
+
+test("login, theme, validation and phone layout",async({page})=>{
+ await page.goto("/");
+ await expect(page.getByText("System online")).toBeVisible();
+ await page.evaluate(()=>document.fonts.ready);
+ await page.waitForTimeout(450);
+ await page.screenshot({path:"test-results/login.png"});
+ await page.getByLabel("Toggle color theme").click();
+ await page.reload();
+ await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
+ await page.setViewportSize({width:390,height:844});
+ await page.getByText("Create account").click();
+ await page.locator("#user").fill("test_user");
+ await page.locator("#password").fill("short");
+ await page.locator("#confirm").fill("short");
+ await page.locator("button[type=submit]").click();
+ await expect(page.locator("form [role=alert]")).toContainText("12 characters");
+ await expect(page.locator("body")).toHaveJSProperty("scrollWidth",390);
+ await page.screenshot({path:"test-results/mobile.png",fullPage:true});
+});
+
+test("member sidebar, conversation reader, mobile navigation and refresh",async({page})=>{
+ await page.route("**/api/atlas/account",r=>r.fulfill({json:{
+ username:"Siddu",role_name:"member",permissions:["chat.ask","documents.read"],departments:["Engineering"],active_session_count:2,auto_memory:true,
+ chats:["How does Kubernetes autoscaling work?","Troubleshooting a pod on a worker node","What is the annual leave policy?"].map((title,i)=>({id:String(i+1),title})),
+ files:[{filename:"Employee Handbook.pdf",chunks:42},{filename:"Kubernetes Guide.pdf",chunks:128}]
+ }}));
+ await page.route("**/api/atlas/thread?*",r=>r.fulfill({json:[{role:"assistant",content:"Test response"}]}));
+ await page.goto("/");
+ await expect(page.getByText("Welcome,", {exact:false})).toBeVisible();
+ await expect(page.getByText("Administration")).toHaveCount(0);
+ await page.evaluate(()=>document.fonts.ready);
+ await page.waitForTimeout(450);
+ await page.screenshot({path:"test-results/home.png"});
+ await page.getByText("How does Kubernetes autoscaling work?").click();
+ await expect(page.getByText("Test response")).toBeVisible();
+ await page.keyboard.press("Escape");
+ await page.setViewportSize({width:390,height:844});
+ await page.getByLabel("Open navigation").click();
+ await page.getByRole("dialog").getByLabel("My account").click();
+ await page.reload();
+ await expect(page.getByText("Automatic memory")).toBeVisible();
+});
+
+test("disposable FastAPI authentication",async({page,context})=>{
+ test.skip(!process.env.ISOLATED_AUTH);
+ const username="atlas_"+randomBytes(9).toString("hex");
+ const password=randomBytes(20).toString("hex");
+ await page.goto("/");
+ for(const register of [true,false]){
+  if(register){
+   await page.getByText("Create account").click();
+   await page.locator("#confirm").fill(password);
+  }
+  await page.locator("#user").fill(username);
+  await page.locator("#password").fill(password);
+  await page.locator("button[type=submit]").click();
+  await expect(page.locator(".hero")).toContainText(username);
+  expect((await context.cookies()).find(c=>c.name==="atlas_session")?.httpOnly).toBe(true);
+  await page.reload();
+  await expect(page.locator(".hero")).toContainText(username);
+  await page.getByLabel("Sign out",{exact:true}).click();
+  await expect(page.getByText("Welcome back")).toBeVisible();
+  expect((await context.cookies()).some(c=>c.name==="atlas_session")).toBe(false);
+ }
+});

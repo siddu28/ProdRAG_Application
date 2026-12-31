@@ -84,7 +84,7 @@ class TimeTests(unittest.TestCase):
             vid, = kwargs["versions"]
             return [dict(content=f"Leave {vid}", source="policy.txt", version_id=vid)]
         with patch.object(retriever, "get_stream_writer", return_value=lambda x: None), \
-             patch.object(retriever, "passages", side_effect=lambda r: r), \
+             patch.object(retriever, "passages", side_effect=lambda r, **kwargs: r), \
              patch.object(retriever, "search_enterprise_knowledge", side_effect=search):
             docs = retriever.retrieve_node(state)["documents"]
             self.assertEqual(len(docs), 2)

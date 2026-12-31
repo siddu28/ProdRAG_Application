@@ -424,7 +424,8 @@ elif view == mine:
     with st.container(border=True):
         files = st.file_uploader("Upload documents", type=["pdf", "txt", "md", "csv", "html", "htm", "docx", "pptx"],
                                  accept_multiple_files=True, key=f"files-{state.username}")
-        st.caption("10 MB per file · Antivirus and format checks run before parsing. Use unencrypted files without macros or attachments.")
+        st.caption("10 MB per file · Use unencrypted files without macros or attachments. "
+                   "After local safety and privacy checks, ambiguous passages may go to Groq for injection review.")
         if can_share:
             upload_access = audience_editor("upload", upload_access)
             st.caption("Visibility applies to new documents. Revisions and duplicates keep existing access.")

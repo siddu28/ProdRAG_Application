@@ -1,5 +1,19 @@
 # Local chat on Windows
 
+## Local injection classifier
+
+Install the local requirements and run this once from the project root before starting the API.
+
+```powershell
+.\.venv-local\Scripts\python.exe -m app.guardrails.install_injection
+```
+
+The installer downloads the pinned [Protect AI DeBERTa v3 base v2](https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2) ONNX export and tokenizer into `storage/models/injection` and verifies their SHA-256 digests. The runtime loads them locally on the CPU. Missing or invalid model files prevent screened requests from proceeding. Restart the API after replacing files.
+
+NeMo runs the local injection action after its deterministic input rules and before chat intent routing. Uploads are scanned after Presidio masking. Retrieved passages and cached evidence are screened locally. The score measures suspicion of prompt injection, not truth, topic, or every kind of unsafe content. Existing output and grounding checks remain separate. A user without personal uploads can still trigger Groq for topic classification.
+
+Text is scanned in overlapping token windows. Clear high-risk results block a message or file. Ambiguous messages and uploads may send up to four flagged windows together to Groq. Only an explicit allowance passes. An excessive number of uncertain windows, a failed review or an unexpected verdict stops processing. Uncertain retrieved text is excluded locally without an external review call. This protects existing indexed passages at retrieval time without rewriting the collection. Review the Logfire span **Local injection classifier** for score, source, window count and decision.
+
 ## Local document security
 
 Keep Microsoft Defender Antivirus enabled and updated. The local parser requires pywin32 on Windows. If Defender's command-line scanner is absent, install a working ClamAV scanner with updated signatures (`clamdscan` or `clamscan` on PATH). A failed, unavailable or timed-out scan stops ingestion. Scanner details stay out of user-facing errors. Audit events record the engine and file check result when available.

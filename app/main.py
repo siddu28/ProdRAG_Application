@@ -48,7 +48,7 @@ if settings.LOCAL_RAG:
     @app.exception_handler(frameworks.Unavailable)
     async def privacy_unavailable(request, exc):
         from fastapi.responses import JSONResponse
-        return JSONResponse(status_code=503, content={"detail": "Privacy checks are temporarily unavailable."})
+        return JSONResponse(status_code=503, content={"detail": "Safety checks are temporarily unavailable."})
 
     app.include_router(router)
     app.include_router(accounts)
@@ -157,8 +157,8 @@ def execute(request, send, user):
         except Exception as exc:
             if not settings.LOCAL_RAG or not isinstance(exc, frameworks.Unavailable):
                 raise
-            result = dict(question=policy.REDACTED, answer="Privacy checks are unavailable. Please retry shortly.",
-                          status="error", steps=["Privacy checks unavailable"], sources=[], calls=0, tokens=0, seconds=0)
+            result = dict(question=policy.REDACTED, answer="Safety checks are unavailable. Please retry shortly.",
+                          status="error", steps=["Safety checks unavailable"], sources=[], calls=0, tokens=0, seconds=0)
         if settings.LOCAL_RAG:
             audit.annotate(resource=UUID(request.thread_id), trace_id=result.get("trace_id"),
                            blocked=result["status"] in (policy.BLOCKED, "Restricted"), failed=result["status"] == "error",
@@ -268,6 +268,10 @@ def run_query(request, user, agent, revision, db):
         yield {"progress": "Checking your question"}
         mode = None
         if db is not None:
+            yield {"progress": "Screening your question for prompt injection"}
+            if frameworks.rail_issue(q, source="chat"):
+                return dict(question=policy.REDACTED, answer="I couldn't clear this request for safety. Please rephrase it.",
+                            status=policy.BLOCKED, sources=[], thought_process=["Retrieval: Skipped"])
             with logfire.span("Local intent router") as span:
                 decision = semantic_router.route(q)
                 mode = decision.mode
@@ -276,7 +280,8 @@ def run_query(request, user, agent, revision, db):
                                      "router.score": decision.score, "router.margin": decision.margin})
             yield {"progress": f"Intent: {decision.label} ({decision.source})"}
             with logfire.span("Check guardrails"):
-                rail_status = guard(q, bool(revision), mode=mode)
+                # Without personal uploads the existing topic policy still applies.
+                rail_status = None if revision or mode in {"help", "memory"} else guard(q, mode=mode)
                 rail_fired, rail_response = bool(rail_status), intent.HELP
             if not rail_fired and mode == "help":
                 yield {"progress": "Using the document assistant introduction"}
@@ -407,7 +412,7 @@ def run_query(request, user, agent, revision, db):
                 logfire.warning("Semantic cache unavailable", kind=type(exc).__name__)
                 cached, kind = None, "unavailable"
             logfire.info("Cache decision", outcome=kind)
-            if cached and (not cached.sources or not frameworks.safe_contexts(cached.sources)
+            if cached and (not cached.sources or not frameworks.safe_contexts(cached.sources, source="retrieval")
                            or frameworks.issue(cached.answer, output=True)
                            or policy.output_issue(cached.answer, cached.sources)):
                 logfire.warning("Rejected cached answer during output validation")
@@ -510,8 +515,8 @@ def run_query(request, user, agent, revision, db):
                 "thought_process": ["Groq rate limit"], "retry_after": error.seconds}
     except Exception as e:
         if settings.LOCAL_RAG and isinstance(e, frameworks.Unavailable):
-            return dict(question=policy.REDACTED, answer="Privacy checks are unavailable. Please retry shortly.",
-                        status="error", sources=[], thought_process=["Privacy checks unavailable"])
+            return dict(question=policy.REDACTED, answer="Safety checks are unavailable. Please retry shortly.",
+                        status="error", sources=[], thought_process=["Safety checks unavailable"])
         logfire.exception("Backend execution failed")
         return {
             "question": q,

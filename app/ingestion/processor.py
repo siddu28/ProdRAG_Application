@@ -88,7 +88,7 @@ def prepare_chunks(file_path, filename, private_upload):
     full_text = extract_text(file_path, filename)
     if not full_text:
         return
-    if private_upload:
+    if private_upload or settings.LOCAL_RAG:
         from app.guardrails.frameworks import upload_text
         full_text = upload_text(full_text)
     return split_chunks(full_text)
@@ -280,4 +280,7 @@ if __name__ == "__main__":
         run_universal_ingestion(target_dir, explicit_source_type=explicit_type, wipe=wipe_requested, sample=sample)
         print("Ingestion complete")
     finally:
+        if settings.LOCAL_RAG:
+            from app.guardrails.frameworks import shutdown
+            shutdown()
         print("Logfire flush:", logfire.force_flush())

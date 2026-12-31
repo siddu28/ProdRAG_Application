@@ -61,4 +61,8 @@ def build():
 if __name__ == "__main__":
     from app.tracing import configure
     configure("enterprise-ingestion")
-    build()
+    try:
+        build()
+    finally:
+        from app.guardrails.frameworks import shutdown
+        shutdown()

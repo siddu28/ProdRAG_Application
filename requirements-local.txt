@@ -6,6 +6,7 @@ python-dotenv
 requests
 streamlit>=1.69
 tokenizers
+onnxruntime
 qdrant-client
 fastembed==0.8.1
 flashrank
