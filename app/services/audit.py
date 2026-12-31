@@ -25,6 +25,7 @@ ACTIONS = {
     "DELETE /admin/users/{target}/sessions": "session.revoke",
     "GET /documents/recipients": "sharing.recipients", "GET /documents/departments": "sharing.departments",
     "GET /documents/versions": "document.list", "POST /documents": "document.upload",
+    "POST /documents/versions/compare": "version.compare",
     "PUT /documents/{document}/sharing": "document.share",
     "PUT /documents/versions/{version}/validity": "version.validity",
     "PUT /documents/versions/{version}/authority": "version.priority",

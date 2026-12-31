@@ -52,6 +52,10 @@ class NavigationTests(unittest.TestCase):
                                                                   "documents.revise", "documents.publish"],
                                    chats=[dict(id=str(i), title=f"Chat {i}") for i in range(12)]),
             "/conversations/7": [dict(role="user", content="Selected chat")],
+            "/documents/versions/compare": dict(previous=2, incoming=3, reviewed=0, cached=True, uncertain=0,
+                counts=dict(added=0, removed=0, modified=1, unchanged=0),
+                items=[dict(kind="modified", previous="25 days", incoming="30 days", previous_number=1,
+                            incoming_number=1, reason="Numbers changed")]),
             "/documents/versions": [
                 dict(filename="Policy", document_id="s", shared=True, version_id="s", current_id="s",
                      version_number=1, source="shared.txt", chunks=10, status="active"),
@@ -96,6 +100,11 @@ class NavigationTests(unittest.TestCase):
             self.assertTrue(app.button(key="publish-p"))
             self.assertTrue(app.button(key="publish-h"))
             self.assertEqual(len(app.date_input), 6)
+            app.toggle(key="diff-a-p-None").set_value(True).run()
+            self.assertIn("25 days", [item.value for item in app.text])
+            self.assertIn("30 days", [item.value for item in app.text])
+            app.selectbox(key="diff-a-p-None-filter").set_value("Added").run()
+            self.assertNotIn("25 days", [item.value for item in app.text])
             self.assertFalse(app.exception)
             self.assertFalse(app.chat_input)
             app.switch_page("views/memories.py").run()

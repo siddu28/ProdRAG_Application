@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from app.accounts import current_user
 from app.config import settings
 from app.guardrails import frameworks
-from app.ingestion.publication import artifacts, publish
+from app.ingestion.publication import artifacts, publish, visible_versions
 from app.services import answer_cache, database, audit
 
 router = APIRouter(prefix="/reviews")
@@ -69,9 +69,15 @@ _INBOX = """ FROM document_reviews r JOIN document_versions v USING(version_id)
 def inbox(user=Depends(current_user)):
     with database.pool.connection() as db:
         database.require_permission(db, user, "documents.review")
-        return db.execute("""SELECT r.id,c.filename,author.username,v.version_number,v.chunks,
+        rows = db.execute("""SELECT r.id,r.base_version,r.version_id,c.filename,author.username,v.version_number,v.chunks,
             v.effective_from,v.effective_until,v.source_authority,r.submitted_at,c.visibility"""
             + _INBOX + " ORDER BY r.submitted_at", (settings.PROFILE, user)).fetchall()
+        visible = set(visible_versions(db, user)) if rows else set()
+        for row in rows:
+            base = row.pop("base_version")
+            if str(base) in visible:
+                row["base_version"] = base
+        return rows
 
 
 @router.get("/{review}/preview")

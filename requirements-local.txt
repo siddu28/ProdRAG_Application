@@ -17,6 +17,8 @@ pypdf
 fonttools
 python-docx
 python-pptx
+lxml
+pywin32 ; sys_platform == "win32"
 beautifulsoup4
 
 langgraph-checkpoint-postgres>=3.3

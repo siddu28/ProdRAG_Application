@@ -202,6 +202,19 @@ CREATE TABLE IF NOT EXISTS document_reviews (
 CREATE UNIQUE INDEX IF NOT EXISTS one_open_review ON document_reviews(version_id) WHERE state='pending';
 CREATE INDEX IF NOT EXISTS review_inbox ON document_reviews(reviewer_id,state);
 
+CREATE TABLE IF NOT EXISTS document_comparisons (
+    document_id uuid NOT NULL,
+    previous_id uuid NOT NULL,
+    incoming_id uuid NOT NULL,
+    algorithm text NOT NULL,
+    report jsonb NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    PRIMARY KEY(previous_id,incoming_id,algorithm),
+    CHECK (previous_id <> incoming_id),
+    FOREIGN KEY(document_id,previous_id) REFERENCES document_versions(document_id,version_id) ON DELETE CASCADE,
+    FOREIGN KEY(document_id,incoming_id) REFERENCES document_versions(document_id,version_id) ON DELETE CASCADE
+);
+
 -- Reviewers receive only explicitly submitted drafts. Recheck eligibility on every read and decision.
 CREATE OR REPLACE FUNCTION eligible_reviewers(author uuid) RETURNS SETOF uuid LANGUAGE sql STABLE AS $$
     SELECT p.user_id FROM user_permissions p

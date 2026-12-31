@@ -17,7 +17,8 @@ def headers():
 
 def api(path, method="get", data=None):
     try:
-        r = requests.request(method, base_url + path, headers=headers(), json=data, timeout=300 if path.endswith("/decision") else 40)
+        r = requests.request(method, base_url + path, headers=headers(), json=data,
+                             timeout=300 if path.endswith(("/decision", "/compare")) else 40)
         if r.status_code == 401:
             st.session_state.clear()
             st.session_state.checked_cookie = True

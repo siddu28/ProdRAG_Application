@@ -10,22 +10,32 @@ from app.accounts import current_user
 from app.config import settings
 from app.guardrails.frameworks import issue, Unavailable
 from app.services import audit, database
-from zipfile import ZipFile
+from app.ingestion.file_security import MAX_BYTES, MIME, check_mime
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, Form
 import logfire
 
 from app.ingestion.processor import process_file
 from app.ingestion.versioning import classify_upload
+from app.ingestion.version_reports import ComparisonRequest, report
 from app.services import answer_cache
 
 router = APIRouter()
-MAX_BYTES = 10 * 1024 * 1024
-EXTENSIONS = {".txt", ".md", ".csv", ".pdf", ".docx", ".pptx", ".html", ".htm"}
+EXTENSIONS = set(MIME)
 
 
 def workspace_key(value):
     return hashlib.sha256(str(value).encode()).hexdigest()[:24] if value else ""
+
+
+@router.post("/documents/versions/compare")
+def compare_versions(data: ComparisonRequest, user=Depends(current_user)):
+    audit.annotate(resource=str(data.incoming), previous=str(data.previous))
+    with database.pool.connection() as db, db.transaction():
+        with logfire.span("Compare document versions"):
+            result = report(db, user, data)
+            audit.annotate(cached=result["cached"], reviewed=result["reviewed"])
+            return result
 
 
 @router.get("/documents/versions")
@@ -280,6 +290,7 @@ def upload(file: UploadFile, user=Depends(current_user), choice: str | None = No
     if (not name or len(name) > 110 or issue(name) or re.search(r'[<>:"/\\|?*\x00-\x1f]', name)
             or Path(name).is_reserved() or ext not in EXTENSIONS):
         raise HTTPException(400, "Use a valid PDF, DOCX, PPTX, HTML, TXT, Markdown or CSV filename.")
+    check_mime(ext, file.content_type)
     content = file.file.read(MAX_BYTES + 1)
     if len(content) > MAX_BYTES:
         raise HTTPException(413, "Maximum file size is 10 MB.")
@@ -298,10 +309,6 @@ def upload(file: UploadFile, user=Depends(current_user), choice: str | None = No
             with TemporaryDirectory() as temp:
                 path = Path(temp) / name
                 path.write_bytes(content)
-                if ext in (".docx", ".pptx"):
-                    with ZipFile(path) as archive:
-                        if sum(item.file_size for item in archive.infolist()) > 64 * 1024 * 1024:
-                            raise HTTPException(413, "Expanded document exceeds 64 MB.")
                 if settings.TOKEN_INDEX:
                     with database.pool.connection() as db, db.transaction():
                         result = classify_upload(db, user, name, digest, path, workspace, choice)

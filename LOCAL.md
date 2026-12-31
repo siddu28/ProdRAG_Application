@@ -1,5 +1,15 @@
 # Local chat on Windows
 
+## Local document security
+
+Keep Microsoft Defender Antivirus enabled and updated. The local parser requires pywin32 on Windows. If Defender's command-line scanner is absent, install a working ClamAV scanner with updated signatures (`clamdscan` or `clamscan` on PATH). A failed, unavailable or timed-out scan stops ingestion. Scanner details stay out of user-facing errors. Audit events record the engine and file check result when available.
+
+The upload API accepts up to 10 MiB per file. Local bulk imports and reprocessing support files up to 32 MiB. The service scans a temporary copy and parses the same bytes in a separate Python process. It checks file signatures, Office package structure, PDF attachments and actions, active HTML, and UTF-8 text. Declared MIME types are checked when specific. Plain text, CSV and Markdown have no unique binary signature.
+
+The parser accepts up to 500 PDF pages or presentation slides, 2 million extracted characters and 2,048 Office archive entries with 64 MiB total expansion. A single entry over 1 MiB and 250 times its compressed size is rejected. Each API process allows two concurrent file checks. Antivirus has a 60-second timeout and parsing has 30 seconds and 512 MiB. Python network and process creation hooks provide extra protection. The worker runs under the API account and is not a separate security sandbox.
+
+These checks apply to new local extractions. A binary duplicate can be skipped before parsing. Already indexed chunks are unchanged. The existing text guardrails run after file validation on user uploads. Passing file checks does not establish that the content is truthful or free of prompt injection.
+
 ## Privacy service and NeMo policies
 
 The local API now requires the Presidio service and NeMo Guardrails. Install requirements-local.txt and start the scanner before using chat or uploading files. The fresh setup Compose command below also starts this service. To add just the scanner to an existing installation, run

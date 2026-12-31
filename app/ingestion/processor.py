@@ -60,6 +60,9 @@ def store_file(data, bucket_name: str, destination_blob_name: str, is_json: bool
 
 def extract_text(file_path, filename):
     with logfire.span("Extract document text"):
+        if settings.LOCAL_RAG:
+            from app.ingestion.file_security import extract
+            return extract(file_path, filename)
         # 2. Extract Text based on extension
         ext = filename.lower().split('.')[-1]
         if ext == 'pdf':
@@ -179,7 +182,8 @@ def process_file(file_path: str, filename: str, source_type: str, workspace: str
                             raise ValueError("Shared document already published. Preserve the existing source.")
                         logfire.info("Skipping published baseline")
                         return
-                local_uri = store_file(file_path, settings.RAW_BUCKET, raw_gcs_path)
+                if not settings.LOCAL_RAG:
+                    local_uri = store_file(file_path, settings.RAW_BUCKET, raw_gcs_path)
             chunks = prepare_chunks(file_path, filename, private_upload)
             if chunks:
                 return index_chunks(file_path, filename, source_type, workspace, chunks, local_uri)

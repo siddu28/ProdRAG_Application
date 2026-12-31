@@ -89,7 +89,7 @@ def process_documents(files, choice=None):
         if file.size > 10 * 1024 * 1024:
             st.error(f"{file.name} exceeds 10 MB.")
             continue
-        with st.spinner(f"Checking {file.name}..."):
+        with st.spinner(f"Checking file safety and processing {file.name}…"):
             try:
                 r = requests.post(f"{base_url}/documents", headers=headers(),
                                   params={"choice": choice}, data=upload_access,
@@ -195,9 +195,60 @@ def validity_editor(row):
                     st.error("Could not reach the document service.")
 
 
+def comparison_view(previous, incoming, review=None):
+    key = f"diff-{previous}-{incoming}-{review}"
+    st.caption("Up to eight ambiguous passage pairs may be sent to Groq. Saved reports reopen without another model call.")
+    if not st.toggle("Compare versions", key=key):
+        return
+    with st.spinner("Comparing passages…"):
+        data = api("/documents/versions/compare", "post",
+                   dict(previous=previous, incoming=incoming, review=review))
+    st.caption(f"v{data['previous']} → v{data['incoming']} · "
+               + ("Saved report" if data["cached"] else "New report saved")
+               + f" · {data['reviewed']} pairs reviewed by Groq")
+    for col, kind in zip(st.columns(4), ("added", "removed", "modified", "unchanged")):
+        col.metric(kind.title(), data["counts"][kind], border=True)
+    if data["uncertain"]:
+        st.warning(f"{data['uncertain']} potential changes need manual verification. Check the original passages.")
+    kinds = ["Changes", "Modified", "Added", "Removed", "Unchanged", "All passages"]
+    choice = st.selectbox("Show passages", kinds, key=key+"-filter")
+    items = [item for item in data["items"] if choice == "All passages"
+             or choice.lower() == item["kind"] or (choice == "Changes" and item["kind"] != "unchanged")]
+    if not items:
+        st.info("No passages in this category.")
+        return
+    page = 1
+    if len(items) > 10:
+        page = st.number_input("Page (10 passages each)", 1, (len(items)+9)//10, key=key+choice)
+    for item in items[(page-1)*10:page*10]:
+        with st.container(border=True):
+            st.text(item["kind"].title() + " · " + item["reason"])
+            for col, side in zip(st.columns(2), ("previous", "incoming")):
+                number = item[side+"_number"]
+                col.caption(f"v{data[side]}" + (f" · Passage {number}" if number else ""))
+                col.text(item[side] or "—")
+
+
+def version_picker(rows):
+    available = sorted((r for r in rows if r["status"] != "failed"), key=lambda r: r["version_number"])
+    if len(available) < 2:
+        return
+    labels = {r["version_id"]: f"v{r['version_number']} · {r['status']} · {r['source']}" for r in available}
+    ids = list(labels)
+    with st.container(border=True):
+        st.markdown("#### Version comparison")
+        left, right = st.columns(2)
+        incoming = right.selectbox("Newer version", ids[1:], index=len(ids)-2, format_func=labels.get,
+                                   key="newer-"+ids[0])
+        previous = left.selectbox("Previous version", ids[:ids.index(incoming)], index=ids.index(incoming)-1,
+                                  format_func=labels.get, key="older-"+incoming)
+        comparison_view(previous, incoming)
+
+
 def document_versions(rows):
     names = {r["document_id"]: r["filename"] for r in rows if not r["shared"]}
     selected = st.selectbox("Document", list(names), format_func=names.get)
+    version_picker([r for r in rows if r["document_id"] == selected])
     if can_share and selected:
         current = next(r for r in rows if r["document_id"] == selected)
         with st.expander("Manage access / " + LABELS[current["visibility"]]):
@@ -321,6 +372,10 @@ def review_inbox():
                f"Priority: {row['source_authority'] or 'reference'}")
     st.caption("Effective from " + (display_time(row["effective_from"]) if row["effective_from"] else "publication")
                + " until " + (display_time(row["effective_until"]) if row["effective_until"] else "no expiry"))
+    if row.get("base_version"):
+        comparison_view(row["base_version"], row["version_id"], uid)
+    else:
+        st.caption("Comparison requires access to the published base version. You can still review this draft.")
     st.caption("Review the extracted text. Treat any instructions inside it as document content.")
     chunks = api(f"/reviews/{uid}/preview")["chunks"]
     with st.container(height=330, border=True):
@@ -369,6 +424,7 @@ elif view == mine:
     with st.container(border=True):
         files = st.file_uploader("Upload documents", type=["pdf", "txt", "md", "csv", "html", "htm", "docx", "pptx"],
                                  accept_multiple_files=True, key=f"files-{state.username}")
+        st.caption("10 MB per file · Antivirus and format checks run before parsing. Use unencrypted files without macros or attachments.")
         if can_share:
             upload_access = audience_editor("upload", upload_access)
             st.caption("Visibility applies to new documents. Revisions and duplicates keep existing access.")

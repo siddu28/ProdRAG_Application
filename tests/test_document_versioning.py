@@ -117,6 +117,12 @@ class UploadTests(unittest.TestCase):
                   patch.object(settings, "QDRANT_COLLECTION", settings.HYBRID_COLLECTION)):
                 original = "Employees receive 15 days of annual paid leave every year."
                 changed = original.replace("15", "20")
+                with self.assertRaises(HTTPException) as rejected:
+                    upload(a, "renamed.pdf", original)
+                self.assertEqual(rejected.exception.status_code, 422)
+                self.assertEqual(db.execute("SELECT count(*) AS n FROM document_versions").fetchone()["n"], 0)
+                self.assertFalse(Path("storage/raw").exists())
+                client.upsert.assert_not_called()
                 self.assertEqual(upload(a, "HR_v1.txt", original)["action"], "new")
                 self.assertEqual(upload(a, "copy.txt", original)["match"], "binary")
                 self.assertEqual(scan.call_count, 1)
@@ -255,6 +261,26 @@ class UploadTests(unittest.TestCase):
                 withdrawn = submit(db, a, v2, request)["id"]
                 decide(db, a, withdrawn, Decision(action="withdraw"))
                 review = submit(db, a, v2, request)["id"]
+                from app.ingestion.version_reports import report, ComparisonRequest
+                pair = ComparisonRequest(previous=v1, incoming=v2)
+                assigned = ComparisonRequest(previous=v1, incoming=v2, review=review)
+                first = report(db, a, pair)
+                self.assertFalse(first["cached"])
+                self.assertEqual(first["counts"]["modified"], 1)
+                with patch("app.ingestion.version_reports.guarded_text", side_effect=AssertionError):
+                    self.assertTrue(report(db, a, pair)["cached"])
+                for actor, query in [(b, pair), (third, assigned), (a, ComparisonRequest(previous=v2, incoming=v1))]:
+                    with self.assertRaises(HTTPException):
+                        report(db, actor, query)
+                db.execute("UPDATE users SET role_name='manager' WHERE id=%s", (a,))
+                set_sharing(db, a, doc, Sharing(visibility="departments", departments=[hr]))
+                self.assertTrue(report(db, third, assigned)["cached"])
+                with self.assertRaises(HTTPException):
+                    report(db, third, pair)
+                set_sharing(db, a, doc, Sharing(visibility="private"))
+                with self.assertRaises(HTTPException):
+                    report(db, third, assigned)
+                db.execute("UPDATE users SET role_name='editor' WHERE id=%s", (a,))
                 with patch.object(database.pool, "connection", return_value=nullcontext(db)):
                     self.assertEqual(inbox(third)[0]["id"], review)
                     self.assertIn(changed, preview(review, third)["chunks"])
