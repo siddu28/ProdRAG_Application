@@ -61,6 +61,31 @@ test("disposable FastAPI authentication",async({page,context})=>{
   expect((await context.cookies()).find(c=>c.name==="atlas_session")?.httpOnly).toBe(true);
   await page.reload();
   await expect(page.locator(".hero")).toContainText(username);
+  if(register){
+   await page.getByLabel("New chat",{exact:true}).click();
+   await page.screenshot({path:"test-results/start.png"});
+   await page.getByText("Explore a policy").click();
+   const stream=page.waitForResponse(r=>r.url().endsWith("/ask"));
+   await page.getByLabel("Send message").click();
+   await expect(page.getByRole("status")).toContainText("Searching documents");
+   await expect(page.locator(".reply strong").first()).toHaveText("Annual leave");
+   await page.getByText("Save as experience").click();
+   await expect(page.getByText("Saved to memory")).toBeVisible();
+   expect(await (await stream).text()).not.toContain("thought_process");
+   await page.reload();
+   await page.getByText("Retrieved chunks (1)").click();
+   await expect(page.locator(".passage")).toContainText("25 days");
+   await page.getByLabel("Message Atlas").fill("What about next year?");
+   await page.getByLabel("Message Atlas").press("Enter");
+   await expect(page.locator(".reply")).toHaveCount(2);
+   await page.setViewportSize({width:390,height:844});
+   await page.screenshot({path:"test-results/chat.png"});
+   await page.getByLabel("Delete conversation").click();
+   await page.getByText("Cancel").click();
+   await page.setViewportSize({width:1380,height:840});
+   await page.getByLabel("New chat",{exact:true}).click();
+   await expect(page.locator(".starter")).toBeVisible();
+  }
   await page.getByLabel("Sign out",{exact:true}).click();
   await expect(page.getByText("Welcome back")).toBeVisible();
   expect((await context.cookies()).some(c=>c.name==="atlas_session")).toBe(false);

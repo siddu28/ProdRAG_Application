@@ -2,9 +2,31 @@ import {NextRequest, NextResponse} from "next/server";
 
 const backend = process.env.ATLAS_BACKEND_URL || "http://127.0.0.1:8000";
 const cookie = "atlas_session";
+const uuid=/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+function visible(row:Record<string,unknown>){
+  const {role,content,answer,question,status,steps,seconds,calls,tokens,cache,sources,trace_id,reference_note}=row;
+  return {id:row.id,conflict:!!row.conflict,role,content,answer,question,status,steps,seconds,calls,tokens,cache,sources,trace_id,reference_note};
+}
+function chatStream(body:NonNullable<Response['body']>){
+  let pending="";
+  const lines=new TransformStream<string,string>({
+    transform(chunk,controller){
+      const parts=(pending+chunk).split("\n");
+      pending=parts.pop()!;
+      for(const line of parts){
+        if(!line.trim())continue;
+        const event=JSON.parse(line);
+        controller.enqueue(JSON.stringify(event.result?{result:visible(event.result)}:{progress:event.progress})+"\n");
+      }
+    }
+  });
+  return new Response(body.pipeThrough(new TextDecoderStream()).pipeThrough(lines).pipeThrough(new TextEncoderStream()),{
+    headers:{"Content-Type":"application/x-ndjson","Cache-Control":"private, no-store, no-transform","X-Accel-Buffering":"no"}
+  });
+}
 const routes: Record<string,string> = {
-  account: "/conversations", documents: "/documents/versions", memories: "/memories",
-  reviews: "/reviews", users: "/admin/users", audit: "/admin/audit?limit=30", health: "/"
+  account: "/conversations", memories: "/memories",
+  users: "/admin/users", health: "/"
 };
 type Context = { params: Promise<{action: string}> };
 function json(body: unknown, status = 200) {
@@ -21,6 +43,7 @@ async function handle(req:NextRequest, context:Context){
   const auth = ["login","register"].includes(action);
   const token = req.cookies.get(cookie)?.value;
   let body: string | undefined;
+  let method=action==="remove"?"DELETE":req.method;
   let path = "";
   if(post) {
     const origin = req.headers.get("origin");
@@ -28,28 +51,101 @@ async function handle(req:NextRequest, context:Context){
     if (!origin || origin !== scheme + "://" + req.headers.get("host") ||
         req.headers.get("content-type")?.split(";")[0] !== "application/json")
       return json({error:"Invalid request origin."},403);
-    if(!auth && !["logout","logout-others"].includes(action)) return json({},404);
+    if(!auth && !["logout","logout-others","create","ask","remove","memories","admin"].includes(action)) return json({},404);
     path = "/auth/" + action;
+    if(action==="admin"){
+      const input=await req.json().catch(()=>null);
+      const invalid=()=>json({error:"Invalid administration request."},400);
+      if(input?.operation==="department"){
+        path="/admin/departments";body=JSON.stringify({name:input.name});
+      }else{
+        if(typeof input?.id!=="string"||!uuid.test(input.id))return invalid();
+        path="/admin/users/"+input.id;
+        if(input.operation==="update"){
+          method="PUT";body=JSON.stringify(input.change);
+        }else if(input.operation==="revoke"){
+          method="DELETE";path+="/sessions";
+          if(input.session!=="all"){
+            if(typeof input.session!=="string"||!uuid.test(input.session))return invalid();
+            path+="?session_id="+input.session;
+          }
+        }else return invalid();
+      }
+    }
+    if(action==="memories"){
+      const data=await req.json().catch(()=>null);
+      const invalid=()=>json({error:"Invalid memory request."},400);
+      path="/memories";
+      switch(data?.operation){
+        case "automatic":
+          if(typeof data.enabled!=="boolean")return invalid();
+          method="PUT";path+="/automatic";body=JSON.stringify({enabled:data.enabled});break;
+        case "episode":
+          if(!Number.isSafeInteger(data.id)||data.id<1)return invalid();
+          path+="/episodes/"+data.id;break;
+        case "forget":case "edit":case "add":
+          if(data.operation!=="add"){
+            if(typeof data.id!=="string"||!uuid.test(data.id))return invalid();
+            path+="/"+data.id;method=data.operation==="forget"?"DELETE":"PUT";
+          }
+          if(method!=="DELETE"){
+            if(!["name","fact","preference"].includes(data.kind)||typeof data.body!=="string")return invalid();
+            body=JSON.stringify({kind:data.kind,body:data.body});
+          }
+          break;
+        default:return invalid();
+      }
+    }
+    if(action==="create")path="/conversations";
+    if(action==="ask"||action==="remove"){
+      const input=await req.json().catch(()=>null);
+      if(typeof input?.thread_id!=="string"||!uuid.test(input.thread_id))return json({error:"Invalid conversation."},400);
+      path="/conversations/"+input.thread_id;
+      if(action==="ask"){
+        if(typeof input.q!=="string"||!input.q.trim()||input.q.length>16000)return json({error:"Enter a question up to 16,000 characters."},400);
+        path="/query/stream";
+        body=JSON.stringify({q:input.q,thread_id:input.thread_id});
+      }
+    }
     if(auth){
       const input = await req.json().catch(()=>null);
       if(typeof input?.username !== "string" || typeof input?.password !== "string")
         return json({error:"Enter your username and password."},400);
       body = JSON.stringify({username:input.username,password:input.password});
     }
+  } else if(action==="sessions"){
+    const target=req.nextUrl.searchParams.get("id");
+    if(!target||!uuid.test(target))return json({error:"Invalid user ID."},400);
+    path="/admin/users/"+target+"/sessions";
+  } else if(action==="audit"){
+    const params=new URLSearchParams({limit:"30"});
+    for(const key of ["actor","action","outcome","since","until","before"]){
+      const value=req.nextUrl.searchParams.get(key);
+      if(value)params.set(key,value);
+    }
+    path="/admin/audit?"+params.toString();
   } else if(action === "thread"){
     const id = req.nextUrl.searchParams.get("id");
-    if(!id || !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) return json({},400);
+    if(!id || !uuid.test(id)) return json({},400);
     path = "/conversations/" + id;
   } else if(Object.hasOwn(routes,action)) path=routes[action];
   else return json({},404);
   if(!auth && !token && action!=="health") return json({error:"Please sign in."},401);
   try{
     const upstream=await fetch(backend+path,{
-      method:req.method,body,signal:AbortSignal.timeout(15000),cache:"no-store",redirect:"error",
+      method,body,signal:AbortSignal.any([req.signal,AbortSignal.timeout(action==="ask"?300000:action==="memories"?60000:15000)]),cache:"no-store",redirect:"error",
       headers:{"Content-Type":"application/json",...(!auth && token && action!=="health" ? {Authorization:"Bearer "+token} : {})}
     });
     if(action==="logout" && (upstream.ok || upstream.status===401)) return session(json({ok:true}),"");
     if(!upstream.ok){
+      if(path.startsWith("/admin/")&&[403,404,409,422].includes(upstream.status)){
+        const reason=await upstream.json().catch(()=>null);
+        return json({error:typeof reason?.detail==="string"?reason.detail:"Check your selection and try again."},upstream.status);
+      }
+      if(action==="memories"&&[403,404,422].includes(upstream.status)){
+        const reason=await upstream.json().catch(()=>null);
+        return json({error:typeof reason?.detail==="string"?reason.detail:"Check your memory details and try again."},upstream.status);
+      }
       const errors:Record<number,string>={
         401:auth?"Incorrect username or password.":"Your session expired. Sign in again.",
         403:"You do not have permission to open this section.",
@@ -59,24 +155,21 @@ async function handle(req:NextRequest, context:Context){
       return json({error:errors[upstream.status] || "The workspace is unavailable. Try again shortly."},upstream.status);
     }
     if(action==="health") return json({online:true});
+    if(action==="ask"&&upstream.body)return chatStream(upstream.body);
     const data=await upstream.json();
     if(auth){
       if(!data.token || typeof data.token!=="string") return json({error:"Invalid session."},502);
       return session(json({ok:true}),data.token);
     }
     if(action==="account" || action==="logout-others") return json(data);
-    if(action==="thread") return json(data.map(({role,content}:{role:string;content:string})=>({role,content})));
+    if(action==="create"||action==="remove")return json(data);
+    if(action==="thread") return json(data.map(visible));
     type Row = Record<string,string>;
-    const list = (rows:Row[],format:(r:Row)=>string[]) => json(rows.map(r=>{
-      const [title,detail,tag] = format(r);
-      return {title,detail,tag};
-    }));
     switch(action){
-      case "users": return list(data.accounts,r=>[r.username,r.role_name,r.is_active?"Active":"Inactive"]);
-      case "documents": return list(data,r=>[r.source,"Version "+r.version_number+" · "+r.chunks+" chunks",r.status]);
-      case "reviews": return list(data,r=>[r.filename,"Version "+r.version_number+" · "+r.username,"Pending"]);
-      case "audit": return list(data.events,r=>[r.action,r.username || "Anonymous",r.outcome]);
-      case "memories": return list(data,r=>[r.body,r.automatic?"Automatically saved":"Manually saved",r.kind]);
+      case "users":case "audit":case "admin":case "sessions":return json(data);
+      case "memories": return post?json(data):json(data.map((r:Row)=>({
+        id:r.id,kind:r.kind,body:r.body,automatic:r.automatic,updated_at:r.updated_at,source_thread:r.source_thread
+      })));
     }
     return json({},404);
   }catch{

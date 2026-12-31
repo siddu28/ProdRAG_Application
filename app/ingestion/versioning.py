@@ -114,32 +114,36 @@ def register(db, user, name, digest, text_digest, key, chunks, previous, version
                               (user, name)).fetchone()["document_id"]
         number = 1
     db.execute("""INSERT INTO document_versions(version_id,document_id,version_number,
-                  content_hash,normalized_content_hash,raw_key,chunks,profile,uploaded_at,supersedes,staged)
-                  VALUES (%s,%s,%s,%s,%s,%s,%s,%s,now(),%s,%s)""",
+                  content_hash,normalized_content_hash,raw_key,chunks,profile,uploaded_at,supersedes,staged,staged_audience)
+                  VALUES (%s,%s,%s,%s,%s,%s,%s,%s,now(),%s,%s,%s)""",
                (version_id, document, number, digest, text_digest, key, len(chunks), settings.PROFILE,
-                previous["version_id"] if previous else None, bool(previous)))
+                previous["version_id"] if previous else None, bool(previous),
+                previous["audience"] if previous else None))
     return document, number
 
 
-def find_duplicate(db, user, *, binary=None, normalized=None):
+def find_duplicate(db, user, audience, *, binary=None, normalized=None):
     duplicate = db.execute("""SELECT c.filename,v.chunks,v.version_number,v.staged,v.status
         FROM document_catalog c JOIN document_versions v USING(document_id)
-        WHERE c.owner_id=%s AND (v.content_hash=%s OR v.normalized_content_hash=%s)
+        JOIN document_audiences a USING(document_id)
+        WHERE c.owner_id=%s AND a.audience=%s::text[] AND (v.content_hash=%s OR v.normalized_content_hash=%s)
           AND v.status <> 'failed'
-        ORDER BY v.staged, v.recorded_at DESC LIMIT 1""", (user, binary, normalized)).fetchone()
+        ORDER BY v.staged, v.recorded_at DESC LIMIT 1""", (user, audience, binary, normalized)).fetchone()
     if duplicate:
         return dict(action="duplicate", name=duplicate["filename"], chunks=duplicate["chunks"],
                     match="binary" if binary else "normalized",
                     version=duplicate["version_number"], staged=duplicate["staged"], status=duplicate["status"])
 
 
-def classify_upload(db, user, name, digest, path, workspace, choice):
+def classify_upload(db, user, name, digest, path, workspace, choice, sharing=None):
     from app.guardrails.frameworks import upload_text
     from app.ingestion.processor import extract_text, split_chunks, index_chunks
 
     # Serialize file decisions for one owner, including simultaneous renamed uploads.
     db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", ("upload:" + str(user),))
-    duplicate = find_duplicate(db, user, binary=digest)
+    audience = ["private"] if sharing is None else [
+        sharing.visibility, *sorted({str(i) for i in sharing.departments + sharing.recipients})]
+    duplicate = find_duplicate(db, user, audience, binary=digest)
     if duplicate:
         return duplicate
     original = extract_text(str(path), name)
@@ -149,15 +153,16 @@ def classify_upload(db, user, name, digest, path, workspace, choice):
     with logfire.span("Check normalized document content"):
         text_digest = normalized_hash(path, original)
         if text_digest:
-            duplicate = find_duplicate(db, user, normalized=text_digest)
+            duplicate = find_duplicate(db, user, audience, normalized=text_digest)
             if duplicate:
                 return duplicate
 
     rows = db.execute("""SELECT DISTINCT ON(c.document_id) c.owner_id,c.filename,c.document_id,
-        v.version_id,v.version_number,v.raw_key,v.staged
+        v.version_id,v.version_number,v.raw_key,v.staged,a.audience
         FROM document_catalog c JOIN document_versions v USING(document_id)
-        WHERE c.owner_id=%s AND v.status <> 'failed'
-        ORDER BY c.document_id,v.version_number DESC""", (user,)).fetchall()
+        JOIN document_audiences a USING(document_id)
+        WHERE c.owner_id=%s AND a.audience=%s::text[] AND v.status <> 'failed'
+        ORDER BY c.document_id,v.version_number DESC""", (user, audience)).fetchall()
     chunks = split_chunks(guarded)
     if not chunks:
         raise HTTPException(422, "No readable text found. Scanned PDFs require OCR.")
@@ -183,7 +188,8 @@ def classify_upload(db, user, name, digest, path, workspace, choice):
         folder = f"uploads/{workspace}/{digest[:16]}"
         key = f"{folder}/{name}"
         root = Path("storage/processed") / settings.PROFILE / "uploads" / workspace
-        if (any(row["filename"].casefold() == name.casefold() for row in rows)
+        if (db.execute("SELECT 1 FROM document_catalog WHERE owner_id=%s AND lower(filename)=lower(%s)",
+                       (user, name)).fetchone()
                 or any(p.name.casefold() == f"{name}.json".casefold() and p.parent.name != digest[:16]
                        for p in root.glob("*/*.json"))):
             raise HTTPException(409, "Use a different filename for a separate document.")

@@ -1,0 +1,70 @@
+import {test,expect,type Page} from "@playwright/test";
+async function login(page:Page,user="atlas_admin"){
+ await page.goto("/");
+ await page.locator("#user").fill(user);
+ await page.locator("#password").fill(process.env.TEST_ADMIN_PASSWORD!);
+ await page.locator("button[type=submit]").click();
+ await expect(page.locator(".hero")).toContainText(user);
+}
+test.beforeEach(()=>test.skip(!process.env.ISOLATED_AUTH||!process.env.TEST_ADMIN_PASSWORD));
+
+test("manage membership and revoke a single session",async({page})=>{
+ await login(page);
+ await page.getByLabel("Administration").click();
+ const row=page.locator(".directory-row").filter({hasText:"sky"});
+ await expect(row).toContainText("editor");
+ await expect(page.locator(".directory-row").filter({hasText:"(you)"}).getByText("Edit access")).toHaveCount(0);
+ await page.screenshot({path:"test-results/admin.png",animations:"disabled"});
+ await row.getByText("2 sessions").click();
+ const dialog=page.getByRole("dialog");
+ await dialog.getByText("Revoke",{exact:true}).first().click();
+ await dialog.getByText("Confirm revocation").click();
+ await expect(row).toContainText("1 session");
+ await page.getByText("New department").click();
+ await dialog.getByLabel("Department name").fill("Design");
+ await dialog.getByText("Create department").click();
+ await expect(page.locator(".receipt")).toContainText("Created Design");
+ await row.getByText("Edit access").click();
+ await dialog.getByLabel("Role").selectOption("manager");
+ await dialog.getByLabel("Design").check();
+ await dialog.getByText("Review changes").click();
+ await expect(dialog).toContainText("Saving signs this user out");
+ await dialog.getByText("Confirm changes").click();
+ await expect(row).toContainText("manager");
+ await expect(row).toContainText("Design");
+ await expect(row).toContainText("0 sessions");
+ await row.getByText("Edit access").click();
+ await dialog.getByLabel("Account active").uncheck();
+ await dialog.getByText("Review changes").click();
+ await dialog.getByText("Confirm changes").click();
+ await expect(row).toContainText("Disabled");
+ await page.getByRole("button",{name:"Departments",exact:true}).click();
+ await page.locator(".team-line").filter({hasText:"Design"}).click();
+ await expect(page.locator(".directory-row")).toHaveCount(1);
+ await page.getByRole("button",{name:"Permissions",exact:true}).click();
+ await expect(page.locator(".matrix")).toContainText("users.manage");
+ await page.setViewportSize({width:390,height:844});
+ await expect(page.locator("body")).toHaveJSProperty("scrollWidth",390);
+});
+
+test("audit outcome filter and cursor paging",async({page})=>{
+ await login(page);
+ await page.getByLabel("Audit log").click();
+ await expect(page.locator(".audit-event").first()).toContainText("account.login");
+ await page.getByLabel("Outcome").selectOption("denied");
+ await page.getByText("Apply filters").click();
+ await expect(page.locator(".audit-event").first()).toContainText("document.share");
+ await page.getByText("Older").click();
+ await expect(page.locator(".audit-event")).toHaveCount(1);
+ await page.locator(".audit-event summary").click();
+ await expect(page.locator(".audit-info")).toContainText("Event #1");
+ await page.getByText("Newer").click();
+ await expect(page.locator(".audit-event")).toHaveCount(30);
+});
+test("viewer cannot read the admin APIs",async({page})=>{
+ await login(page,"ember");
+ await expect(page.getByLabel("Administration")).toHaveCount(0);
+ for(const path of ["users","audit"]){
+  expect(await page.evaluate(async p=>(await fetch("/api/atlas/"+p)).status,path)).toBe(403);
+ }
+});

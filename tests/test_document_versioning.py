@@ -103,11 +103,11 @@ class UploadTests(unittest.TestCase):
                        revision uuid,updated_at timestamptz, PRIMARY KEY(user_id,filename))""")
             db.execute(catalog, prepare=False)
 
-            def upload(owner, name, text, choice=None):
+            def upload(owner, name, text, choice=None, audience=None):
                 path = Path(name)
                 path.write_text(text, encoding="utf8")
                 return classify_upload(db, owner, name, sha256(path.read_bytes()).hexdigest(), path,
-                                       sha256(str(owner).encode()).hexdigest()[:24], choice)
+                                       sha256(str(owner).encode()).hexdigest()[:24], choice, audience)
 
             with (TemporaryDirectory() as tmp, chdir(tmp),
                   patch("app.guardrails.frameworks.upload_text", side_effect=lambda t: t) as scan,
@@ -372,6 +372,33 @@ class UploadTests(unittest.TestCase):
                 self.assertEqual((statuses[v1], statuses[v2]), ("expired", "active"))
                 self.assertIn(changed, search())
                 self.assertNotIn(original, search())
+                # One publisher, two different department audiences, nearly identical policies.
+                db.execute("UPDATE users SET role_name='admin' WHERE id=%s", (a,))
+                finance = Sharing(visibility="departments", departments=[hr])
+                devops = Sharing(visibility="departments", departments=[eng])
+                first = upload(a, "Finance.txt", original, audience=finance)
+                set_sharing(db, a, first["document_id"], finance)
+                base = db.execute("SELECT version_id FROM document_versions WHERE document_id=%s",
+                                  (first["document_id"],)).fetchone()["version_id"]
+                with self.assertRaises(HTTPException) as denied:
+                    upload(a, "DevOps.txt", changed, str(base), devops)
+                self.assertEqual(denied.exception.status_code, 409)
+                second = upload(a, "DevOps.txt", changed, audience=devops)
+                self.assertEqual(second["action"], "new")
+                self.assertNotEqual(second["document_id"], first["document_id"])
+                set_sharing(db, a, second["document_id"], devops)
+                with self.assertRaises(HTTPException) as review:
+                    upload(a, "Finance_v2.txt", changed, audience=finance)
+                self.assertEqual([m["target"] for m in review.exception.detail["matches"]], [str(base)])
+                self.assertEqual(upload(a, "Finance_v2.txt", changed, str(base), finance)["action"], "revision")
+                pending = db.execute("SELECT version_id FROM document_versions WHERE supersedes=%s",
+                                     (base,)).fetchone()["version_id"]
+                set_sharing(db, a, first["document_id"], Sharing(visibility="departments",departments=[hr,eng]))
+                with self.assertRaises(HTTPException) as denied:
+                    publish(db, a, pending, base)
+                self.assertEqual(denied.exception.status_code, 409)
+                set_sharing(db, a, first["document_id"], finance)
+                self.assertEqual(publish(db, a, pending, base), 2)
                 scan.side_effect = lambda _: "Employee <NAME> receives 10 days."
                 self.assertEqual(upload(b, "notes.txt", "Employee Alice receives 10 days.", "separate")["action"], "new")
                 self.assertEqual(upload(b, "notes.txt", "Employee Barry receives 10 days.")["action"], "revision")

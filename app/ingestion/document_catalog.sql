@@ -150,6 +150,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS one_active_document_version
 CREATE INDEX IF NOT EXISTS document_version_hash ON document_versions(content_hash);
 -- Existing Phase 1 entries are already searchable, even while pending review.
 ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS staged boolean NOT NULL DEFAULT false;
+-- Stable audience identity, independent of membership churn and temporary access dates.
+CREATE OR REPLACE VIEW document_audiences AS
+SELECT c.document_id,c.owner_id, ARRAY[c.visibility] ||
+    CASE WHEN c.visibility='departments' THEN ARRAY(
+        SELECT department_id::text FROM document_departments WHERE document_id=c.document_id ORDER BY department_id)
+    WHEN c.visibility='selected' THEN ARRAY(
+        SELECT user_id::text FROM document_recipients WHERE document_id=c.document_id ORDER BY user_id)
+    ELSE ARRAY[]::text[] END AS audience
+FROM document_catalog c;
+ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS staged_audience text[];
+UPDATE document_versions v SET staged_audience=a.audience FROM document_audiences a
+WHERE v.document_id=a.document_id AND v.staged AND v.staged_audience IS NULL;
 ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS normalized_content_hash text
     CHECK (normalized_content_hash ~ '^[0-9a-f]{64}$');
 CREATE INDEX IF NOT EXISTS document_version_normalized_hash

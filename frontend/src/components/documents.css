@@ -1,0 +1,61 @@
+.library .sectiontitle p,.library .box p,.docpanel p,.drop span{color:var(--muted);font-size:13px}
+.library .sectiontitle p{margin:10px 0}
+.library .box{padding:0 22px}
+.library .box p{margin:4px 0}
+.actions,.tools,.receipt,.doc summary,.members label{display:flex;align-items:center;gap:9px}
+.actions,.tools{flex-wrap:wrap}
+.tools,.receipt{justify-content:space-between;padding:18px 0}
+.tools .input{height:41px;max-width:100%}
+.actions [aria-pressed]{padding:8px 10px;font-size:13px;color:var(--muted);border-radius:9px;text-transform:capitalize}
+.actions [aria-pressed=true]{background:var(--highlight);color:var(--text);font-weight:750}
+.actions b{color:var(--accent);margin-left:3px}
+.receipt{border-radius:12px;background:var(--highlight);margin-bottom:18px;padding:14px;color:var(--text);overflow-wrap:anywhere}
+.doc,.library .box>.revision{border-top:1px solid var(--line);overflow-wrap:anywhere}
+.doc summary{cursor:pointer;padding:19px 0;gap:16px;list-style:none}
+.doc summary:hover strong{color:var(--accent)}
+.doc summary::-webkit-details-marker{display:none}
+.doc summary svg{flex:none}
+.doc[open] summary>svg{transform:rotate(180deg)}
+.fileicon{display:grid;place-items:center;flex:none;width:42px;height:47px;border-radius:10px;color:var(--accent);background:color-mix(in srgb,var(--gold) 16%,var(--surface))}
+.badges{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.badges span{font-weight:700;white-space:nowrap;color:var(--accent);padding:5px 9px;border-radius:8px;font-size:12px;background:var(--highlight)}
+.badges span[data-live=true]{color:var(--green);background:color-mix(in srgb,var(--green) 10%,var(--surface))}
+.revision{padding:18px 0}
+.doc .revision{margin:0 0 16px 56px;border-left:2px solid var(--gold);padding:4px 16px}
+.revision .actions:not(:empty){margin-top:12px}
+.docmenu{margin:0 0 20px 56px}
+.library .box .btn{height:35px;padding:0 12px;font-size:13px}
+.docpanel h2{margin:0}
+.docpanel fieldset{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0}
+.docpanel .btn{justify-self:start;max-width:100%;height:auto;min-height:41px;padding-block:8px}
+.docpanel .actions{margin:12px 0}
+.docpanel label{font-size:13px;font-weight:700}
+.docpanel :is(input:not([type=checkbox],[type=file]),select,textarea){display:block;background:var(--paper);border:1px solid var(--line);width:100%;border-radius:9px;padding:11px;margin-top:7px;font:inherit}
+.docpanel textarea{min-height:83px}
+.drop{display:grid;place-items:center;position:relative;gap:12px;text-align:center;padding:33px 12px;background:var(--paper);border:1px dashed var(--accent);border-radius:14px}
+.drop:focus-within,.drop:hover{background:var(--highlight)}
+.drop strong{font-size:17px}
+.drop svg{color:var(--accent)}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.evidence{margin:0 0 12px;border-top:1px solid var(--line);padding-top:14px}
+.evidence strong{font-size:17px;color:var(--accent)}
+.evidence p{margin:8px 0}
+.pair,.datepair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pair div{padding:15px;border-radius:12px;background:var(--highlight);white-space:pre-wrap}
+.pair b{display:block;color:var(--accent);font-size:12px;margin-bottom:9px}
+.pair div+div{background:color-mix(in srgb,var(--gold) 12%,var(--surface))}
+.members,.preview{max-height:32vh;overflow:auto}
+.preview p{padding:12px;background:var(--paper);white-space:pre-wrap}
+.members label{padding:7px 0}
+.members input{accent-color:var(--gold);width:17px;height:17px}
+@media(max-width:680px){
+ .doc summary{display:grid;grid-template-columns:35px minmax(0,1fr) 18px;gap:8px}
+ .fileicon{width:32px;height:38px}
+ .badges{grid-column:2;margin:0}
+ .doc summary>svg{grid-column:3;grid-row:1}
+ .doc .revision,.docmenu{margin-left:0}
+ .tools .input{width:100%}
+ .library .box{padding:0 14px}
+ .pair,.datepair{grid-template-columns:minmax(0,1fr)}
+ .docpanel{padding:18px}
+}

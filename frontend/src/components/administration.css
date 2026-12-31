@@ -1,0 +1,47 @@
+.admin-banner{display:grid;grid-template-columns:repeat(3,1fr);background:linear-gradient(95deg,#14160efa,#181910bc 68%,#251e15a6),url('/atlas.png') center 36%/cover;color:#fff9ea;border-radius:18px;padding:26px 0;margin-bottom:20px}
+.admin-banner>div{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;padding:0 10%;border-right:1px solid #ffffff38}
+.admin-banner>div:last-child{border:0}
+.admin-banner svg{color:#ffca54}
+.admin-banner b{grid-column:1/-1;font:500 44px/1 var(--serif)}
+.admin-filters,.session-line,.session-link,.team-line{display:flex;gap:12px;align-items:center}
+.admin-filters{flex-wrap:wrap;padding:0 0 18px;align-items:end}
+form.admin-filters{padding-top:20px}
+.admin-filters label{flex:1 1 165px;min-width:0;font-size:12px;font-weight:750}
+.admin-filters .input{height:42px;flex:1 1 190px;min-width:0}
+.admin-filters .input input{font-size:14px}
+.admin-filters :is(select,input[type=datetime-local]){border:1px solid var(--line);font:inherit;font-size:13px;padding:0 10px;color:var(--text);background:var(--paper);max-width:100%;min-width:0;border-radius:10px;height:42px}
+.admin-filters label :is(select,input){width:100%;display:block;margin-top:5px}
+.directory-row,.audit-event summary{display:grid;align-items:center;gap:16px;grid-template-columns:minmax(0,2fr) minmax(85px,1fr) 120px 115px;padding:16px 0;overflow-wrap:anywhere}
+.directory-row,.audit-event,.session-line,.team-line{border-top:1px solid var(--line)}
+.admin .good,.admin .box p.good{color:var(--green)}
+.admin .bad,.admin .box p.bad{color:var(--warn)}
+.session-link,.team-line span{color:var(--accent);font-size:13px;font-weight:720;gap:7px}
+.session-link:hover{text-decoration:underline}
+.session-line{padding:14px 0}
+.session-line button,.team-line span{margin-left:auto}
+.team-line{width:100%;padding:21px 0;text-align:left}
+.team-line:hover,.audit-event summary:hover{color:var(--accent)}
+.admin-editor{width:min(94%,545px)}
+.admin-editor fieldset{gap:16px}
+.admin-editor input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold)}
+.change-list,.audit-info{background:var(--paper);padding:16px;border-radius:12px;overflow-wrap:anywhere}
+.change-list p{margin:6px 0;color:var(--text)}
+.matrix{overflow:auto;padding-bottom:18px}
+.matrix table{width:100%;margin-bottom:18px;font-size:13px}
+.matrix :is(th,td){padding:13px;border-bottom:1px solid var(--line);text-align:center}
+.matrix svg{margin:auto}
+.matrix th:first-child{text-align:left;position:sticky;left:0;background:var(--surface)}
+.audit-event summary{cursor:pointer;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 112px 20px}
+.audit-event[open] svg{transform:rotate(180deg)}
+.audit-event summary::-webkit-details-marker{display:none}
+.audit-info{margin-bottom:14px;font-size:13px}
+@media(max-width:760px){
+ .directory-row,.audit-event summary{grid-template-columns:1fr 110px;gap:9px;font-size:13px}
+ .audit-event summary svg{justify-self:end}
+ .admin-banner{padding:16px 0}
+ .admin-banner>div{display:flex;align-items:start;flex-direction:column;font-size:12px;gap:6px;padding:0 10px}
+ .admin-banner span{min-height:36px}
+ .admin-banner b{font-size:34px}
+ .admin-filters>*{width:100%}
+ .admin .sectiontitle h1{font-size:34px}
+}

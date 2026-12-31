@@ -59,6 +59,8 @@ def document_inventory(db, user, profile):
                           WHERE r.document_id=c.document_id AND c.owner_id=%s) AS recipients,
                     ARRAY(SELECT d.department_id FROM document_departments d
                           WHERE d.document_id=c.document_id AND c.owner_id=%s) AS departments,
+                    ARRAY(SELECT d.name FROM document_departments dd JOIN departments d ON d.id=dd.department_id
+                          WHERE dd.document_id=c.document_id AND c.owner_id=%s ORDER BY d.name) AS department_names,
                     c.access_from,c.access_until, v.staged,
                     review.id AS review_id,review.state AS review_state,
                     review.note AS review_note,review.reviewer_id,
@@ -74,7 +76,7 @@ def document_inventory(db, user, profile):
                  WHERE version_id=v.version_id AND c.owner_id=%s
                  ORDER BY submitted_at DESC LIMIT 1) review ON true
             WHERE active.profile=%s AND NOT active.staged AND v.profile=active.profile
-            ORDER BY c.filename,c.document_id,v.version_number DESC""", (user, user, user, user, user, profile)).fetchall()
+            ORDER BY c.filename,c.document_id,v.version_number DESC""", (user, user, user, user, user, user, profile)).fetchall()
     result = []
     for row in rows:
         key = str(row["version_id"])
@@ -246,6 +248,7 @@ def validate_sharing(db, user, audience):
 
 
 def set_sharing(db, user, document, audience):
+    db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", ("upload:" + str(user),))
     validate_sharing(db, user, audience)
     audit.annotate(visibility=audience.visibility, recipients=sorted(map(str, audience.recipients)),
                    departments=sorted(map(str, audience.departments)),
@@ -311,7 +314,7 @@ def upload(file: UploadFile, user=Depends(current_user), choice: str | None = No
                 path.write_bytes(content)
                 if settings.TOKEN_INDEX:
                     with database.pool.connection() as db, db.transaction():
-                        result = classify_upload(db, user, name, digest, path, workspace, choice)
+                        result = classify_upload(db, user, name, digest, path, workspace, choice, audience)
                         # Revisions inherit access. A duplicate must never publish an existing file.
                         if result["action"] == "new" and visibility != "private":
                             set_sharing(db, user, result["document_id"], audience)

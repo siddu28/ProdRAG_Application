@@ -1,41 +1,46 @@
 "use client";
 import {useEffect,useState} from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import {ArrowUpRight,ArrowLeft,ChevronRight,ChartNoAxesColumn,CheckCheck,ClipboardCheck,Compass,FileText,Files,Layers3,LoaderCircle,LogOut,Menu,MessageSquare,Monitor,PanelLeft,Search,ShieldCheck,UserRound,UsersRound,X, type LucideIcon} from "lucide-react";
-import {Account,Entry,Message,api,ApiError,errorText} from "@/lib/atlas";
+import {Plus,ChevronRight,ChartNoAxesColumn,CheckCheck,ClipboardCheck,Compass,FileText,Files,Layers3,LogOut,Menu,MessageSquare,Monitor,PanelLeft,Search,ShieldCheck,UserRound,UsersRound,X, type LucideIcon} from "lucide-react";
+import {Account,Entry,api,ApiError,errorText} from "@/lib/atlas";
 import {Button} from "./ui/button";
+import Chat from "./chat";
+import Documents from "./documents";
+import dynamic from "next/dynamic";
+import Memories from "./memories";
+import {Administration,AuditLog} from "./administration";
 import {Brand,ThemeButton} from "./brand";
 
+const Evaluation=dynamic(()=>import("./evaluation"),{loading:()=><p role="status">Loading evaluation...</p>});
 type Props={account: Account;refresh:()=>Promise<void>;signOut:()=>void};
 const menu:[string,string,LucideIcon,string?][]=[
  ["home","Overview",Compass],["chats","Conversations",MessageSquare,"chat.ask"],
  ["documents","Documents",Files,"documents.read"],["memories","Memory",Layers3],
  ["reviews","Approvals",ClipboardCheck,"documents.review"],["users","Administration",UsersRound,"users.manage"],
- ["audit","Audit log",ShieldCheck,"audit.read"],["profile","My account",UserRound]
+ ["audit","Audit log",ShieldCheck,"audit.read"],["evaluation","Evaluation",ChartNoAxesColumn],["profile","My account",UserRound]
 ];
-const original:Record<string,string>={chats:"",documents:"documents",memories:"memories",reviews:"documents",users:"administration",audit:"administration",evaluation:"evaluation"};
-function legacy(view:string){
- const host=window.location.hostname==="localhost"?"localhost":"127.0.0.1";
- return "http://"+host+":8501/"+original[view]
-}
 function openView(){return new URLSearchParams(window.location.search).get("view")||"home"}
 
 export default function Workspace({account,refresh,signOut}:Props){
  const [view,setView]=useState(openView);
+ const [thread,setThread]=useState(()=>new URLSearchParams(location.search).get("thread"));
+ const [generation,restart]=useState(0);
  const [small,setSmall]=useState(false);
  const [drawer,setDrawer]=useState(false);
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState("");
  const [confirm,setConfirm]=useState(false);
- const allowed=menu.filter(([, , ,permission])=>!permission||account.permissions.includes(permission));
+ const allowed=menu.filter(([id])=>id!=="chats"||account.permissions.includes("documents.read")).filter(([, , ,permission])=>!permission||account.permissions.includes(permission));
  const active=allowed.find(([id])=>id===view)||menu[0];
  const [section,title]=active;
  useEffect(()=>{
-   const back=()=>setView(openView());window.addEventListener("popstate",back);
+   const back=()=>{setView(openView());setThread(new URLSearchParams(location.search).get("thread"))};window.addEventListener("popstate",back);
    return ()=>window.removeEventListener("popstate",back);
  },[]);
- function go(id:string){
-   window.history.pushState(null,"",id==="home"?"/":"?view="+id);setView(id);setMessage("");setDrawer(false);
+ function openChat(id="new"){go("chats",id)}
+ function go(id:string,chat:string|null=null){
+   if(chat==="new")restart(n=>n+1);setThread(chat);
+   window.history.pushState(null,"",id==="home"?"/":"?view="+id+(chat?"&thread="+encodeURIComponent(chat):""));setView(id);setMessage("");setDrawer(false);
    window.scrollTo(0,0);
  }
  async function logout(others=false){
@@ -51,8 +56,8 @@ export default function Workspace({account,refresh,signOut}:Props){
  const sidebar=<>
    <div className="sidebrand"><Brand/><button aria-label="Close navigation" className="mobile" onClick={()=>setDrawer(false)}><X/></button></div>
    <nav aria-label="Workspace">
+    {allowed.some(a=>a[0]==="chats")&&<button className="startchat" aria-label="New chat" title="New chat" onClick={()=>openChat()}><Plus/><span>New chat</span></button>}
     {allowed.map(([id,name,Icon])=><button key={id} title={name} aria-label={name} aria-current={section===id?"page":undefined} onClick={()=>go(id)}><Icon/><span>{name}</span></button>)}
-    <a href={legacy("evaluation")} target="_blank" rel="noreferrer" title="Evaluation in Streamlit"><ChartNoAxesColumn/><span>Evaluation</span><ArrowUpRight className="ml-auto external"/></a>
    </nav>
    <div className="sidefoot">
     <button className="person" onClick={()=>go("profile")} title="My account"><b>{initials}</b><span>{account.username}<small>{account.role_name}</small></span></button>
@@ -71,9 +76,10 @@ export default function Workspace({account,refresh,signOut}:Props){
     <Button aria-label="Open navigation" onClick={()=>setDrawer(true)} variant="ghost" size="icon" className="mobile"><Menu size={21}/></Button>
     <span>Workspace</span><ChevronRight size={14}/><strong>{title}</strong><div className="ml-auto"><ThemeButton/></div>
    </header>
-   <main className="content" key={section}>
+   <main className={section==="chats"&&thread?"chatpage":"content"} key={section}>
    {message && <div className="notice" role="status">{message}</div>}
-   {section==="home"?<>
+   {section==="evaluation"?<Evaluation/>:section==="users"?<Administration refresh={refresh}/>:section==="audit"?<AuditLog refresh={refresh}/>:
+   section==="memories"?<Memories account={account} refresh={refresh} openChat={openChat}/>:section==="documents"||section==="reviews"?<Documents account={account} refresh={refresh} reviews={section==="reviews"}/>:section==="home"?<>
     <section className="hero">
       <div className="eyebrow"><span/>Atlas · Enterprise RAG</div>
       <h1>Welcome, <em>{account.username}.</em></h1>
@@ -87,11 +93,10 @@ export default function Workspace({account,refresh,signOut}:Props){
      })}
     </div>
     <div className="panes">
-      {allowed.some(a=>a[0]==="chats")&&<section className="box"><div className="boxhead"><h2>Recent conversations</h2><button onClick={()=>go("chats")}>View all</button></div><Rows entries={chats.slice(0,5)} type="chats" refresh={refresh}/></section>}
-      {allowed.some(a=>a[0]==="documents")&&<section className="box"><div className="boxhead"><h2>Your uploads</h2><button onClick={()=>go("documents")}>View library</button></div><Rows entries={files.slice(0,5)} type="documents" refresh={refresh}/></section>}
+      {allowed.some(a=>a[0]==="chats")&&<section className="box"><div className="boxhead"><h2>Recent conversations</h2><button onClick={()=>go("chats")}>View all</button></div><Rows openChat={openChat} entries={chats.slice(0,5)} type="chats"/></section>}
+      {allowed.some(a=>a[0]==="documents")&&<section className="box"><div className="boxhead"><h2>Your uploads</h2><button onClick={()=>go("documents")}>View library</button></div><Rows entries={files.slice(0,5)} type="documents"/></section>}
     </div>
-    <p className="hint">For new chats and edits, <a href={legacy("chats")} target="_blank" rel="noreferrer">open Streamlit <ArrowUpRight size={14}/></a></p>
-   </>:section==="profile"?<>
+   </>:section==="chats"&&thread?<Chat key={thread+generation} initial={thread} account={account} refresh={refresh} close={()=>go("chats")} />:section==="profile"?<>
      <h1>My account</h1>
      <section className="box profile"><div className="person"><b>{initials}</b><span>{account.username}<small>{account.role_name}</small></span></div>
        <dl><dt>Departments</dt><dd>{account.departments.join(", ")||"None assigned"}</dd><dt>Automatic memory</dt><dd>{account.auto_memory?"On":"Off"}</dd><dt>Active sessions</dt><dd>{account.active_session_count}</dd></dl>
@@ -101,8 +106,8 @@ export default function Workspace({account,refresh,signOut}:Props){
        </div>
      </section>
    </>:<>
-    <div className="sectiontitle"><h1>{title}</h1><Button asChild variant="outline"><a href={legacy(section)} target="_blank" rel="noreferrer">Open in Streamlit <ArrowUpRight size={16}/></a></Button></div>
-    <Library key={section} section={section} chats={chats} refresh={refresh}/>
+    <div className="sectiontitle"><h1>{title}</h1><Button onClick={()=>openChat()}><Plus size={18}/>New chat</Button></div>
+    <Library openChat={openChat} chats={chats}/>
    </>}
    </main>
   </div>
@@ -116,51 +121,21 @@ export default function Workspace({account,refresh,signOut}:Props){
 }
 
 type Row=Entry&{id?:string};
-type Refresh=Pick<Props,"refresh">;
-function useList<T,>(path:string,refresh:Props["refresh"]){
- const [data,setData]=useState<T[]>();
- const [error,setError]=useState("");
- const [retry,setRetry]=useState(0);
- useEffect(()=>{
-   if(!path)return;
-   const controller=new AbortController();
-   setError("");
-   api<T[]>(path,undefined,controller.signal).then(setData).catch(err=>{
-     if(controller.signal.aborted)return;
-     if(err instanceof ApiError && err.status===401) void refresh();
-     else setError(errorText(err));
-   });
-   return ()=>controller.abort();
- },[path,retry,refresh]);
- const state=error?<div className="notice" role="alert">{error} <button onClick={()=>setRetry(n=>n+1)}>Retry</button></div>:!data?<LoaderCircle className="animate-spin m-6" aria-label="Loading"/>:null;
- return {data,state};
-}
-function Library({section,chats,refresh}:{section:string;chats:Row[]}&Refresh){
+type ChatLink={openChat?:(id:string)=>void};
+function Library({chats,openChat}:{chats:Row[]}&ChatLink){
  const [query,setQuery]=useState("");
- const {data,state}=useList<Row>(section==="chats"?"":section,refresh);
- const rows=section==="chats"?chats:data;
  return <section className="box">
    <div className="input"><Search/><input type="search" aria-label="Filter list" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Filter this list"/></div>
-   {rows?<Rows type={section} entries={rows.filter(r=>[r.title,r.detail,r.tag].join(" ").toLowerCase().includes(query.trim().toLowerCase()))} filtered={!!query} refresh={refresh}/>:state}
+   <Rows openChat={openChat} type="chats" entries={chats.filter(r=>[r.title,r.detail,r.tag].join(" ").toLowerCase().includes(query.trim().toLowerCase()))} filtered={!!query}/>
  </section>
 }
-function Rows({entries,type,filtered,refresh}:{entries:Row[];type:string;filtered?:boolean}&Refresh){
- const [thread,setThread]=useState<Row>();
+function Rows({entries,type,filtered,openChat}:{entries:Row[];type:string;filtered?:boolean}&ChatLink){
+
  if(!entries.length)return <div className="empty"><CheckCheck size={24}/>{filtered?"No results for this search.":"Nothing here yet."}</div>
  const Icon=menu.find(([id])=>id===type)?.[2]||Files;
  return <>{entries.map((r,i)=>{
    const line=<><Icon size={18}/><div>{r.title}{r.detail&&<small>{r.detail}</small>}</div>{r.id?<ChevronRight size={16}/>:r.tag&&<span>{r.tag}</span>}</>;
-   return r.id?<button key={r.id} className="row" onClick={()=>setThread(r)}>{line}</button>:<div key={i} className="row">{line}</div>
+   return r.id?<button key={r.id} className="row" onClick={()=>openChat?.(r.id!)}>{line}</button>:<div key={i} className="row">{line}</div>
  })}
- <Dialog.Root open={!!thread} onOpenChange={o=>{if(!o)setThread(undefined)}}>
-  <Dialog.Portal><Dialog.Overlay className="shade"/><Dialog.Content className="reader" aria-describedby={undefined}>
-    <Dialog.Close asChild><Button variant="outline"><ArrowLeft size={16}/>Back</Button></Dialog.Close>
-    <Dialog.Title>{thread?.title}</Dialog.Title>
-    {thread?.id && <Thread id={thread.id} refresh={refresh}/>}
-  </Dialog.Content></Dialog.Portal>
- </Dialog.Root></>
-}
-function Thread({id,refresh}:{id:string}&Refresh){
- const {data,state}=useList<Message>("thread?id="+id,refresh);
- return state||<>{data?.length?data.map((m,i)=><article key={i}><strong>{m.role==="user"?"You":"Atlas"}</strong><p>{m.content}</p></article>):<p>No messages yet.</p>}</>
+ </>
 }
