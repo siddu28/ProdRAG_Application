@@ -8,12 +8,33 @@ from argon2.exceptions import VerifyMismatchError
 from fastapi import APIRouter, Depends, HTTPException, Form, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from langgraph.checkpoint.postgres import PostgresSaver
-from pydantic import BaseModel, Field, SecretStr
+from pydantic import BaseModel, Field, SecretStr, field_validator
+from fastapi.exceptions import RequestValidationError
+from fastapi.routing import APIRoute
+from app import runtime
 
 from app.services import database, answer_cache, audit, freshness
 from app.config import settings
 
-router = APIRouter()
+class AccountRoute(APIRoute):
+    def get_route_handler(self):
+        handler = super().get_route_handler()
+
+        async def protected(request):
+            try:
+                response = await handler(request)
+            except RequestValidationError:
+                if self.path.startswith("/auth/"):
+                    # FastAPI validation details otherwise include the submitted input.
+                    raise HTTPException(422, "Invalid account details.") from None
+                raise
+            response.headers["Cache-Control"] = "private, no-store"
+            return response
+
+        return protected
+
+
+router = APIRouter(route_class=AccountRoute)
 hasher = PasswordHasher()
 bearer = HTTPBearer(auto_error=False)
 dummy = hasher.hash(secrets.token_urlsafe(32))
@@ -24,11 +45,27 @@ class LoginCredentials(BaseModel):
     password: SecretStr = Field(min_length=1, max_length=256)
 
 
+def acceptable(password):
+    return 15 <= len(password.strip()) <= 256 and len(set(password)) > 1
+
+
 class Credentials(LoginCredentials):
-    password: SecretStr = Field(min_length=12, max_length=256)
+    @field_validator("password")
+    @classmethod
+    def strong_password(cls, value):
+        if not acceptable(value.get_secret_value()):
+            raise ValueError("Choose a longer passphrase.")
+        return value
+
+
+class PasswordChange(BaseModel):
+    current_password: SecretStr = Field(min_length=1, max_length=256)
+    new_password: SecretStr = Field(min_length=1, max_length=256)
 
 
 def digest(token):
+    if runtime.PRODUCTION:
+        token = "production:" + token
     return hashlib.sha256(token.encode()).hexdigest()
 
 
@@ -50,11 +87,13 @@ def issue(db, user):
     db.execute("DELETE FROM sessions WHERE expires_at<=now()")
     db.execute("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(%s,%s,now()+interval '24 hours')",
                (digest(token), user["id"]))
-    return {"token": token, "username": user["username"]}
+    return {"token": token, "username": user["username"], "production": runtime.PRODUCTION}
 
 
 @router.post("/auth/ticket")
 def browser_ticket(auth: HTTPAuthorizationCredentials = Depends(bearer), user=Depends(current_user)):
+    if runtime.PRODUCTION:
+        raise HTTPException(403)
     ticket = secrets.token_urlsafe(32)
     with database.pool.connection() as db, db.transaction():
         db.execute("DELETE FROM browser_tickets WHERE expires_at<=now() OR session_hash=%s",
@@ -68,7 +107,7 @@ def browser_ticket(auth: HTTPAuthorizationCredentials = Depends(bearer), user=De
 def browser_login(request: Request, ticket: str = Form(...)):
     # Only the local Streamlit page can redeem this single-use code.
     origin = request.headers.get("origin")
-    if origin not in {"http://127.0.0.1:8501", "http://localhost:8501"}:
+    if runtime.PRODUCTION or origin not in {"http://127.0.0.1:8501", "http://localhost:8501"}:
         raise HTTPException(403)
     token = secrets.token_urlsafe(32)
     with database.pool.connection() as db, db.transaction():
@@ -91,6 +130,8 @@ def browser_login(request: Request, ticket: str = Form(...)):
 
 @router.post("/auth/register", status_code=201)
 def register(data: Credentials):
+    if not runtime.REGISTRATION_OPEN:
+        raise HTTPException(403, "Self-registration is disabled.")
     encoded = hasher.hash(data.password.get_secret_value())
     with database.pool.connection() as db, db.transaction():
         user = db.execute("""INSERT INTO users(id,username,password_hash) VALUES(%s,%s,%s)
@@ -112,7 +153,32 @@ def login(data: LoginCredentials):
             raise HTTPException(401, "Invalid username or password.") from None
         if not user or not user["is_active"]:
             raise HTTPException(401, "Invalid username or password.")
+        if runtime.PRODUCTION and not acceptable(data.password.get_secret_value()):
+            raise HTTPException(403, "Password update required before deployment.")
         return issue(db, user)
+
+
+@router.post("/auth/password")
+def change_password(data: PasswordChange, auth: HTTPAuthorizationCredentials = Depends(bearer),
+                    user=Depends(current_user)):
+    current = data.current_password.get_secret_value()
+    new = data.new_password.get_secret_value()
+    with database.pool.connection() as db, db.transaction():
+        row = db.execute("""SELECT id,username,password_hash FROM users
+                            WHERE id=%s AND is_active FOR UPDATE""", (user,)).fetchone()
+        if not row or not db.execute("""SELECT 1 FROM sessions WHERE user_id=%s AND token_hash=%s
+                                        AND expires_at>now() FOR UPDATE""",
+                                     (user, digest(auth.credentials))).fetchone():
+            raise HTTPException(401)
+        try:
+            hasher.verify(row["password_hash"], current)
+        except VerifyMismatchError:
+            raise HTTPException(403, "Current password is incorrect.") from None
+        if new == current or not acceptable(new):
+            raise HTTPException(422, "Choose a different passphrase with at least 15 characters.")
+        db.execute("UPDATE users SET password_hash=%s WHERE id=%s", (hasher.hash(new), user))
+        db.execute("DELETE FROM sessions WHERE user_id=%s", (user,))
+        return issue(db, row)
 
 
 @router.post("/auth/logout")

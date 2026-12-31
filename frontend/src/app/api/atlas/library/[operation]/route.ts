@@ -1,4 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
+import {sameOrigin,trustedHost} from "@/lib/server-policy";
 
 const backend=process.env.ATLAS_BACKEND_URL || "http://127.0.0.1:8000";
 const uuid=/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -11,6 +12,7 @@ function json(data:unknown,status=200){
 }
 async function handle(req:NextRequest,ctx:{params:Promise<{operation:string}>}){
  const {operation:op}=await ctx.params;
+ if(!trustedHost(req))return json({error:"Invalid workspace host."},403);
  const token=req.cookies.get("atlas_session")?.value;
  if(!token)return json({error:"Sign in again."},401);
  const headers=new Headers({Authorization:"Bearer "+token});
@@ -23,8 +25,7 @@ async function handle(req:NextRequest,ctx:{params:Promise<{operation:string}>}){
   else if(Object.hasOwn(reads,op))path=reads[op];
   else return invalid();
  }else{
-  const scheme=process.env.ATLAS_HTTPS==="true"?"https":"http";
-  if(req.headers.get("origin")!==scheme+"://"+req.headers.get("host"))return json({error:"Invalid request origin."},403);
+  if(!sameOrigin(req))return json({error:"Invalid request origin."},403);
   const type=req.headers.get("content-type")?.split(";")[0];
   if(op==="upload"){
    const choice=params.get("choice");

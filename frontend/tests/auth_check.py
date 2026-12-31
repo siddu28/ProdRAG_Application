@@ -28,7 +28,7 @@ app = FastAPI()
 app.include_router(administration.router)
 app.include_router(audit.routes(current_user))
 for route in router.routes:
-    if route.path in {"/auth/login", "/auth/register", "/auth/logout", "/auth/logout-others", "/conversations"}:
+    if route.path in {"/auth/login", "/auth/register", "/auth/password", "/auth/logout", "/auth/logout-others", "/conversations"}:
         app.router.routes.append(route)
 
 
@@ -56,7 +56,7 @@ def sample_answer(payload: dict, user=Depends(current_user)):
 
 @app.get("/")
 def health():
-    return {"ok": True}
+    return {"ok": True, "registration": True}
 
 
 @app.post("/memories/episodes/{message_id}")

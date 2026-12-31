@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from "next/server";
+import {production,sameOrigin,secure,trustedHost} from "@/lib/server-policy";
 
 const backend = process.env.ATLAS_BACKEND_URL || "http://127.0.0.1:8000";
 const cookie = "atlas_session";
@@ -34,11 +35,12 @@ function json(body: unknown, status = 200) {
 }
 function session(response: NextResponse, token: string) {
   response.cookies.set(cookie, token, {httpOnly:true, sameSite:"strict", path:"/api/atlas",
-    secure:process.env.ATLAS_HTTPS === "true", maxAge:token ? 86400 : 0});
+    secure, maxAge:token ? 86400 : 0});
   return response;
 }
 async function handle(req:NextRequest, context:Context){
   const {action} = await context.params;
+  if(!trustedHost(req))return json({error:"Invalid workspace host."},403);
   const post = req.method === "POST";
   const auth = ["login","register"].includes(action);
   const token = req.cookies.get(cookie)?.value;
@@ -46,13 +48,18 @@ async function handle(req:NextRequest, context:Context){
   let method=action==="remove"?"DELETE":req.method;
   let path = "";
   if(post) {
-    const origin = req.headers.get("origin");
-    const scheme = process.env.ATLAS_HTTPS === "true" ? "https" : "http";
-    if (!origin || origin !== scheme + "://" + req.headers.get("host") ||
+    if (!sameOrigin(req) ||
         req.headers.get("content-type")?.split(";")[0] !== "application/json")
       return json({error:"Invalid request origin."},403);
-    if(!auth && !["logout","logout-others","create","ask","remove","memories","admin"].includes(action)) return json({},404);
+    if(!auth && !["password","logout","logout-others","create","ask","remove","memories","admin"].includes(action)) return json({},404);
+    if(production && action==="register")return json({error:"Self-registration is disabled."},403);
     path = "/auth/" + action;
+    if(action==="password"){
+      const input=await req.json().catch(()=>null);
+      if(typeof input?.current_password!=="string"||typeof input?.new_password!=="string")
+        return json({error:"Enter both passwords."},400);
+      body=JSON.stringify({current_password:input.current_password,new_password:input.new_password});
+    }
     if(action==="admin"){
       const input=await req.json().catch(()=>null);
       const invalid=()=>json({error:"Invalid administration request."},400);
@@ -138,6 +145,9 @@ async function handle(req:NextRequest, context:Context){
     });
     if(action==="logout" && (upstream.ok || upstream.status===401)) return session(json({ok:true}),"");
     if(!upstream.ok){
+      if(action==="password" && upstream.status===403)return json({error:"Current password is incorrect."},403);
+      if(action==="password" && upstream.status===422)return json({error:"Use a different passphrase with at least 15 characters."},422);
+      if(action==="login" && upstream.status===403)return json({error:"Contact your administrator to update your password."},403);
       if(path.startsWith("/admin/")&&[403,404,409,422].includes(upstream.status)){
         const reason=await upstream.json().catch(()=>null);
         return json({error:typeof reason?.detail==="string"?reason.detail:"Check your selection and try again."},upstream.status);
@@ -154,10 +164,13 @@ async function handle(req:NextRequest, context:Context){
       };
       return json({error:errors[upstream.status] || "The workspace is unavailable. Try again shortly."},upstream.status);
     }
-    if(action==="health") return json({online:true});
     if(action==="ask"&&upstream.body)return chatStream(upstream.body);
     const data=await upstream.json();
-    if(auth){
+    if(action==="health" || auth || action==="password"){
+      if(Boolean(data.production)!==production)return json({error:"Workspace configuration mismatch."},503);
+    }
+    if(action==="health") return json({online:true,registration:!production && data.registration===true});
+    if(auth || action==="password"){
       if(!data.token || typeof data.token!=="string") return json({error:"Invalid session."},502);
       return session(json({ok:true}),data.token);
     }

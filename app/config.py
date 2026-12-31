@@ -1,13 +1,10 @@
 import os
 from dotenv import load_dotenv
-
-# Load environment variables
-load_dotenv()
+from app.runtime import PRODUCTION
 
 class Settings:
     LOCAL_RAG = os.getenv("LOCAL_RAG", "false").lower() == "true"
     if LOCAL_RAG:
-        load_dotenv("storage/services.env")
         os.environ.update(LOCAL_MODE="true", LANGSMITH_TRACING="false")
     CACHE_ENABLED = LOCAL_RAG and os.getenv("USE_SEMANTIC_CACHE", "true").lower() == "true"
     SEMANTIC_ROUTING = LOCAL_RAG and os.getenv("SEMANTIC_ROUTING", "true").lower() == "true"
@@ -29,7 +26,8 @@ class Settings:
     QDRANT_COLLECTION = "enterprise_rag"
     TOKEN_INDEX = False
     if LOCAL_RAG:
-        load_dotenv("storage/retrieval.env")
+        if not PRODUCTION:
+            load_dotenv("storage/retrieval.env")
         PROFILE = os.getenv("LOCAL_RETRIEVAL_PROFILE", "legacy")
         if PROFILE not in ("legacy", "bge256_v1"):
             raise ValueError("Unknown LOCAL_RETRIEVAL_PROFILE")

@@ -16,7 +16,7 @@ test("login, theme, validation and phone layout",async({page})=>{
  await page.locator("#password").fill("short");
  await page.locator("#confirm").fill("short");
  await page.locator("button[type=submit]").click();
- await expect(page.locator("form [role=alert]")).toContainText("12 characters");
+ await expect(page.locator("form [role=alert]")).toContainText("15 characters");
  await expect(page.locator("body")).toHaveJSProperty("scrollWidth",390);
  await page.screenshot({path:"test-results/mobile.png",fullPage:true});
 });
@@ -47,7 +47,7 @@ test("member sidebar, conversation reader, mobile navigation and refresh",async(
 test("disposable FastAPI authentication",async({page,context})=>{
  test.skip(!process.env.ISOLATED_AUTH);
  const username="atlas_"+randomBytes(9).toString("hex");
- const password=randomBytes(20).toString("hex");
+ let password=randomBytes(20).toString("hex");
  await page.goto("/");
  for(const register of [true,false]){
   if(register){
@@ -85,6 +85,23 @@ test("disposable FastAPI authentication",async({page,context})=>{
    await page.setViewportSize({width:1380,height:840});
    await page.getByLabel("New chat",{exact:true}).click();
    await expect(page.locator(".starter")).toBeVisible();
+  }
+  if(register){
+   await page.getByRole("navigation").getByLabel("My account").click();
+   await page.getByRole("button",{name:"Change password"}).click();
+   const dialog=page.getByRole("dialog");
+   const next=randomBytes(22).toString("hex");
+   await dialog.getByLabel("Current password").fill("incorrect");
+   await dialog.getByLabel("New password",{exact:true}).fill(next);
+   await dialog.getByLabel("Confirm new password").fill(next);
+   await dialog.getByRole("button",{name:"Update password"}).click();
+   await expect(dialog.getByRole("alert")).toContainText("Current password is incorrect");
+   await dialog.getByLabel("Current password").fill(password);
+   await dialog.getByRole("button",{name:"Update password"}).click();
+   await expect(page.getByText(/Password changed/)).toBeVisible();
+   password=next;
+   await page.reload();
+   await expect(page.getByText("Automatic memory")).toBeVisible();
   }
   await page.getByLabel("Sign out",{exact:true}).click();
   await expect(page.getByText("Welcome back")).toBeVisible();

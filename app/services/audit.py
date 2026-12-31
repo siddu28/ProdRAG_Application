@@ -16,6 +16,7 @@ _event = ContextVar("audit_event", default=None)
 # Match registered route templates, never raw paths, free text, headers or request bodies.
 ACTIONS = {
     "POST /auth/login": "account.login", "POST /auth/register": "account.register",
+    "POST /auth/password": "account.password_change",
     "POST /auth/logout": "account.logout", "POST /auth/logout-others": "session.end_others",
     "POST /auth/browser": "session.resume",
     "GET /admin/audit": "audit.read",

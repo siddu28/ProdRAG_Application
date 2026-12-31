@@ -102,6 +102,7 @@ export default function Workspace({account,refresh,signOut}:Props){
        <dl><dt>Departments</dt><dd>{account.departments.join(", ")||"None assigned"}</dd><dt>Automatic memory</dt><dd>{account.auto_memory?"On":"Off"}</dd><dt>Active sessions</dt><dd>{account.active_session_count}</dd></dl>
        <div className="flex flex-wrap gap-3">
        <Button disabled={busy} onClick={()=>logout()}><LogOut size={16}/>Sign out</Button>
+       <PasswordDialog refresh={refresh} username={account.username}/>
        {account.active_session_count>1&&<Button variant="outline" onClick={()=>setConfirm(true)}>Sign out other sessions</Button>}
        </div>
      </section>
@@ -118,6 +119,52 @@ export default function Workspace({account,refresh,signOut}:Props){
    </Dialog.Content></Dialog.Portal>
   </Dialog.Root>
  </div>
+}
+
+function PasswordDialog({refresh,username}:{refresh:Props["refresh"];username:string}){
+ const [open,setOpen]=useState(false);
+ const [saving,setSaving]=useState(false);
+ const [error,setError]=useState("");
+ const [done,setDone]=useState(false);
+ async function submit(event:React.FormEvent<HTMLFormElement>){
+   event.preventDefault();
+   if(saving)return;
+   const fields=new FormData(event.currentTarget);
+   const current=String(fields.get("current")), next=String(fields.get("next"));
+   if(Array.from(next.trim()).length<15 || new Set(next).size<2)
+     return setError("Use at least 15 characters and avoid repeating a single character.");
+   if(current===next)return setError("Choose a different password.");
+   if(next!==fields.get("confirm"))return setError("The new passwords don’t match.");
+   setError("");setSaving(true);
+   try{
+     await api("password",{current_password:current,new_password:next});
+     setDone(true);setOpen(false);await refresh();
+   }catch(err){setError(errorText(err))}
+   finally{setSaving(false)}
+ }
+ return <Dialog.Root open={open} onOpenChange={value=>{
+   if(!saving){setError("");setDone(false);setOpen(value)}
+ }}>
+   <Dialog.Trigger asChild><Button variant="outline">Change password</Button></Dialog.Trigger>
+   {done&&<p role="status" className="w-full">Password changed. Your other sessions have been signed out.</p>}
+   <Dialog.Portal><Dialog.Overlay className="shade"/><Dialog.Content className="modal">
+     <Dialog.Title>Change password</Dialog.Title>
+     <Dialog.Description>Use at least 15 characters. This signs you out of all other sessions, including Streamlit.</Dialog.Description>
+     <form onSubmit={submit} className="grid gap-4">
+       <input type="hidden" name="username" autoComplete="username" value={username}/>
+       {Object.entries({current:"Current password",next:"New password",confirm:"Confirm new password"}).map(([key,label])=>
+         <label key={key} className="grid gap-2">{label}
+           <span className="input"><input type="password" name={key} required maxLength={256}
+             autoComplete={key==="current"?"current-password":"new-password"}/></span>
+         </label>)}
+       {error&&<p role="alert">{error}</p>}
+       <div className="flex gap-3 justify-end">
+         <Dialog.Close asChild><Button type="button" disabled={saving} variant="outline">Cancel</Button></Dialog.Close>
+         <Button type="submit" disabled={saving}>{saving?"Saving…":"Update password"}</Button>
+       </div>
+     </form>
+   </Dialog.Content></Dialog.Portal>
+ </Dialog.Root>
 }
 
 type Row=Entry&{id?:string};

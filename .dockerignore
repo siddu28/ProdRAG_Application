@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+**/.env
+**/.env.*
+**/*.env
+**/secrets
+.logfire
+storage
+.venv-local
+enterprise_env
+**/node_modules
+**/.next
+**/*.log

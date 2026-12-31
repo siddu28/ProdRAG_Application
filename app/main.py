@@ -9,6 +9,7 @@ from app.agents.state import prompt_memory, thread_history
 import os
 import json
 from app.config import settings
+from app import runtime
 from app.gateway.groq_pool import GroqUnavailable
 from app.tracing import configure, usage, skip_http_trace, describe_question
 
@@ -108,7 +109,9 @@ def authorized_thread(request: QueryRequest, user=Depends(current_user)):
 
 @app.get("/")
 def home():
-    return {"message": "Enterprise LangGraph RAG API is live."}
+    return {"message": "Enterprise LangGraph RAG API is live.",
+            "registration": settings.LOCAL_RAG and runtime.REGISTRATION_OPEN,
+            "production": runtime.PRODUCTION}
 
 
 @app.get("/graph")

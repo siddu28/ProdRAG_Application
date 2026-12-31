@@ -55,3 +55,44 @@ Document tests exercise the multipart proxy with a fixture FastAPI upload and ve
 Memory tests use temporary rows and fixture handlers to verify the browser and proxy, including answer ID lookup. They do not write to the live Qdrant collection or exercise model-based memory extraction.
 
 Administration tests run the FastAPI account-management and audit handlers against temporary PostgreSQL tables and seeded audit events. The suite checks viewer restrictions, session revocation, account changes, department assignment and audit filtering.
+
+## Phase 7 live acceptance
+
+Use Atlas as the primary demo UI. Keep Streamlit available independently on loopback port 8501. The two clients share the API and storage, so switching clients cannot undo a backend change.
+
+With the local live test files present, run this from the repository root in a development environment with Chrome installed. This consumes Groq quota and creates audit events and traces.
+
+```powershell
+.venv-local\Scripts\python.exe frontend/tests/live_check.py --local-live
+```
+
+The browser signs in as a temporary manager, a teammate and a member of another department. A synthetic Kubernetes policy specifies 37 days of retention. The test checks duplicate handling, retrieval, citations after refresh, exact reuse, a case-only semantic cache hit, previous-question recall, saved experience and department isolation. A staged change to 53 days should become visible only after publication. The final checks cover contact information, profile recall in a new chat and logout.
+
+The runner removes the generated accounts, departments, checkpoints, scoped cache entries, upload artifacts and vectors during normal teardown. Audit events and telemetry remain. A killed process can leave fixtures behind. The runner prints the unique fixture prefix for investigation. Never run it against production.
+
+## Phase 8 readiness baseline
+
+Run the following read-only local preflight from the repository root. It returns a nonzero exit code if a check fails and makes no Groq calls.
+
+```powershell
+.venv-local\Scripts\python.exe frontend/scripts/local_readiness.py
+```
+
+It checks for a build artifact, API reachability through Atlas, anonymous access rejection, cache headers, PostgreSQL tables, Redis search index, Presidio response and Qdrant collection health. It assumes a populated local stack. A new installation may still need its first episode. A green result covers local dependencies only.
+
+Before public deployment, replace demo credentials, review registration and secrets, configure HTTPS and secure cookies, and enforce request limits on authentication, uploads and queries. Measure concurrent streaming, cold model startup, memory use and provider fallback behavior. Exercise backup restoration across PostgreSQL, uploaded files and Qdrant, verify monitoring, then rehearse rollback in staging.
+
+### Phase 8.2 · Accounts and server secrets
+
+**Local use.** Existing passwords continue to work. New passwords require 15 characters after trimming outer whitespace. In **My account → Change password**, enter the current password and confirm a different new password. A successful update replaces the Argon2 hash and revokes every existing session and linked browser ticket in one PostgreSQL transaction. Atlas receives a fresh session. If the network drops after the change, sign in with the new password. The audit action is `account.password_change`. Set `RAG_ALLOW_REGISTRATION=false` on FastAPI to close local sign-up.
+
+**Before enabling production**, provision a separate database with an authorized administrator and a private passphrase. If migrating existing accounts, change short passwords through Atlas first. Production rejects short passwords at sign-in and disables self-registration. Replace demo credentials and rotate previously shared API keys with the providers. Keep the backend, databases and backup UI private.
+
+| Process | Required production configuration |
+|---|---|
+| Both | Set `RAG_ENV=production` in the process environment before startup. The Next.js build alone does not activate this mode. |
+| FastAPI | Set `LOCAL_RAG=true` to use the authenticated stack. Set `LOCAL_RETRIEVAL_PROFILE=bge256_v1`, `RETRIEVAL_MODE=hybrid` and `RERANK_MODE=off` to match the current indexes. |
+| FastAPI secrets | Supply `GROQ_API_KEY`, `RAG_PG_PASSWORD`, `RAG_REDIS_PASSWORD` and optionally `LOGFIRE_TOKEN`. For each value use an environment variable or its `_FILE` counterpart pointing at a mounted single-line secret. Supply only one source per secret. Restart after rotation. |
+| Atlas | Set `ATLAS_ORIGIN=https://atlas.example.com` using the actual public hostname without a trailing slash. Terminate TLS at the reverse proxy and preserve the original Host header. The default API address is loopback. Keep provider and database secrets out of the frontend process. |
+
+Production skips the app's local dotenv loaders, requires secure Atlas cookies, and separates session hashes from local ones. The local browser-ticket flow is disabled in production. The loopback preflight assumes local mode. Verify the real HTTPS endpoint separately before deployment.

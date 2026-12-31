@@ -8,13 +8,16 @@ import Workspace from "@/components/workspace";
 
 function Login({refresh,notice}:{refresh:()=>Promise<void>;notice:string}){
  const [register,setRegister]=useState(false);
+ const [open,setOpen]=useState(false);
  const [show,setShow]=useState(false);
  const [error,setError]=useState("");
  const [busy,setBusy]=useState(false);
  const [online,setOnline]=useState<boolean|null>(null);
  useEffect(()=>{
   let active=true;
-  function ping(){api("health").then(()=>{if(active)setOnline(true)}).catch(()=>{if(active)setOnline(false)})}
+  function ping(){api<{registration:boolean}>("health").then(data=>{
+    if(active){setOnline(true);setOpen(data.registration);if(!data.registration)setRegister(false)}
+  }).catch(()=>{if(active)setOnline(false)})}
   ping();const id=setInterval(ping,60000);return ()=>{active=false;clearInterval(id)};
  },[]);
  async function submit(e:React.FormEvent<HTMLFormElement>){
@@ -23,7 +26,7 @@ function Login({refresh,notice}:{refresh:()=>Promise<void>;notice:string}){
    const username=String(fields.get("username")).trim();
    const password=String(fields.get("password"));
    if(!/^[a-zA-Z0-9_.-]{3,48}$/.test(username))return setError("Use 3–48 letters, numbers, dots, hyphens or underscores for your username.");
-   if(register && password.length<12)return setError("Choose a password with at least 12 characters.");
+   if(register && Array.from(password.trim()).length<15)return setError("Choose a password with at least 15 characters.");
    if(register && fields.get("confirm")!==password)return setError("The passwords don’t match.");
    setBusy(true);setError("");
    try{
@@ -51,14 +54,14 @@ function Login({refresh,notice}:{refresh:()=>Promise<void>;notice:string}){
        <label htmlFor="user">Username</label>
        <div className="input"><UserRound/><input id="user" name="username" required maxLength={48} placeholder={register?"Choose a username":"Enter your username"} autoComplete="username" autoCapitalize="none" spellCheck={false}/></div>
        <label htmlFor="password">Password</label>
-       <div className="input"><LockKeyhole/><input id="password" name="password" type={show?"text":"password"} required maxLength={256} autoComplete={register?"new-password":"current-password"} placeholder={register?"At least 12 characters":"Enter your password"}/>
+       <div className="input"><LockKeyhole/><input id="password" name="password" type={show?"text":"password"} required maxLength={256} autoComplete={register?"new-password":"current-password"} placeholder={register?"At least 15 characters":"Enter your password"}/>
         <button type="button" aria-label={show?"Hide password":"Show password"} onClick={()=>setShow(!show)}>{show?<EyeOff/>:<Eye/>}</button>
        </div>
        {register && <><label htmlFor="confirm">Confirm password</label><div className="input"><Check/><input id="confirm" name="confirm" type={show?"text":"password"} required maxLength={256} placeholder="Repeat your password" autoComplete="new-password"/></div></>}
        {(error||notice) && <div role="alert" className="notice">{error||notice}</div>}
        <Button size="lg" type="submit" className="mt-7">{busy?<LoaderCircle className="animate-spin" size={19}/>:<>{register?"Create account":"Sign in"} <ArrowRight size={19}/></>}</Button>
        </fieldset>
-       <div className="swap">{register?"Already have an account?":"New to Atlas?"} <button type="button" disabled={busy} onClick={()=>{setError("");setShow(false);setRegister(!register)}}>{register?"Sign in":"Create account"}</button></div>
+       {open&&<div className="swap">{register?"Already have an account?":"New to Atlas?"} <button type="button" disabled={busy} onClick={()=>{setError("");setShow(false);setRegister(!register)}}>{register?"Sign in":"Create account"}</button></div>}
      </form>
      <div className="privacy"><ShieldCheck size={16}/> Sessions expire after 24 hours</div>
    </section>

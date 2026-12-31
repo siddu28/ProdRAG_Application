@@ -4,13 +4,12 @@ from pathlib import Path
 from contextlib import contextmanager
 from uuid import uuid4
 
-from dotenv import load_dotenv
+from app import runtime
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 from fastapi import HTTPException
 
-load_dotenv("storage/services.env")
 pool = ConnectionPool(
     kwargs=dict(host="127.0.0.1", port=55432, user="rag", dbname="enterprise_rag",
                 password=os.environ["RAG_PG_PASSWORD"], autocommit=True, row_factory=dict_row,

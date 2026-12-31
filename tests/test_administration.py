@@ -50,6 +50,49 @@ class AdministrationTests(unittest.TestCase):
     def auth(data):
         return {"Authorization": "Bearer " + data["token"]}
 
+    def test_password_rotation(self):
+        c = self.client
+        previous = self.creds["password"]
+        other = self.auth(c.post("/auth/login", json=self.creds).json())
+        ticket = c.post("/auth/ticket", headers=other).json()["ticket"]
+        fresh = uuid4().hex
+        def change(current, new):
+            return c.post("/auth/password", headers=self.member,
+                          json={"current_password": current, "new_password": new})
+        self.assertEqual(change("incorrect", fresh).status_code, 403)
+        self.assertEqual(change(previous, previous).status_code, 422)
+        self.assertEqual(change(previous, "short").status_code, 422)
+        self.assertEqual(c.get("/conversations", headers=other).status_code, 200)
+        result = change(previous, fresh)
+        self.assertEqual(result.status_code, 200)
+        self.assertIn("no-store", result.headers["cache-control"])
+        for old in (self.member, other):
+            self.assertEqual(c.get("/conversations", headers=old).status_code, 401)
+        self.assertEqual(c.post("/auth/browser", data={"ticket": ticket},
+                                headers={"Origin": "http://localhost:8501"}).status_code, 401)
+        self.assertEqual(c.get("/conversations", headers=self.auth(result.json())).status_code, 200)
+        self.assertEqual(c.post("/auth/login", json=self.creds).status_code, 401)
+        self.assertEqual(c.post("/auth/login", json=dict(self.creds, password=fresh)).status_code, 200)
+        events = self.db.execute("SELECT * FROM audit_events WHERE action='account.password_change'").fetchall()
+        self.assertEqual(len(events), 4)
+        for secret in (previous, fresh, result.json()["token"]):
+            self.assertNotIn(secret, str(events))
+
+    def test_auth_policy(self):
+        c = self.client
+        bad = c.post("/auth/register", json={"username":"example","password":"short-secret"})
+        self.assertEqual(bad.status_code, 422)
+        self.assertNotIn("short-secret", bad.text)
+        with patch.object(accounts.runtime,"REGISTRATION_OPEN",False):
+            self.assertEqual(c.post("/auth/register", json=self.creds).status_code, 403)
+        with patch.object(accounts.runtime,"PRODUCTION",True):
+            self.assertEqual(c.get("/conversations", headers=self.member).status_code, 401)
+            signed = self.auth(c.post("/auth/login",json=self.creds).json())
+            self.assertEqual(c.post("/auth/ticket", headers=signed).status_code, 403)
+            self.db.execute("UPDATE users SET password_hash=%s WHERE id=%s",
+                            (accounts.hasher.hash("legacy"), self.target))
+            self.assertEqual(c.post("/auth/login", json=dict(self.creds,password="legacy")).status_code,403)
+
     def test_boundaries(self):
         c = self.client
         self.assertEqual(c.get("/admin/users").status_code, 401)
