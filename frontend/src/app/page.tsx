@@ -4,9 +4,11 @@ import {ArrowRight, Check, Eye, EyeOff, LoaderCircle, LockKeyhole, ShieldCheck, 
 import {Account,api,ApiError,errorText} from "@/lib/atlas";
 import {Button} from "@/components/ui/button";
 import {Brand,ThemeButton} from "@/components/brand";
+import {GoogleLogin} from "@/components/google";
 import Workspace from "@/components/workspace";
 
 function Login({refresh,notice}:{refresh:()=>Promise<void>;notice:string}){
+ const [google,setGoogle]=useState(false);
  const [register,setRegister]=useState(false);
  const [open,setOpen]=useState(false);
  const [show,setShow]=useState(false);
@@ -16,8 +18,8 @@ function Login({refresh,notice}:{refresh:()=>Promise<void>;notice:string}){
  const [limited,setLimited]=useState(false);
  useEffect(()=>{
   let active=true;
-  function ping(){api<{registration:boolean;status:string;online:boolean}>("health").then(data=>{
-    if(active){setOnline(data.online);setLimited(data.status!=="ready");setOpen(data.registration);if(!data.registration)setRegister(false)}
+  function ping(){api<{google_enabled:boolean;registration:boolean;status:string;online:boolean}>("health").then(data=>{
+    if(active){setGoogle(data.google_enabled);setOnline(data.online);setLimited(data.status!=="ready");setOpen(data.registration);if(!data.registration)setRegister(false)}
   }).catch(()=>{if(active){setOnline(false);setLimited(false)}})}
   ping();const id=setInterval(ping,60000);return ()=>{active=false;clearInterval(id)};
  },[]);
@@ -52,6 +54,7 @@ function Login({refresh,notice}:{refresh:()=>Promise<void>;notice:string}){
        <div className="eyebrow"><span/>Enterprise knowledge</div>
        <h1>{register?"Create account":"Welcome back"}</h1>
        <p>{register?"Join your enterprise knowledge workspace.":"Sign in to your workspace."}</p>
+       {!register&&google&&<GoogleLogin busy={busy} setBusy={setBusy} refresh={refresh}/>}
        <fieldset disabled={busy}>
        <label htmlFor="user">Username</label>
        <div className="input"><UserRound/><input id="user" name="username" required maxLength={48} placeholder={register?"Choose a username":"Enter your username"} autoComplete="username" autoCapitalize="none" spellCheck={false}/></div>

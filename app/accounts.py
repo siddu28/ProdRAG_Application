@@ -7,13 +7,12 @@ from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from fastapi import APIRouter, Depends, HTTPException, Form, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from langgraph.checkpoint.postgres import PostgresSaver
 from pydantic import BaseModel, Field, SecretStr, field_validator
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
-from app import runtime
+from app import runtime, google_login
 
-from app.services import database, answer_cache, audit, freshness, limits
+from app.services import database, audit, freshness, limits
 from app.config import settings
 
 class AccountRoute(APIRoute):
@@ -149,14 +148,88 @@ def login(data: LoginCredentials):
         user = db.execute("SELECT id,username,password_hash,is_active FROM users WHERE username=%s FOR SHARE",
                           (data.username.lower(),)).fetchone()
         try:
-            hasher.verify(user["password_hash"] if user else dummy, data.password.get_secret_value())
+            hasher.verify(user["password_hash"] if user and user["password_hash"] else dummy,
+                          data.password.get_secret_value())
         except VerifyMismatchError:
             raise HTTPException(401, "Invalid username or password.") from None
-        if not user or not user["is_active"]:
+        if not user or not user["password_hash"] or not user["is_active"]:
             raise HTTPException(401, "Invalid username or password.")
         if runtime.PRODUCTION and not acceptable(data.password.get_secret_value()):
             raise HTTPException(403, "Password update required before deployment.")
         return issue(db, user)
+
+
+@router.post("/auth/google/challenge")
+def google_challenge(response: Response):
+    return google_login.challenge(response, digest)
+
+
+@router.post("/auth/google/login")
+def google_sign_in(data: google_login.Credential, request: Request, response: Response):
+    return google_login.authenticate(data, request, response, digest, issue)
+
+
+@router.get("/auth/identities")
+def identities(user=Depends(current_user)):
+    with database.pool.connection() as db:
+        row = db.execute("""SELECT u.password_hash IS NOT NULL AS has_password,
+            i.email AS google_email, i.created_at AS linked_at
+            FROM users u LEFT JOIN user_identities i ON i.user_id=u.id AND i.provider='google'
+            WHERE u.id=%s AND u.is_active""", (user,)).fetchone()
+        if not row:
+            raise HTTPException(401)
+        return {**row, "google_enabled": bool(runtime.GOOGLE_CLIENT_ID)}
+
+
+@router.post("/auth/google/link/challenge")
+def google_link_challenge(response: Response, auth: HTTPAuthorizationCredentials = Depends(bearer),
+                          user=Depends(current_user)):
+    return google_login.challenge(response, digest, digest(auth.credentials))
+
+
+def confirm_password(db, user, session_hash, password):
+    row = db.execute("""SELECT id,username,password_hash FROM users
+                        WHERE id=%s AND is_active FOR UPDATE""", (user,)).fetchone()
+    if not row or not db.execute("""SELECT 1 FROM sessions WHERE user_id=%s AND token_hash=%s
+                                    AND expires_at>clock_timestamp() FOR UPDATE""",
+                                 (user, session_hash)).fetchone():
+        raise HTTPException(401)
+    if not row["password_hash"]:
+        raise HTTPException(403, "This account has no password.")
+    try:
+        hasher.verify(row["password_hash"], password)
+    except VerifyMismatchError:
+        raise HTTPException(403, "Current password is incorrect.") from None
+    return row
+
+
+def update_identity(user, session_hash, password, claims=None):
+    with limits.admission("password", user), database.pool.connection() as db, db.transaction():
+        db.execute("SELECT pg_advisory_xact_lock(hashtextextended('account-management',0))")
+        row = confirm_password(db, user, session_hash, password)
+        if runtime.PRODUCTION and not acceptable(password):
+            raise HTTPException(403, "Update your password before changing sign-in methods.")
+        if claims is None:
+            google_login.unlink(db, user)
+        else:
+            google_login.link(db, user, claims)
+        db.execute("DELETE FROM sessions WHERE user_id=%s", (user,))
+        return issue(db, row)
+
+
+@router.post("/auth/google/link")
+def link_google(data: google_login.LinkCredential, request: Request, response: Response,
+                auth: HTTPAuthorizationCredentials = Depends(bearer), user=Depends(current_user)):
+    session_hash = digest(auth.credentials)
+    claims = google_login.verified_claims(data, request, response, digest, session_hash)
+    return update_identity(user, session_hash, data.current_password.get_secret_value(), claims)
+
+
+@router.post("/auth/google/unlink")
+def unlink_google(data: google_login.ConfirmPassword,
+                  auth: HTTPAuthorizationCredentials = Depends(bearer), user=Depends(current_user)):
+    # Keep removal available even if new Google logins are switched off.
+    return update_identity(user, digest(auth.credentials), data.current_password.get_secret_value())
 
 
 @router.post("/auth/password")
@@ -165,16 +238,7 @@ def change_password(data: PasswordChange, auth: HTTPAuthorizationCredentials = D
     current = data.current_password.get_secret_value()
     new = data.new_password.get_secret_value()
     with limits.admission("password", user), database.pool.connection() as db, db.transaction():
-        row = db.execute("""SELECT id,username,password_hash FROM users
-                            WHERE id=%s AND is_active FOR UPDATE""", (user,)).fetchone()
-        if not row or not db.execute("""SELECT 1 FROM sessions WHERE user_id=%s AND token_hash=%s
-                                        AND expires_at>now() FOR UPDATE""",
-                                     (user, digest(auth.credentials))).fetchone():
-            raise HTTPException(401)
-        try:
-            hasher.verify(row["password_hash"], current)
-        except VerifyMismatchError:
-            raise HTTPException(403, "Current password is incorrect.") from None
+        row = confirm_password(db, user, digest(auth.credentials), current)
         if new == current or not acceptable(new):
             raise HTTPException(422, "Choose a different passphrase with at least 15 characters.")
         db.execute("UPDATE users SET password_hash=%s WHERE id=%s", (hasher.hash(new), user))
@@ -235,6 +299,8 @@ def messages(thread: UUID, user=Depends(current_user)):
 
 @router.delete("/conversations/{thread}")
 def delete(thread: UUID, user=Depends(current_user)):
+    from langgraph.checkpoint.postgres import PostgresSaver
+    from app.services import answer_cache
     with database.turn(user, thread) as db:
         PostgresSaver(db).delete_thread(str(thread))
         db.execute("DELETE FROM conversations WHERE id=%s AND user_id=%s", (thread, user))

@@ -45,3 +45,12 @@ form.admin-filters{padding-top:20px}
  .admin-filters>*{width:100%}
  .admin .sectiontitle h1{font-size:34px}
 }
+
+.invite-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,.75fr) auto;align-items:center;gap:14px;padding:18px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.invite-row p{color:var(--muted);margin-top:4px;font-size:12px}
+.invite-row b{text-transform:capitalize}
+.invite-row .pending{color:var(--accent)}
+.invite-form{display:grid;gap:16px}
+.invite-form label{display:grid;gap:6px;font-weight:700}
+.invite-form :is(input,select){padding:11px 14px;background:var(--paper);border:1px solid var(--line);border-radius:10px;width:100%;min-width:0;color:var(--text);font:inherit}
+@media(max-width:1100px){.invite-row{grid-template-columns:minmax(0,1fr)}}

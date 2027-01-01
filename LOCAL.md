@@ -1,9 +1,91 @@
 # Local chat on Windows
 
+## Google sign-in in Next.js (Phase 9.5)
+
+Use [http://localhost:3000](http://localhost:3000) for Google sign-in. The OAuth
+Web client must allow this exact JavaScript origin. The browser stores separate
+cookies for localhost and 127.0.0.1. Set `RAG_GOOGLE_SIGN_IN=true` and
+`RAG_GOOGLE_CLIENT_ID` in the root local environment and restart FastAPI.
+The frontend reads availability through the health endpoint. Setting the flag
+to false and restarting FastAPI hides the sign-in button.
+
+- **Existing account** — Sign in with your password, open **My account → Sign-in methods → Link Google account**, choose your Google account and confirm with your Synaptra password. Sign out and select **Continue with Google** to verify the same workspace opens. Do not invite yourself first.
+- **New account** — In **Administration → Invitations**, select **Invite user**, enter the exact Google email, choose a department, role and expiry, then create the invitation. Tell the user separately. The app sends no email. The first authorized Google sign-in accepts the invitation.
+- **Manage invitations** — Filter by status, revoke a pending invitation or reissue the latest unaccepted invitation. If a Google address has a pending invitation, resolve it before linking that address to an existing account.
+
+Google sign-in requires a link or invitation. Local password signup has an
+independent switch. Set `RAG_ALLOW_REGISTRATION=false` before starting FastAPI
+if you want an invitation-only demo. If the Google project is in testing mode,
+add eligible Google accounts to the project's test audience as needed.
+
+The browser test fixture uses temporary database tables and a simulated Google
+credential. Run `frontend/tests/auth_check.py` after building Next.js to test the
+UI and proxy. A real Google identity must still be tested separately.
+
+## Existing account linking (Phase 9.4)
+
+These FastAPI routes use the signed-in user's bearer session. The Next.js
+integration must enforce same-origin requests and keep tokens and challenge
+cookies out of browser JavaScript and logs.
+
+| Endpoint | Contract |
+| --- | --- |
+| GET `/auth/identities` | Returns `has_password`, `google_enabled`, `google_email` and `linked_at` for the current account. |
+| POST `/auth/google/link/challenge` | Returns the Google Web client ID and a five-minute nonce. Relay the distinct HttpOnly `synaptra_google_link` cookie through the proxy. |
+| POST `/auth/google/link` | Send the Google popup's `credential` and `current_password` with the same session and link cookie. Request a new challenge for each attempt. |
+| POST `/auth/google/unlink` | Confirm with `current_password`. Removal remains available when Google login is disabled. |
+
+Keep the login and linking popups separate. A pending invitation for the
+address must be resolved by an administrator before linking. Linking neither
+accepts that invitation nor changes the user's role or department. One Google
+subject can belong to only one account. The email shown is the snapshot saved
+when the link was created.
+
+Both successful changes revoke every existing session, including the current
+one, and return a new session in the usual sign-in format. The proxy must
+replace the session cookie immediately. A Google-only account cannot unlink
+its only sign-in method. In production, a password must meet the current
+sign-in policy to serve as a fallback. No Google password is requested.
+
+## Google authentication backend (Phase 9.3)
+
+The FastAPI backend reads `RAG_GOOGLE_CLIENT_ID` and `RAG_GOOGLE_SIGN_IN`
+at startup.
+Install the local requirements before enabling. Startup applies the PostgreSQL
+schema for one-time challenges and allows a null password hash on Google-only
+accounts. Existing passwords are unchanged. A missing password cannot be used
+for password login or password changes.
+
+| POST endpoint | Next.js integration contract |
+| --- | --- |
+| `/auth/google/challenge` | Returns the public Web client ID and a nonce for the Google popup. Sets a five-minute HttpOnly binding cookie. |
+| `/auth/google/login` | Submit JSON with only `credential` (the Google ID token). Forward the binding cookie. On success, handle the session exactly like password login. |
+
+The Next.js proxy must enforce same-origin requests on both endpoints. Relay the
+binding cookie under the browser's proxy path and forward it only to the matching
+Google endpoint. Preserve HttpOnly, SameSite Strict and production Secure flags.
+Clear it after login. Never return the session token to browser JavaScript.
+Request a fresh challenge after a failed attempt. A second challenge in the
+same browser replaces the first cookie.
+
+The verifier checks Google's signature, issuer, expiry, audience, nonce, verified
+email and authorized presenter. Google public keys are cached according to HTTP
+cache headers. The stable Google subject identifies returning users. Only an
+active linked user or a current invitation can get a session. First-time
+redemption requires Gmail or Google Workspace. Support for other mail providers
+requires independent proof of mailbox ownership. The role and department are
+copied from the invitation in the account creation transaction. This step
+never automatically links an existing username to a Google account.
+
+For tests set `TEST_CATALOG_DB=1` and run
+`python -m unittest tests.test_google_login`. The suite generates a local signing
+key, substitutes the public key response, and uses the Google verifier without
+contacting Google. PostgreSQL changes roll back. It does not exercise the
+browser popup, Google Console settings or live public key delivery.
+
 ## Google invitations (Phase 9.2)
 
-Keep `RAG_GOOGLE_SIGN_IN=false` and stage the Google Web client ID in
-`RAG_GOOGLE_CLIENT_ID`. The ID is checked for format when enabled. The invitation
+The Google Web client ID is checked for format when enabled. The invitation
 API runs in authenticated local mode after a backend restart and uses the
 existing bearer session and `users.manage` permission. These routes record
 invitations only. No email is sent or access granted by creating an invitation.

@@ -93,6 +93,7 @@ def routes(current_user):
     def ready():
         state = snapshot()["status"]
         return JSONResponse(dict(status=state, registration=runtime.REGISTRATION_OPEN,
+                                 google_enabled=bool(runtime.GOOGLE_CLIENT_ID),
                                  production=runtime.PRODUCTION),
                             status_code=503 if state == "unavailable" else 200, headers=_headers)
 

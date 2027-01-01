@@ -180,3 +180,15 @@ header strong{color:var(--text)}
 .stats,.panes{margin:13px 0}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.gis-slot{position:relative;display:grid;place-items:center;min-height:46px}
+.gis-slot small{position:absolute;color:var(--muted)}
+.gis-slot iframe{width:100%;height:46px;border:0;background:transparent}
+.login-divider{display:flex;align-items:center;gap:12px;margin:16px 0 22px;color:var(--muted);font-size:12px}
+.login-divider:before,.login-divider:after{content:"";height:1px;flex:1;background:var(--line)}
+.sign-in-methods h2,.method-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sign-in-methods h2{font-size:18px;font-weight:760}
+.sign-in-methods h2 svg{color:var(--accent)}
+.method-row{justify-content:space-between;padding-top:18px;border-top:1px solid var(--line);margin-top:18px;overflow-wrap:anywhere}
+.method-row p{font-size:13px;color:var(--muted);margin-top:5px}
+.sign-in-methods [role=status]{margin-top:14px}

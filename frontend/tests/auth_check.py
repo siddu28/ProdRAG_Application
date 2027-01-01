@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 os.environ["LOCAL_RAG"] = "true"
 from app.accounts import database, router, current_user, hasher
-from app import administration
+from app import administration, invitations, google_login, runtime
 from app.services import audit
 from app.services import limits, health
 
@@ -30,9 +30,10 @@ limits.POLICIES["chat"] = (3, 60, 1, 2)
 
 app = FastAPI()
 app.include_router(administration.router)
+app.include_router(invitations.routes(current_user))
 app.include_router(audit.routes(current_user))
 for route in router.routes:
-    if route.path in {"/auth/login", "/auth/register", "/auth/password", "/auth/logout", "/auth/logout-others", "/conversations"}:
+    if route.path.startswith("/auth/google/") or route.path in {"/auth/identities", "/auth/login", "/auth/register", "/auth/password", "/auth/logout", "/auth/logout-others", "/conversations"}:
         app.router.routes.append(route)
 
 
@@ -168,8 +169,20 @@ def publish(version: str, current: str, user=Depends(current_user)):
 with psycopg.connect(**database.pool.kwargs) as db, db.transaction(force_rollback=True):
     # Empty session-local copies prevent test requests reading or writing live accounts.
     for name in ("users", "sessions", "department_members", "departments",
-                 "documents", "conversations"):
+                 "documents", "conversations", "user_invitations","user_identities","google_login_challenges"):
         db.execute(f"CREATE TEMP TABLE {name} (LIKE public.{name} INCLUDING DEFAULTS)")
+    db.execute("""CREATE TEMP VIEW invitation_status AS SELECT i.*,
+        CASE WHEN accepted_at IS NOT NULL THEN 'accepted' WHEN revoked_at IS NOT NULL THEN 'revoked'
+        WHEN expires_at<=clock_timestamp() THEN 'expired' ELSE 'pending' END AS status FROM user_invitations i""")
+    db.execute("INSERT INTO departments(name) VALUES ('Test Finance')")
+    # This isolated process uses a simulated browser credential. Backend tests
+    # separately exercise Google's actual verifier with locally signed tokens.
+    runtime.GOOGLE_CLIENT_ID = "1234-local.apps.googleusercontent.com"
+    def fixture_claims(token, client_id):
+        subject, nonce = token.split(":")
+        return dict(iss="https://accounts.google.com", aud=client_id, sub=subject,
+                    email=subject+"@gmail.com", email_verified=True, nonce=nonce)
+    google_login.verify = fixture_claims
     db.execute("CREATE TEMP TABLE messages (LIKE public.messages INCLUDING DEFAULTS INCLUDING IDENTITY)")
     db.execute("CREATE TEMP TABLE test_memories (id uuid,user_id uuid,kind text,body text,automatic boolean DEFAULT false,updated_at timestamptz DEFAULT now())")
     db.execute("CREATE TEMP TABLE audit_events (LIKE public.audit_events INCLUDING DEFAULTS INCLUDING IDENTITY)")

@@ -4,10 +4,15 @@ const config: NextConfig = {
   poweredByHeader: false,
   experimental: { cpus: 2 },
   async headers() {
-    return [{source: "/:path*", headers: [
+    return [{source: "/:path((?!google-button$).*)", headers: [
       {key: "X-Frame-Options", value: "DENY"},
       {key: "X-Content-Type-Options", value: "nosniff"},
       {key: "Referrer-Policy", value: "no-referrer"}
+    ]},{source:"/google-button",headers:[
+      {key:"X-Frame-Options",value:"SAMEORIGIN"},
+      {key:"Content-Security-Policy",value:"frame-ancestors 'self'"},
+      {key:"X-Content-Type-Options",value:"nosniff"},
+      {key:"Referrer-Policy",value:"strict-origin-when-cross-origin"}
     ]}];
   }
 };

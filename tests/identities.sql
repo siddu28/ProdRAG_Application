@@ -2,7 +2,7 @@
 BEGIN;
 CREATE SCHEMA test_synaptra_identities;
 SET LOCAL search_path TO test_synaptra_identities;
-CREATE TABLE users (id uuid PRIMARY KEY);
+CREATE TABLE users (id uuid PRIMARY KEY, password_hash text NOT NULL);
 CREATE TABLE roles (name text PRIMARY KEY);
 CREATE TABLE departments (id uuid PRIMARY KEY);
 \ir ../app/services/identities.sql
@@ -14,7 +14,7 @@ DECLARE
     dept uuid := gen_random_uuid();
     addr text := 'Test@example.org';
 BEGIN
-    INSERT INTO users VALUES (owner_id), (member_id);
+    INSERT INTO users (id) VALUES (owner_id), (member_id);
     INSERT INTO departments VALUES (dept);
     INSERT INTO roles VALUES ('member');
     INSERT INTO user_identities(user_id,provider,provider_user_id,email)

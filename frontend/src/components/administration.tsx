@@ -128,8 +128,8 @@ export function Administration({refresh}:Props){
     const [Icon,title,count]=v as [typeof Monitor,string,number];return <div key={title}><Icon size={18}/><span>{title}</span><b>{count}</b></div>
    })}</div>
    <section className="box">
-    <div className="tools"><div className="actions">{["Users","Departments","Permissions"].map(t=><button key={t} aria-pressed={t===tab} onClick={()=>setTab(t)}>{t}</button>)}</div></div>
-    {tab==="Users"?<>
+    <div className="tools"><div className="actions">{["Users","Departments","Invitations","Permissions"].map(t=><button key={t} aria-pressed={t===tab} onClick={()=>setTab(t)}>{t}</button>)}</div></div>
+    {tab==="Invitations"?<Invitations directory={d} refresh={refresh}/>:tab==="Users"?<>
      <div className="admin-filters"><div className="input"><Search/><input type="search" aria-label="Search users" placeholder="Search users" value={query} onChange={e=>setQuery(e.target.value)}/></div>
       <select aria-label="Filter role" value={role} onChange={e=>setRole(e.target.value)}><option value="">All roles</option>{d.roles.map(r=><option key={r.name}>{r.name}</option>)}</select>
       <select aria-label="Filter department" value={team} onChange={e=>setTeam(e.target.value)}><option value="">All departments</option>{d.departments.map(t=><option value={t.id} key={t.id}>{t.name}</option>)}</select>
@@ -201,4 +201,81 @@ export function AuditLog({refresh}:Props){
    </>}
   </section>
  </div>
+}
+
+type Invite={id:string;email:string;department:string;role_name:string;inviter:string;expires_at:string;status:"pending"|"accepted"|"revoked"|"expired"};
+type InviteAction={operation:"invite"}|{operation:"reissue"|"revoke-invite";item:Invite};
+
+function Invitations({directory,refresh}:{directory:Directory}&Props){
+ const [filter,setFilter]=useState("");
+ const [offset,page]=useState(0);
+ const [action,choose]=useState<InviteAction>();
+ const [busy,setBusy]=useState(false);
+ const [error,setError]=useState("");
+ const [notice,setNotice]=useState("");
+ const [role,setRole]=useState("member");
+ const {data,status,reload}=useAdmin<{invitations:Invite[];has_more:boolean}>("invitations?status="+filter+"&offset="+offset,refresh);
+ const revoke=action?.operation==="revoke-invite";
+ const title=revoke?"Revoke invitation":action?.operation==="reissue"?"Reissue invitation":"Invite user";
+ function select(next?:InviteAction){if(!busy){setError("");setRole("member");choose(next)}}
+ async function submit(e:React.FormEvent<HTMLFormElement>){
+  e.preventDefault();if(!action||busy)return;
+  const fields=Object.fromEntries(new FormData(e.currentTarget));
+  setBusy(true);setError("");
+  try{
+   await api("admin",{operation:action.operation,...(action.operation==="invite"?fields:{id:action.item.id}),
+    expires_in_hours:revoke?undefined:Number(fields.hours)});
+   setNotice(revoke?"Invitation revoked.":"Invitation saved. Let the user know they can sign in with Google. No email was sent.");
+   choose(undefined);page(0);setFilter("");reload();
+  }catch(err){
+   setError(errorText(err));if(err instanceof ApiError&&[401,403].includes(err.status))void refresh();
+  }finally{setBusy(false)}
+ }
+ return <>
+  <div className="admin-filters">
+   <select aria-label="Invitation status" value={filter} onChange={e=>{setFilter(e.target.value);page(0)}}>
+    <option value="">All invitations</option>
+    {["Pending","Accepted","Expired","Revoked"].map(name=><option key={name} value={name.toLowerCase()}>{name}</option>)}
+   </select>
+   <Button variant="outline" size="icon" aria-label="Refresh invitations" onClick={reload}><RefreshCw size={17}/></Button>
+   <Button className="ml-auto" disabled={!directory.departments.length} onClick={()=>select({operation:"invite"})}><Plus size={17}/>Invite user</Button>
+  </div>
+  {!directory.departments.length&&<p>Create a department to invite your first user.</p>}
+  {notice&&<div className="receipt" role="status">{notice}<button aria-label="Dismiss invitation notice" onClick={()=>setNotice("")}><X size={16}/></button></div>}
+  {status}
+  {data&&!data.invitations.length&&<div className="empty">No invitations to show.</div>}
+  {data?.invitations.map(item=><div key={item.id} className="invite-row">
+   <div><strong>{item.email}</strong><p>{item.department} · {item.role_name} · Invited by {item.inviter}</p></div>
+   <div><b className={item.status==="pending"?"pending":item.status==="accepted"?"good":""}>{item.status}</b>
+    <p>{item.status==="expired"?"Expired":"Expiry"} · {date(item.expires_at)}</p></div>
+   <div className="flex gap-2 flex-wrap">
+    {item.status==="pending"&&<Button variant="outline" onClick={()=>select({operation:"revoke-invite",item})}>Revoke</Button>}
+    {item.status!=="accepted"&&<Button variant="outline" onClick={()=>select({operation:"reissue",item})}>Reissue</Button>}
+   </div>
+  </div>)}
+  {(offset>0||data?.has_more)&&<div className="flex justify-between mt-5">
+   <Button variant="outline" disabled={!offset} onClick={()=>page(offset-10)}>Previous</Button>
+   <Button variant="outline" disabled={!data?.has_more} onClick={()=>page(offset+10)}>Next</Button>
+  </div>}
+  <Dialog.Root open={!!action} onOpenChange={value=>{if(!value)select()}}><Dialog.Portal><Dialog.Overlay className="shade"/>
+   <Dialog.Content className="modal admin-editor">
+    <div className="boxhead"><Dialog.Title>{title}</Dialog.Title><Dialog.Close aria-label="Close invitation" disabled={busy}><X size={18}/></Dialog.Close></div>
+    <Dialog.Description>{action&&"item" in action?action.item.email+" · "+action.item.role_name+" · "+action.item.department:"Use the exact Gmail or Google Workspace address. No email is sent automatically."}</Dialog.Description>
+    <form onSubmit={submit} className="invite-form">
+     {action?.operation==="invite"&&<>
+      <label>Google email<input name="email" type="email" required maxLength={254} placeholder="name@company.com"/></label>
+      <label>Department<select name="department_id" defaultValue="" required><option value="" disabled>Select department</option>
+       {directory.departments.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
+      <label>Role<select name="role_name" value={role} onChange={e=>setRole(e.target.value)} required>
+       {directory.roles.map(r=><option key={r.name}>{r.name}</option>)}</select></label>
+      {role==="admin"&&<div className="notice">Administrators can manage users and permissions across all departments.</div>}
+     </>}
+     {!revoke&&<label>Expires in hours<input name="hours" type="number" required min={1} max={720} defaultValue={48}/></label>}
+     {action?.operation==="reissue"&&<p>This replaces the latest unaccepted invitation with a new expiry. The role and department stay the same.</p>}
+     {error&&<div role="alert" className="notice">{error}</div>}
+     <Button disabled={busy}>{busy?"Saving…":action?.operation==="invite"?"Create invitation":title}</Button>
+    </form>
+   </Dialog.Content>
+  </Dialog.Portal></Dialog.Root>
+ </>
 }

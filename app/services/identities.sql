@@ -1,4 +1,14 @@
 -- Run after the account and RBAC schemas. Never infer a link from a username.
+-- A NULL password means that password authentication is unavailable.
+ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL;
+
+CREATE TABLE IF NOT EXISTS google_login_challenges (
+    binding_hash text PRIMARY KEY,
+    nonce_hash text NOT NULL,
+    expires_at timestamptz NOT NULL DEFAULT (clock_timestamp() + interval '5 minutes')
+);
+CREATE INDEX IF NOT EXISTS google_challenge_expiry ON google_login_challenges(expires_at);
+
 CREATE TABLE IF NOT EXISTS user_identities (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,

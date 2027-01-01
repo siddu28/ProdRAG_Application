@@ -4,6 +4,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import {Plus,ChevronRight,ChartNoAxesColumn,CheckCheck,ClipboardCheck,Compass,FileText,Files,Layers3,LogOut,Menu,MessageSquare,Monitor,PanelLeft,Search,ShieldCheck,UserRound,UsersRound,X, type LucideIcon} from "lucide-react";
 import {Account,Entry,api,ApiError,errorText} from "@/lib/atlas";
 import {Button} from "./ui/button";
+import {LinkedAccounts} from "./google";
 import Chat from "./chat";
 import Documents from "./documents";
 import dynamic from "next/dynamic";
@@ -117,11 +118,12 @@ export default function Workspace({account,refresh,signOut,connectionNotice}:Pro
        <dl><dt>Departments</dt><dd>{account.departments.join(", ")||"None assigned"}</dd><dt>Automatic memory</dt><dd>{account.auto_memory?"On":"Off"}</dd><dt>Active sessions</dt><dd>{account.active_session_count}</dd></dl>
        <div className="flex flex-wrap gap-3">
        <Button disabled={busy} onClick={()=>logout()}><LogOut size={16}/>Sign out</Button>
-       <PasswordDialog refresh={refresh} username={account.username}/>
+
        {account.permissions.includes("audit.read")&&<Diagnostics/>}
        {account.active_session_count>1&&<Button variant="outline" onClick={()=>setConfirm(true)}>Sign out other sessions</Button>}
        </div>
      </section>
+     <LinkedAccounts refresh={refresh} passwordButton={<PasswordDialog refresh={refresh} username={account.username}/>}/>
    </>:<>
     <div className="sectiontitle"><h1>{title}</h1><Button onClick={()=>openChat()}><Plus size={18}/>New chat</Button></div>
     <Library openChat={openChat} chats={chats}/>

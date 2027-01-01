@@ -24,6 +24,8 @@ def setting(name, default):
 # (requests, rolling seconds, per-account slots, service-wide slots)
 POLICIES = {
     "login": (setting("LOGIN", 5), 60, 0, 0),
+    "google_challenge": (setting("GOOGLE_CHALLENGE", 60), 60, 0, 0),
+    "google_login": (setting("GOOGLE_LOGIN", 60), 60, 0, 0),
     "register": (setting("REGISTER", 10), 600, 0, 0),
     "password": (setting("PASSWORD", 5), 300, 0, 0),
     "chat": (setting("CHAT", 12), 60, setting("CHAT_ACTIVE", 2), setting("CHAT_TOTAL", 6)),
@@ -76,7 +78,7 @@ def reserve(kind, subject=None):
     cap, seconds, personal, total = POLICIES[kind]
     owner = sha256(str(subject).lower().encode()).hexdigest() if subject is not None else "all"
     rules = [(kind + ":window", owner, cap, seconds)]
-    auth = kind in {"login", "register", "password"}
+    auth = kind in {"login", "register", "password", "google_login"}
     if auth:
         rules.append(("auth:window", "all", AUTH_TOTAL, 60))
     windows = len(rules)

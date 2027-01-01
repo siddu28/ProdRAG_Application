@@ -16,6 +16,11 @@ _event = ContextVar("audit_event", default=None)
 # Match registered route templates, never raw paths, free text, headers or request bodies.
 ACTIONS = {
     "POST /auth/login": "account.login", "POST /auth/register": "account.register",
+    "POST /auth/google/login": "account.google_login",
+    "GET /auth/identities": "account.identities",
+    "POST /auth/google/link/challenge": "account.google_link_start",
+    "POST /auth/google/link": "account.google_link",
+    "POST /auth/google/unlink": "account.google_unlink",
     "POST /auth/password": "account.password_change",
     "POST /auth/logout": "account.logout", "POST /auth/logout-others": "session.end_others",
     "POST /auth/browser": "session.resume",

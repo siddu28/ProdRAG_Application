@@ -3,6 +3,10 @@ import {limitResponse,production,sameOrigin,secure,trustedHost} from "@/lib/serv
 
 const backend = process.env.ATLAS_BACKEND_URL || "http://127.0.0.1:8000";
 const cookie = "atlas_session";
+const googlePaths:Record<string,string>={
+  "google-challenge":"challenge","google-login":"login","google-link-challenge":"link/challenge",
+  "google-link":"link","google-unlink":"unlink"
+};
 const uuid=/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 function visible(row:Record<string,unknown>){
   const {role,content,answer,question,status,steps,seconds,calls,tokens,cache,sources,trace_id,reference_note}=row;
@@ -26,7 +30,7 @@ function chatStream(body:NonNullable<Response['body']>){
   });
 }
 const routes: Record<string,string> = {
-  account: "/conversations", memories: "/memories",
+  account: "/conversations", memories: "/memories", identities:"/auth/identities",
   users: "/admin/users", health: "/health/ready", diagnostics: "/admin/health"
 };
 type Context = { params: Promise<{action: string}> };
@@ -43,6 +47,12 @@ async function handle(req:NextRequest, context:Context){
   if(!trustedHost(req))return json({error:"Invalid workspace host."},403);
   const post = req.method === "POST";
   const auth = ["login","register"].includes(action);
+  const google=post&&Object.hasOwn(googlePaths,action);
+  const anonymous=auth||action==="google-challenge"||action==="google-login";
+  const challenge=google&&action.endsWith("-challenge");
+  const binding=action.startsWith("google-link")?"synaptra_google_link":"synaptra_google_binding";
+  const bindingOptions={httpOnly:true,sameSite:"strict" as const,path:"/api/atlas",secure};
+  let googleCookie:string|undefined;
   const token = req.cookies.get(cookie)?.value;
   let body: string | undefined;
   let method=action==="remove"?"DELETE":req.method;
@@ -51,9 +61,28 @@ async function handle(req:NextRequest, context:Context){
     if (!sameOrigin(req) ||
         req.headers.get("content-type")?.split(";")[0] !== "application/json")
       return json({error:"Invalid request origin."},403);
-    if(!auth && !["password","logout","logout-others","create","ask","remove","memories","admin"].includes(action)) return json({},404);
+    if(!google && !auth && !["password","logout","logout-others","create","ask","remove","memories","admin"].includes(action)) return json({},404);
     if(production && action==="register")return json({error:"Self-registration is disabled."},403);
     path = "/auth/" + action;
+    if(google){
+      path="/auth/google/"+googlePaths[action];
+      if(!challenge){
+        const input=await req.json().catch(()=>null);
+        const payload:Record<string,string>={};
+        if(action!=="google-unlink"){
+          const value=req.cookies.get(binding)?.value;
+          if(!value||!/^[-_A-Za-z0-9]{43}$/.test(value))return json({error:"Google verification expired. Start again."},400);
+          googleCookie=binding+"="+value;
+          if(typeof input?.credential!=="string"||input.credential.length>16384)return json({error:"Invalid credential."},400);
+          payload.credential=input.credential;
+        }
+        if(!anonymous){
+          if(typeof input?.current_password!=="string")return json({error:"Enter your current password."},400);
+          payload.current_password=input.current_password;
+        }
+        body=JSON.stringify(payload);
+      }
+    }
     if(action==="password"){
       const input=await req.json().catch(()=>null);
       if(typeof input?.current_password!=="string"||typeof input?.new_password!=="string")
@@ -63,7 +92,15 @@ async function handle(req:NextRequest, context:Context){
     if(action==="admin"){
       const input=await req.json().catch(()=>null);
       const invalid=()=>json({error:"Invalid administration request."},400);
-      if(input?.operation==="department"){
+      if(input?.operation==="invite"){
+        path="/admin/invitations";
+        const {email,role_name,department_id,expires_in_hours}=input;
+        body=JSON.stringify({email,role_name,department_id,expires_in_hours});
+      }else if(input?.operation==="reissue"||input?.operation==="revoke-invite"){
+        if(typeof input.id!=="string"||!uuid.test(input.id))return invalid();
+        path="/admin/invitations/"+input.id+(input.operation==="reissue"?"/reissue":"/revoke");
+        if(input.operation==="reissue")body=JSON.stringify({expires_in_hours:input.expires_in_hours});
+      }else if(input?.operation==="department"){
         path="/admin/departments";body=JSON.stringify({name:input.name});
       }else{
         if(typeof input?.id!=="string"||!uuid.test(input.id))return invalid();
@@ -120,6 +157,13 @@ async function handle(req:NextRequest, context:Context){
         return json({error:"Enter your username and password."},400);
       body = JSON.stringify({username:input.username,password:input.password});
     }
+  } else if(action==="invitations"){
+    const params=new URLSearchParams({limit:"10"});
+    for(const key of ["status","offset"]){
+      const value=req.nextUrl.searchParams.get(key);
+      if(value)params.set(key,value);
+    }
+    path="/admin/invitations?"+params.toString();
   } else if(action==="sessions"){
     const target=req.nextUrl.searchParams.get("id");
     if(!target||!uuid.test(target))return json({error:"Invalid user ID."},400);
@@ -137,22 +181,27 @@ async function handle(req:NextRequest, context:Context){
     path = "/conversations/" + id;
   } else if(Object.hasOwn(routes,action)) path=routes[action];
   else return json({},404);
-  if(!auth && !token && action!=="health") return json({error:"Please sign in."},401);
+  if(!anonymous && !token && action!=="health") return json({error:"Please sign in."},401);
   try{
     const upstream=await fetch(backend+path,{
       method,body,signal:AbortSignal.any([req.signal,AbortSignal.timeout(action==="ask"?300000:action==="memories"?60000:15000)]),cache:"no-store",redirect:"error",
-      headers:{"Content-Type":"application/json",...(!auth && token && action!=="health" ? {Authorization:"Bearer "+token} : {})}
+      headers:{"Content-Type":"application/json",...(googleCookie?{Cookie:googleCookie}:{}),
+        ...(!anonymous && token && action!=="health" ? {Authorization:"Bearer "+token} : {})}
     });
     if(action==="logout" && (upstream.ok || upstream.status===401)) return session(json({ok:true}),"");
     if(action==="health" && (upstream.ok || upstream.status===503)){
       const info=await upstream.json();
       if(Boolean(info.production)!==production || !["ready","unavailable","degraded"].includes(info.status))
         return json({error:"Workspace configuration mismatch."},503);
-      return json({online:info.status!=="unavailable",status:info.status,registration:!production && info.registration===true});
+      return json({online:info.status!=="unavailable",status:info.status,google_enabled:info.google_enabled===true,registration:!production && info.registration===true});
     }
     if(!upstream.ok){
       const limited=limitResponse(upstream);
       if(limited)return limited;
+      if(google){
+        const info=await upstream.json().catch(()=>null);
+        return json({error:typeof info?.detail==="string"?info.detail:"Google sign-in failed. Start again."},upstream.status);
+      }
       if(action==="password" && upstream.status===403)return json({error:"Current password is incorrect."},403);
       if(action==="password" && upstream.status===422)return json({error:"Use a different passphrase with at least 15 characters."},422);
       if(action==="login" && upstream.status===403)return json({error:"Contact your administrator to update your password."},403);
@@ -175,18 +224,26 @@ async function handle(req:NextRequest, context:Context){
     }
     if(action==="ask"&&upstream.body)return chatStream(upstream.body);
     const data=await upstream.json();
-    if(auth || action==="password"){
-      if(Boolean(data.production)!==production)return json({error:"Workspace configuration mismatch."},503);
+    if(challenge){
+      const value=upstream.headers.getSetCookie().find(c=>c.startsWith(binding+"="))?.split(";")[0].slice(binding.length+1);
+      if(!value||!/^[-_A-Za-z0-9]{43}$/.test(value))return json({error:"Missing Google sign-in challenge."},502);
+      const reply=json({nonce:data.nonce,client_id:data.client_id});
+      reply.cookies.set(binding,value,{...bindingOptions,maxAge:300});
+      return reply;
     }
-    if(auth || action==="password"){
+    if(auth || google || action==="password"){
+      if(Boolean(data.production)!==production)return json({error:"Workspace configuration mismatch."},503);
       if(!data.token || typeof data.token!=="string") return json({error:"Invalid session."},502);
-      return session(json({ok:true}),data.token);
+      const reply=session(json({ok:true}),data.token);
+      if(googleCookie)reply.cookies.set(binding,"",{...bindingOptions,maxAge:0});
+      return reply;
     }
     if(action==="account" || action==="logout-others") return json(data);
     if(action==="create"||action==="remove")return json(data);
     if(action==="thread") return json(data.map(visible));
     type Row = Record<string,string>;
     switch(action){
+      case "identities":case "invitations":return json(data);
       case "diagnostics":case "users":case "audit":case "admin":case "sessions":return json(data);
       case "memories": return post?json(data):json(data.map((r:Row)=>({
         id:r.id,kind:r.kind,body:r.body,automatic:r.automatic,updated_at:r.updated_at,source_thread:r.source_thread
