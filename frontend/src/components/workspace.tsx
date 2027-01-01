@@ -54,7 +54,9 @@ export default function Workspace({account,refresh,signOut,connectionNotice}:Pro
    finally{setBusy(false);setConfirm(false)}
  }
  const [search,setSearch]=useState(false);
- const initials=account.username.slice(0,2).toUpperCase();
+ const name=account.display_name||account.username;
+ const words=name.split(/\s+/);
+ const initials=(words.length>1?Array.from(words[0])[0]+Array.from(words.at(-1)!)[0]:Array.from(name).slice(0,2).join("")).toUpperCase();
  const currentChat=thread==="new"?new URLSearchParams(location.search).get("thread"):thread;
  const sidebar=<>
    <div className="sidebrand"><Brand/><button aria-label="Close navigation" className="mobile" onClick={()=>setDrawer(false)}><X/></button></div>
@@ -67,7 +69,7 @@ export default function Workspace({account,refresh,signOut,connectionNotice}:Pro
     {account.chats.slice(0,4).map(c=><button key={c.id} title={c.title} aria-current={currentChat===c.id?"true":undefined} onClick={()=>openChat(c.id)}><MessageSquare size={15}/><span>{c.title}</span></button>)}
    </div>}
    <div className="sidefoot">
-    <button className="person" onClick={()=>go("profile")} title="My account"><b>{initials}</b><span>{account.username}<small>{account.role_name}</small></span></button>
+    <button className="person" onClick={()=>go("profile")} title="My account"><b>{initials}</b><span>{name}<small>{account.role_name}</small></span></button>
     <Button variant="ghost" size="icon" aria-label="Sign out" title="Sign out" disabled={busy} onClick={()=>logout()}><LogOut size={19}/></Button>
    </div>
  </>;
@@ -98,7 +100,7 @@ export default function Workspace({account,refresh,signOut,connectionNotice}:Pro
    section==="memories"?<Memories account={account} refresh={refresh} openChat={openChat}/>:section==="documents"||section==="reviews"?<Documents account={account} refresh={refresh} reviews={section==="reviews"}/>:section==="home"?<>
     <section className="hero">
       <div className="eyebrow"><span/>Synaptra · Enterprise RAG</div>
-      <h1>Welcome, <em>{account.username}.</em></h1>
+      <h1>Welcome, <em>{name}.</em></h1>
       <p>{account.departments.join(" · ")||"Personal workspace"} <span>/</span> <strong>{account.role_name}</strong></p>
     </section>
     <div className="stats">
@@ -114,7 +116,7 @@ export default function Workspace({account,refresh,signOut,connectionNotice}:Pro
     </div>
    </>:section==="chats"&&thread?<Chat key={thread+generation} initial={thread} account={account} refresh={refresh} close={()=>go("chats")} />:section==="profile"?<>
      <h1>My account</h1>
-     <section className="box profile"><div className="person"><b>{initials}</b><span>{account.username}<small>{account.role_name}</small></span></div>
+     <section className="box profile"><div className="person"><b>{initials}</b><span>{name}<small>{account.role_name}</small></span></div>
        <dl><dt>Departments</dt><dd>{account.departments.join(", ")||"None assigned"}</dd><dt>Automatic memory</dt><dd>{account.auto_memory?"On":"Off"}</dd><dt>Active sessions</dt><dd>{account.active_session_count}</dd></dl>
        <div className="flex flex-wrap gap-3">
        <Button disabled={busy} onClick={()=>logout()}><LogOut size={16}/>Sign out</Button>

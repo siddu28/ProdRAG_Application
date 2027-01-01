@@ -1,5 +1,5 @@
 export type Account = {
-  username: string; role_name: string; departments: string[]; permissions: string[];
+  username: string; display_name?: string; role_name: string; departments: string[]; permissions: string[];
   active_session_count: number; auto_memory: boolean;
   chats: {id: string; title: string}[];
   files: {filename: string; chunks: number}[];

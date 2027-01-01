@@ -52,5 +52,5 @@ if not PRODUCTION:
         raise RuntimeError("Set RAG_ENV in the process environment before startup")
     load_dotenv("storage/services.env")
 
-REGISTRATION_OPEN = not PRODUCTION and os.getenv("RAG_ALLOW_REGISTRATION", "true").lower() == "true"
+REGISTRATION_OPEN = not PRODUCTION and os.getenv("RAG_ALLOW_REGISTRATION", "false").lower() == "true"
 GOOGLE_CLIENT_ID = google_client_id(os.environ)

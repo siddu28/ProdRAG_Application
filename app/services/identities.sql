@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS user_identities (
     UNIQUE (user_id, provider)
 );
 
+ALTER TABLE user_identities ADD COLUMN IF NOT EXISTS display_name varchar(120);
+
 CREATE TABLE IF NOT EXISTS user_invitations (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     email text NOT NULL CHECK (email = btrim(email) AND length(email) BETWEEN 3 AND 254),
@@ -38,6 +40,16 @@ CREATE TABLE IF NOT EXISTS user_invitations (
     CHECK (accepted_at IS NULL OR (revoked_at IS NULL AND
            accepted_at >= created_at AND accepted_at < expires_at)),
     CHECK (revoked_at IS NULL OR revoked_at >= created_at)
+);
+
+CREATE TABLE IF NOT EXISTS invitation_delivery (
+    invitation_id uuid PRIMARY KEY REFERENCES user_invitations(id) ON DELETE CASCADE,
+    token_hash text UNIQUE,
+    delivery text NOT NULL DEFAULT 'sending' CHECK (delivery IN ('sending','sent','local','failed')),
+    confirmation_hash text UNIQUE,
+    confirm_until timestamptz,
+    subject text,
+    display_name varchar(120)
 );
 
 -- Explicitly close expired rows before reissuing in the same transaction.

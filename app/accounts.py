@@ -169,6 +169,16 @@ def google_sign_in(data: google_login.Credential, request: Request, response: Re
     return google_login.authenticate(data, request, response, digest, issue)
 
 
+@router.post("/auth/google/review")
+def review_invitation(data: google_login.ReviewInvitation, request: Request, response: Response):
+    return google_login.review_invitation(data, request, response, digest)
+
+
+@router.post("/auth/google/accept")
+def accept_invitation(data: google_login.InvitationToken, request: Request, response: Response):
+    return google_login.accept_invitation(data, request, response, digest, issue)
+
+
 @router.get("/auth/identities")
 def identities(user=Depends(current_user)):
     with database.pool.connection() as db:
@@ -269,7 +279,7 @@ def conversations(user=Depends(current_user)):
                            (user,)).fetchall()
         files = db.execute("SELECT filename,chunks FROM documents WHERE user_id=%s ORDER BY filename",
                            (user,)).fetchall()
-        account = db.execute("""SELECT username,auto_memory,role_name,
+        account = db.execute("""SELECT username,auto_memory,role_name,password_hash IS NULL AS passwordless,
                              role_name='admin' AS is_admin,
                              ARRAY(SELECT d.name FROM department_members m JOIN departments d ON d.id=m.department_id
                                    WHERE m.user_id=users.id ORDER BY d.name) AS departments,
@@ -277,6 +287,10 @@ def conversations(user=Depends(current_user)):
                                    WHERE user_id=users.id ORDER BY permission) AS permissions,
                              (SELECT count(*) FROM sessions WHERE user_id=users.id AND expires_at>now())
                              AS active_session_count FROM users WHERE id=%s""", (user,)).fetchone()
+        if account.pop("passwordless"):
+            identity = db.execute("""SELECT display_name,email FROM user_identities
+                                     WHERE user_id=%s AND provider='google'""", (user,)).fetchone()
+            account["display_name"] = google_login.display_name(identity) if identity else "Member"
         return {"chats": chats, "files": files, **account}
 
 

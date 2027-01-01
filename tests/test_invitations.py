@@ -19,6 +19,7 @@ class InvitationTests(unittest.TestCase):
     path = "/admin/invitations"
 
     def setUp(self):
+        self.mail = self.enterContext(patch.object(invitations.invitation_mail, "send", return_value="local"))
         db = self.db = self.enterContext(psycopg.connect(**database.pool.kwargs))
         self.enterContext(db.transaction(force_rollback=True))
         schema = "test_invite_" + uuid4().hex
@@ -68,6 +69,15 @@ class InvitationTests(unittest.TestCase):
         events = self.db.execute("SELECT * FROM audit_events").fetchall()
         self.assertIn("invitation.reissue", {e["action"] for e in events})
         self.assertNotIn("demo@example.org", str(events).lower())
+
+    def test_delivery_failure_and_retry(self):
+        self.mail.side_effect = ConnectionError()
+        path = self.create()
+        row = self.db.execute("SELECT token_hash, delivery FROM invitation_delivery").fetchone()
+        self.assertEqual(row, {"delivery": "failed", "token_hash": None})
+        self.mail.side_effect = None
+        self.assertEqual(self.c.post(path+"/reissue", json={}).json()["delivery"], "local")
+        self.assertNotIn("token_hash", self.c.get(self.path).text)
 
     def test_expired_and_accepted(self):
         self.create()

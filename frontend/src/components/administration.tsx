@@ -203,7 +203,7 @@ export function AuditLog({refresh}:Props){
  </div>
 }
 
-type Invite={id:string;email:string;department:string;role_name:string;inviter:string;expires_at:string;status:"pending"|"accepted"|"revoked"|"expired"};
+type Invite={id:string;email:string;department:string;role_name:string;inviter:string;expires_at:string;status:"pending"|"accepted"|"revoked"|"expired";delivery:"sent"|"sending"|"failed"|"local"|null};
 type InviteAction={operation:"invite"}|{operation:"reissue"|"revoke-invite";item:Invite};
 
 function Invitations({directory,refresh}:{directory:Directory}&Props){
@@ -223,9 +223,9 @@ function Invitations({directory,refresh}:{directory:Directory}&Props){
   const fields=Object.fromEntries(new FormData(e.currentTarget));
   setBusy(true);setError("");
   try{
-   await api("admin",{operation:action.operation,...(action.operation==="invite"?fields:{id:action.item.id}),
+   const result=await api<{delivery?:Invite["delivery"]}>("admin",{operation:action.operation,...(action.operation==="invite"?fields:{id:action.item.id}),
     expires_in_hours:revoke?undefined:Number(fields.hours)});
-   setNotice(revoke?"Invitation revoked.":"Invitation saved. Let the user know they can sign in with Google. No email was sent.");
+   setNotice(revoke?"Invitation revoked.":result.delivery==="local"?"Invitation delivered to the local test inbox.":result.delivery==="sent"?"Invitation email submitted.":"Email delivery failed. Check mail settings and reissue the invitation.");
    choose(undefined);page(0);setFilter("");reload();
   }catch(err){
    setError(errorText(err));if(err instanceof ApiError&&[401,403].includes(err.status))void refresh();
@@ -245,7 +245,8 @@ function Invitations({directory,refresh}:{directory:Directory}&Props){
   {status}
   {data&&!data.invitations.length&&<div className="empty">No invitations to show.</div>}
   {data?.invitations.map(item=><div key={item.id} className="invite-row">
-   <div><strong>{item.email}</strong><p>{item.department} · {item.role_name} · Invited by {item.inviter}</p></div>
+   <div><strong>{item.email}</strong><p>{item.department} · {item.role_name} · Invited by {item.inviter}</p>
+    {item.status==="pending"&&<p>{item.delivery==="local"?<a className="underline" href="http://localhost:8025/" target="_blank" rel="noreferrer">Open local inbox</a>:item.delivery==="sent"?"Email sent":item.delivery==="sending"?"Sending…":item.delivery==="failed"?"Delivery failed · Reissue":"Reissue to send email"}</p>}</div>
    <div><b className={item.status==="pending"?"pending":item.status==="accepted"?"good":""}>{item.status}</b>
     <p>{item.status==="expired"?"Expired":"Expiry"} · {date(item.expires_at)}</p></div>
    <div className="flex gap-2 flex-wrap">
@@ -260,7 +261,7 @@ function Invitations({directory,refresh}:{directory:Directory}&Props){
   <Dialog.Root open={!!action} onOpenChange={value=>{if(!value)select()}}><Dialog.Portal><Dialog.Overlay className="shade"/>
    <Dialog.Content className="modal admin-editor">
     <div className="boxhead"><Dialog.Title>{title}</Dialog.Title><Dialog.Close aria-label="Close invitation" disabled={busy}><X size={18}/></Dialog.Close></div>
-    <Dialog.Description>{action&&"item" in action?action.item.email+" · "+action.item.role_name+" · "+action.item.department:"Use the exact Gmail or Google Workspace address. No email is sent automatically."}</Dialog.Description>
+     <Dialog.Description>{action&&"item" in action?action.item.email+" · "+action.item.role_name+" · "+action.item.department:"Use the exact Gmail or Google Workspace address. The recipient must open the email and confirm access."}</Dialog.Description>
     <form onSubmit={submit} className="invite-form">
      {action?.operation==="invite"&&<>
       <label>Google email<input name="email" type="email" required maxLength={254} placeholder="name@company.com"/></label>

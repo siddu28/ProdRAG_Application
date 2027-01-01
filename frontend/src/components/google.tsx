@@ -1,14 +1,34 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import {Link2,ShieldCheck,Unlink,X} from "lucide-react";
+import {ExternalLink,Link2,ShieldCheck,Unlink,X} from "lucide-react";
 import {api,errorText} from "@/lib/atlas";
 import {Button} from "./ui/button";
 
 type Refresh=()=>Promise<void>;
 type Identity={google_enabled:boolean;google_email:string|null;linked_at:string|null;has_password:boolean};
 
-function GoogleButton({onToken,link=false}:{onToken:(token:string)=>void;link?:boolean}){
+type GoogleButtonProps={onToken:(token:string)=>void;link?:boolean};
+
+export function GoogleButton(props:GoogleButtonProps){
+ // The local OAuth client authorizes localhost. Never move session or challenge
+ // cookies between hosts, or start a challenge on the IP address.
+ if(typeof window!=="undefined"&&window.location.origin==="http://127.0.0.1:3000"){
+  return <div className="google-origin">
+   <Button asChild variant="outline" className="w-full">
+    <a href="http://localhost:3000/" target="_blank" rel="noopener noreferrer">
+     Open Synaptra on localhost <ExternalLink size={15}/>
+    </a>
+   </Button>
+   <p>{props.link
+    ?"Sign in with your Synaptra password in the new tab, then go to My account → Link Google account."
+    :"Google sign-in requires localhost. You can still use your password here."}</p>
+  </div>
+ }
+ return <GoogleFrame {...props}/>;
+}
+
+function GoogleFrame({onToken,link=false}:GoogleButtonProps){
  const frame=useRef<HTMLIFrameElement>(null);
  const [attempt,retry]=useState(0);
  const [error,setError]=useState("");

@@ -1,6 +1,26 @@
 import {test,expect} from "@playwright/test";
 import {randomBytes} from "node:crypto";
 
+test("Google flows on the loopback IP offer localhost without starting OAuth",async({page,baseURL})=>{
+ test.skip(baseURL!=="http://127.0.0.1:3000");
+ let signedIn=false;
+ await page.route("**/api/atlas/health",r=>r.fulfill({json:{google_enabled:true,online:true,status:"ready"}}));
+ await page.route("**/api/atlas/account",r=>signedIn?r.fulfill({json:{
+  username:"Example",role_name:"admin",departments:[],permissions:[],active_session_count:1,chats:[],files:[]
+ }}):r.fulfill({status:401,json:{error:"Sign in"}}));
+ await page.route("**/api/atlas/identities",r=>r.fulfill({json:{google_enabled:true,has_password:true}}));
+ const link=page.getByRole("link",{name:"Open Synaptra on localhost"});
+ await page.goto("/");
+ await expect(link).toHaveAttribute("href","http://localhost:3000/");
+ await expect(page.locator(".gis-slot iframe")).toHaveCount(0);
+ await expect(page.locator("#password")).toBeEnabled();
+ signedIn=true;
+ await page.goto("/?view=profile");
+ await page.getByRole("button",{name:"Link Google account"}).click();
+ await expect(link).toHaveAttribute("href","http://localhost:3000/");
+ await expect(page.locator(".gis-slot iframe")).toHaveCount(0);
+});
+
 test("login, theme, validation and phone layout",async({page})=>{
  await page.goto("/");
  await expect(page.getByText("System online")).toBeVisible();

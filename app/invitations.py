@@ -1,12 +1,14 @@
 """Administrator-managed Google invitations. Creating one grants no session."""
 import re
+import secrets
 from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.services import audit, database
+from app.accounts import digest
+from app.services import audit, database, invitation_mail
 
 
 class Lifetime(BaseModel):
@@ -42,7 +44,8 @@ def authorize_write(db, actor):
 def issue(db, actor, data):
     if not db.execute("SELECT 1 FROM roles WHERE name=%s", (data.role_name,)).fetchone():
         raise HTTPException(422, "Unknown role.")
-    if not db.execute("SELECT 1 FROM departments WHERE id=%s", (data.department_id,)).fetchone():
+    department = db.execute("SELECT name FROM departments WHERE id=%s", (data.department_id,)).fetchone()
+    if not department:
         raise HTTPException(422, "Unknown department.")
     if db.execute("SELECT 1 FROM user_identities WHERE lower(email)=%s", (data.email,)).fetchone():
         raise HTTPException(409, "This address is linked to an existing account.")
@@ -58,7 +61,25 @@ def issue(db, actor, data):
         raise HTTPException(409, "An invitation is already pending for this address.")
     audit.annotate(resource=row["id"], role_name=data.role_name,
                    department_id=str(data.department_id), hours=data.expires_in_hours)
-    return row
+    token = secrets.token_urlsafe(32)
+    db.execute("INSERT INTO invitation_delivery(invitation_id,token_hash) VALUES (%s,%s)",
+               (row["id"], digest(token)))
+    return row, data, department["name"], token
+
+
+def deliver(row, data, department, token):
+    # Release the account management lock before waiting for SMTP.
+    try:
+        outcome = invitation_mail.send(data.email, data.role_name, department, row["expires_at"], token)
+    except (OSError, ValueError, KeyError):
+        outcome = "failed"
+        audit.annotate(failed=True)
+    with database.pool.connection() as db:
+        db.execute("""UPDATE invitation_delivery SET delivery=%s,
+                   token_hash=CASE WHEN %s='failed' THEN NULL ELSE token_hash END
+                   WHERE invitation_id=%s""", (outcome, outcome, row["id"]))
+    audit.annotate(delivery=outcome)
+    return {**row, "delivery": outcome}
 
 
 def routes(current_user):
@@ -71,9 +92,10 @@ def routes(current_user):
         response.headers["Cache-Control"] = "private, no-store"
         with database.pool.connection() as db:
             database.require_permission(db, user, "users.manage")
-            rows = db.execute("""SELECT i.*, d.name AS department, u.username AS inviter
+            rows = db.execute("""SELECT i.*, d.name AS department, u.username AS inviter, m.delivery
                 FROM invitation_status i JOIN departments d ON d.id=i.department_id
                 JOIN users u ON u.id=i.invited_by
+                LEFT JOIN invitation_delivery m ON m.invitation_id=i.id
                 WHERE (%s::text IS NULL OR i.status=%s)
                 ORDER BY i.created_at DESC, i.id DESC LIMIT %s OFFSET %s""",
                 (status, status, limit + 1, offset)).fetchall()
@@ -83,7 +105,8 @@ def routes(current_user):
     def create(data: Invitation, user=Depends(current_user)):
         with database.pool.connection() as db, db.transaction():
             authorize_write(db, user)
-            return issue(db, user, data)
+            message = issue(db, user, data)
+        return deliver(*message)
 
     @router.post("/{target}/revoke")
     def revoke(target: UUID, user=Depends(current_user)):
@@ -110,7 +133,8 @@ def routes(current_user):
             db.execute("""UPDATE user_invitations SET revoked_at=clock_timestamp(),revoked_by=%s
                           WHERE id=%s AND revoked_at IS NULL""", (user, target))
             audit.annotate(previous_invitation=str(target))
-            return issue(db, user, Invitation(email=old["email"], role_name=old["role_name"],
+            message = issue(db, user, Invitation(email=old["email"], role_name=old["role_name"],
                          department_id=old["department_id"], expires_in_hours=data.expires_in_hours))
+        return deliver(*message)
 
     return router

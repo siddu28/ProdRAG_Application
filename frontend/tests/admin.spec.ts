@@ -81,6 +81,7 @@ test("viewer cannot read the admin APIs",async({page})=>{
 });
 
 test("Google link, sign-in, unlink and department invitation",async({page,context})=>{
+ test.setTimeout(60000);
  let subject="synaptra.link";
  await page.route("https://accounts.google.com/gsi/client",route=>route.fulfill({contentType:"text/javascript",
   body:"window.google={accounts:{id:{initialize(o){this.options=o},renderButton(el){const b=document.createElement('button');b.innerText='Continue with Google';b.onclick=()=>this.options.callback({credential:'"+subject+":'+this.options.nonce});el.append(b)}}}}" }));
@@ -112,27 +113,55 @@ test("Google link, sign-in, unlink and department invitation",async({page,contex
  await page.getByLabel("Administration").click();
  await page.getByText("Invitations",{exact:true}).click();
  await page.getByText("Invite user",{exact:true}).click();
- subject="synaptra.invited";
+ subject="synaptra.invited."+Date.now();
  await dialog.getByLabel("Google email").fill(subject+"@gmail.com");
  await dialog.getByLabel("Department").selectOption({label:"Test Finance"});
  await dialog.getByLabel("Role").selectOption("editor");
  await dialog.getByText("Create invitation").click();
  const row=page.locator(".invite-row").first();
  await expect(row).toContainText("pending");
+ async function readMail(){
+  const list=await page.request.get("http://127.0.0.1:8025/api/v1/messages");
+  const mails=(await list.json()).messages as {ID:string;To:{Address:string}[]}[];
+  const match=mails.find(m=>m.To.some(t=>t.Address===subject+"@gmail.com"));
+  if(!match)throw new Error("No matching message in Mailpit");
+  const message=await (await page.request.get("http://127.0.0.1:8025/api/v1/message/"+match.ID)).json();
+  const link=message.HTML.match(/href="(http:\/\/127\.0\.0\.1:3001\/invite#[-\w]+)"/);
+  if(!link)throw new Error("No invitation URL");
+  return link[1] as string;
+ }
+ const first=await readMail();
  await row.getByText("Revoke").click();
  await dialog.getByRole("button",{name:"Revoke invitation"}).click();
  await expect(row).toContainText("revoked");
  await row.getByText("Reissue").click();
  await dialog.getByRole("button",{name:"Reissue invitation"}).click();
  await expect(row).toContainText("pending");
+ const current=await readMail();
+ expect(current!==first).toBeTruthy();
  await page.screenshot({path:"test-results/invites.png"});
  await signOut();
  await google.click();
+ await expect(page.getByText(/Open your invitation email/)).toBeVisible();
+ await page.goto(first);
+ await google.click();
+ await expect(page.locator(".invite-card [role=alert]")).toContainText("latest unexpired link");
+ await page.goto("/");
+ await page.goto(current);
+ await google.click();
+ await expect(page.getByRole("heading",{name:"Review your access"})).toBeVisible();
+ await expect(page.locator(".invite-card")).toContainText("Test Finance");
+ await page.screenshot({path:"test-results/invite-review.png"});
+ await page.getByRole("button",{name:"Accept invitation"}).click();
  await expect(page.locator(".hero")).toContainText("Test Finance");
+ await expect(page.locator(".hero h1")).toHaveText("Welcome, Priya Rao.");
+ await expect(page.locator("aside .person b")).toHaveText("PR");
+ await expect(page.locator("aside .person")).toContainText("Priya Rao");
  await expect(page.locator(".hero")).toContainText("editor");
  await page.reload();
  await profile();
  await expect(page.getByText("Your only sign-in method.",{exact:false})).toBeVisible();
+ await expect(page.locator(".profile .person")).toContainText("Priya Rao");
  await expect(page.getByRole("button",{name:"Change password"})).toHaveCount(0);
  await expect(page.getByLabel("Administration")).toHaveCount(0);
 });

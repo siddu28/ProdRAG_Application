@@ -17,6 +17,8 @@ _event = ContextVar("audit_event", default=None)
 ACTIONS = {
     "POST /auth/login": "account.login", "POST /auth/register": "account.register",
     "POST /auth/google/login": "account.google_login",
+    "POST /auth/google/review": "invitation.verify",
+    "POST /auth/google/accept": "invitation.accept",
     "GET /auth/identities": "account.identities",
     "POST /auth/google/link/challenge": "account.google_link_start",
     "POST /auth/google/link": "account.google_link",

@@ -6,9 +6,9 @@ from uuid import UUID, uuid4
 import subprocess
 import sys
 import time
-from contextlib import nullcontext
+from contextlib import contextmanager
 from pathlib import Path
-from threading import Thread
+from threading import RLock, Thread
 from types import SimpleNamespace
 from urllib.request import urlopen
 
@@ -20,6 +20,9 @@ from fastapi.responses import StreamingResponse
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 os.environ["LOCAL_RAG"] = "true"
+os.environ["RAG_ALLOW_REGISTRATION"] = "true"
+os.environ["RAG_INVITE_MAIL"] = "local"
+os.environ["RAG_INVITE_ORIGIN"] = "http://127.0.0.1:3001"
 from app.accounts import database, router, current_user, hasher
 from app import administration, invitations, google_login, runtime
 from app.services import audit
@@ -169,7 +172,7 @@ def publish(version: str, current: str, user=Depends(current_user)):
 with psycopg.connect(**database.pool.kwargs) as db, db.transaction(force_rollback=True):
     # Empty session-local copies prevent test requests reading or writing live accounts.
     for name in ("users", "sessions", "department_members", "departments",
-                 "documents", "conversations", "user_invitations","user_identities","google_login_challenges"):
+                 "documents", "conversations", "user_invitations","user_identities","google_login_challenges","invitation_delivery"):
         db.execute(f"CREATE TEMP TABLE {name} (LIKE public.{name} INCLUDING DEFAULTS)")
     db.execute("""CREATE TEMP VIEW invitation_status AS SELECT i.*,
         CASE WHEN accepted_at IS NOT NULL THEN 'accepted' WHEN revoked_at IS NOT NULL THEN 'revoked'
@@ -181,7 +184,7 @@ with psycopg.connect(**database.pool.kwargs) as db, db.transaction(force_rollbac
     def fixture_claims(token, client_id):
         subject, nonce = token.split(":")
         return dict(iss="https://accounts.google.com", aud=client_id, sub=subject,
-                    email=subject+"@gmail.com", email_verified=True, nonce=nonce)
+                    email=subject+"@gmail.com", email_verified=True, name="Priya Rao", nonce=nonce)
     google_login.verify = fixture_claims
     db.execute("CREATE TEMP TABLE messages (LIKE public.messages INCLUDING DEFAULTS INCLUDING IDENTITY)")
     db.execute("CREATE TEMP TABLE test_memories (id uuid,user_id uuid,kind text,body text,automatic boolean DEFAULT false,updated_at timestamptz DEFAULT now())")
@@ -203,7 +206,14 @@ with psycopg.connect(**database.pool.kwargs) as db, db.transaction(force_rollbac
                 SELECT users.id,'document.share','denied',403 FROM users,generate_series(1,31)
                 WHERE username='sky'""")
     db.execute("INSERT INTO audit_events(action,outcome,http_status) VALUES ('account.login','allowed',200)")
-    database.pool = SimpleNamespace(connection=lambda: nullcontext(db))
+    # All TEMP tables belong to one connection. Concurrent browser requests
+    # must not interleave independent transaction scopes on that connection.
+    lease = RLock()
+    @contextmanager
+    def test_connection():
+        with lease:
+            yield db
+    database.pool = SimpleNamespace(connection=test_connection)
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=8108, log_level="error"))
     thread = Thread(target=server.run, daemon=True)
     thread.start()
@@ -223,7 +233,7 @@ with psycopg.connect(**database.pool.kwargs) as db, db.transaction(force_rollbac
                 time.sleep(.25)
         else:
             raise RuntimeError("Test servers timed out")
-        subprocess.run(["node", "node_modules/@playwright/test/cli.js", "test"], env=env, check=True)
+        subprocess.run(["node", "node_modules/@playwright/test/cli.js", "test", *sys.argv[1:]], env=env, check=True)
     finally:
         node.terminate()
         node.wait(timeout=10)

@@ -55,8 +55,43 @@ class GoogleTests(unittest.TestCase):
         self.client = self.enterContext(TestClient(app, base_url="https://testserver"))
 
     def invite(self, email=None):
-        self.db.execute("""INSERT INTO user_invitations(email,role_name,department_id,invited_by)
-                           VALUES (%s,'editor',%s,%s)""", (email or self.email, self.dept, self.admin))
+        self.secret = uuid4().hex + uuid4().hex[:11]
+        row = self.db.execute("""INSERT INTO user_invitations(email,role_name,department_id,invited_by)
+                           VALUES (%s,'editor',%s,%s) RETURNING id""", (email or self.email, self.dept, self.admin)).fetchone()
+        self.db.execute("""INSERT INTO invitation_delivery(invitation_id,token_hash,delivery)
+                         VALUES (%s,%s,'local')""",(row["id"], accounts.digest(self.secret)))
+
+    def review(self, token):
+        return self.client.post("/auth/google/review", json={"credential":token,"invitation":self.secret})
+
+    def accept(self):
+        return self.client.post("/auth/google/accept", json={"invitation": self.secret})
+
+    def join(self, token):
+        response = self.review(token)
+        return self.accept() if response.is_success else response
+
+    def test_email_and_confirmation_required(self):
+        self.invite()
+        self.assertEqual(self.login(self.token()).status_code, 403)
+        self.assertEqual(self.accept().status_code, 401)
+        self.assertEqual(self.review(self.token(email="other@gmail.com")).status_code, 403)
+        self.assertEqual(self.review(self.token()).status_code, 200)
+        self.assertEqual(self.db.execute("SELECT count(*) AS n FROM users").fetchone()["n"], 1)
+        self.db.execute("UPDATE user_invitations SET revoked_at=now(),revoked_by=%s", (self.admin,))
+        self.assertEqual(self.accept().status_code, 403)
+
+    def test_confirmation_expiry_and_reuse(self):
+        self.invite()
+        self.assertEqual(self.review(self.token()).status_code, 200)
+        self.db.execute("UPDATE invitation_delivery SET confirm_until=now()")
+        self.assertEqual(self.accept().status_code, 403)
+        self.assertEqual(self.review(self.token()).status_code, 200)
+        proof = self.client.cookies.get(google_login.INVITE_COOKIE)
+        self.assertEqual(self.accept().status_code, 200)
+        self.client.cookies.set(google_login.INVITE_COOKIE, proof)
+        self.assertEqual(self.accept().status_code, 403)
+        self.assertEqual(self.review(self.token()).status_code, 403)
 
     def token(self, headers=None, **overrides):
         path = "/auth/google/link/challenge" if headers else "/auth/google/challenge"
@@ -146,7 +181,7 @@ class GoogleTests(unittest.TestCase):
 
     def test_google_only_cannot_remove_only_sign_in(self):
         self.invite()
-        headers = {"Authorization": "Bearer " + self.login(self.token()).json()["token"]}
+        headers = {"Authorization": "Bearer " + self.join(self.token()).json()["token"]}
         self.assertFalse(self.client.get("/auth/identities", headers=headers).json()["has_password"])
         result = self.client.post("/auth/google/unlink", headers=headers,
                                   json={"current_password": self.password})
@@ -158,7 +193,7 @@ class GoogleTests(unittest.TestCase):
         self.invite()
         self.assertEqual(self.link(headers, self.token(headers)).status_code, 409)
         self.assertEqual(self.db.execute("SELECT status FROM invitation_status").fetchone()["status"], "pending")
-        self.assertEqual(self.login(self.token()).status_code, 200)
+        self.assertEqual(self.join(self.token()).status_code, 200)
         self.assertEqual(self.link(headers, self.token(headers, email="other@gmail.com")).status_code, 409)
         self.assertEqual(self.link(headers, self.token(headers, sub="second")).status_code, 409)
         self.assertEqual(self.link(headers, self.token(headers, email="other@gmail.com", sub="second")).status_code, 200)
@@ -166,10 +201,27 @@ class GoogleTests(unittest.TestCase):
         self.assertEqual(self.link(headers, self.token(headers, email="third@gmail.com", sub="third")).status_code, 409)
         self.assertEqual(self.db.execute("SELECT count(*) AS n FROM user_identities").fetchone()["n"], 2)
 
+    def test_google_display_name_and_existing_invitation_fallback(self):
+        self.invite()
+        def profile(first=False, **claims):
+            login = (self.join if first else self.login)(self.token(**claims)).json()
+            headers = {"Authorization": "Bearer " + login["token"]}
+            return self.client.get("/conversations", headers=headers).json()
+
+        first = profile(first=True, name="  Jane   Doe  ")
+        self.assertEqual(first["display_name"], "Jane Doe")
+        self.assertEqual(profile()["display_name"], "Jane Doe")
+        self.db.execute("UPDATE user_identities SET display_name=NULL, email='jane.doe+test@gmail.com'")
+        self.assertEqual(profile()["display_name"], "Jane Doe")
+        updated = profile(name="Jane Smith")
+        self.assertEqual(updated["display_name"], "Jane Smith")
+        self.assertEqual(updated["username"], first["username"])
+        self.assertNotIn("email", updated)
+
     def test_session_and_password_isolation(self):
         self.invite()
         token = self.token()
-        response = self.login(token)
+        response = self.join(token)
         self.assertEqual(response.status_code, 200, response.text)
         result = response.json()
         self.assertNotEqual(result["username"], "example")
@@ -188,7 +240,7 @@ class GoogleTests(unittest.TestCase):
         self.db.execute("UPDATE users SET is_active=false WHERE id<>%s", (self.admin,))
         self.assertEqual(self.login(self.token()).status_code, 403)
         self.assertEqual(self.client.get("/conversations", headers=headers).status_code, 401)
-        events = self.db.execute("SELECT * FROM audit_events WHERE action='account.google_login'").fetchall()
+        events = self.db.execute("SELECT * FROM audit_events WHERE action IN ('account.google_login','invitation.accept')").fetchall()
         self.assertEqual(len(events), 3)
         for secret in (self.email, token, result["token"]):
             self.assertNotIn(secret, str(events))
@@ -218,8 +270,8 @@ class GoogleTests(unittest.TestCase):
     def test_workspace_and_third_party(self):
         address = "user@example.org"
         self.invite(address)
-        self.assertEqual(self.login(self.token(email=address)).status_code, 403)
-        self.assertEqual(self.login(self.token(email=address, hd="example.org")).status_code, 200)
+        self.assertEqual(self.join(self.token(email=address)).status_code, 403)
+        self.assertEqual(self.join(self.token(email=address, hd="example.org")).status_code, 200)
         self.assertEqual(self.login(self.token(email=address, hd="example.org", sub="other")).status_code, 403)
 
     def test_challenge_expiry_and_replay(self):
@@ -229,7 +281,7 @@ class GoogleTests(unittest.TestCase):
         self.assertEqual(self.login(token).status_code, 401)
         token = self.token()
         binding = self.client.cookies.get(google_login.COOKIE)
-        self.assertEqual(self.login(token).status_code, 200)
+        self.assertEqual(self.join(token).status_code, 200)
         self.client.cookies.set(google_login.COOKIE, binding)
         self.assertEqual(self.login(token).status_code, 401)
 

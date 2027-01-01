@@ -15,6 +15,7 @@ export default function GoogleButtonPage(){
   const node=box.current;
   const link=location.search==="?link";
   const ctrl=new AbortController();
+  let resize:ResizeObserver|undefined;
   const send=(data:object)=>{if(!ctrl.signal.aborted)parent.postMessage({source:"synaptra-gis",...data},location.origin)};
   const script=document.createElement("script");
   script.src="https://accounts.google.com/gsi/client";
@@ -28,12 +29,24 @@ export default function GoogleButtonPage(){
     const gis=(window as Window & {google?:{accounts:{id:GoogleID}}}).google?.accounts.id;
     if(!gis)throw new Error();
     gis.initialize({...config,callback:({credential})=>send({credential})});
-    gis.renderButton(node,{theme:"outline",size:"large",shape:"rectangular",text:"continue_with",width:Math.min(400,node.clientWidth)});
+    // Google's frame adds 10px on each side of the requested button width.
+    // Reserve those gutters even when a personalized button loads later.
+    let width=0;
+    const render=()=>{
+     const next=Math.min(400,node.clientWidth-20);
+     if(next<=0||width===next)return;
+     width=next;
+     node.replaceChildren();
+     gis.renderButton(node,{theme:"outline",size:"large",shape:"pill",text:"continue_with",width});
+    };
+    render();
+    resize=new ResizeObserver(render);
+    resize.observe(node);
     send({ready:true});
    }catch(error){send({error:errorText(error)})}
   };
   document.head.append(script);
-  return ()=>{ctrl.abort();script.remove()};
+  return ()=>{ctrl.abort();resize?.disconnect();script.remove()};
  },[]);
- return <div ref={box} style={{display:"grid",justifyItems:"center",width:"100%"}}/>;
+ return <div ref={box} className="google-button-frame"/>;
 }

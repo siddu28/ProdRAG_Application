@@ -1,5 +1,34 @@
 # Local chat on Windows
 
+## Email invitations (Phase 9.5.1)
+
+Start the local inbox with the command below. The web inbox and SMTP listener
+bind only to loopback. Mailpit captures mail for testing on this machine.
+
+```powershell
+docker compose --env-file storage/services.env -f compose.local.yaml up -d mailpit
+```
+
+1. Sign in at [Synaptra](http://localhost:3000). In **Administration → Invitations**, create an invitation. Reissue any pending invitations created before email delivery was added.
+2. Open [Mailpit](http://localhost:8025) and choose the latest message for the address. To keep the admin session separate, open the invitation in a private browser window on this machine.
+3. Select **Review invitation**. Sign in using the exact Google address, check the role and department, and click **Accept invitation** within five minutes of verification. To retry after refreshing, reopen the original email.
+4. Check that the invitation is accepted. Reissuing or revoking an invitation invalidates the previous link. A delivery failure requires reissuing after SMTP is restored. Existing accounts keep their usual sign-in methods.
+
+Only the recipient with the matching Google identity can review and accept.
+The link uses a random token in the URL fragment, removed on page load. The
+database saves its digest and a short-lived confirmation digest in
+`invitation_delivery`. Opening the page does not grant access. Only the final
+POST creates the user, assigns the department, consumes the link and issues a
+session in one transaction. Never publish Mailpit or share invitation links.
+
+Local mode defaults to `RAG_INVITE_MAIL=local` and
+`RAG_INVITE_ORIGIN=http://localhost:3000`. For future Gmail SMTP delivery,
+configure an externally reachable HTTPS origin with matching Google OAuth
+origins, then set `RAG_INVITE_MAIL=gmail`, `RAG_INVITE_ORIGIN`,
+`RAG_GMAIL_USER` and `RAG_GMAIL_APP_PASSWORD` on the backend. Keep credentials
+out of source control. Restart the backend after changes. Gmail uses SMTP
+over TLS on port 465. Production rejects the local mail transport.
+
 ## Google sign-in in Next.js (Phase 9.5)
 
 Use [http://localhost:3000](http://localhost:3000) for Google sign-in. The OAuth
@@ -10,12 +39,11 @@ The frontend reads availability through the health endpoint. Setting the flag
 to false and restarting FastAPI hides the sign-in button.
 
 - **Existing account** — Sign in with your password, open **My account → Sign-in methods → Link Google account**, choose your Google account and confirm with your Synaptra password. Sign out and select **Continue with Google** to verify the same workspace opens. Do not invite yourself first.
-- **New account** — In **Administration → Invitations**, select **Invite user**, enter the exact Google email, choose a department, role and expiry, then create the invitation. Tell the user separately. The app sends no email. The first authorized Google sign-in accepts the invitation.
+- **New account** — Use the email invitation flow above. Ordinary Google sign-in cannot accept an invitation.
 - **Manage invitations** — Filter by status, revoke a pending invitation or reissue the latest unaccepted invitation. If a Google address has a pending invitation, resolve it before linking that address to an existing account.
 
-Google sign-in requires a link or invitation. Local password signup has an
-independent switch. Set `RAG_ALLOW_REGISTRATION=false` before starting FastAPI
-if you want an invitation-only demo. If the Google project is in testing mode,
+Local password signup is off by default. Only opt in with
+`RAG_ALLOW_REGISTRATION=true` for isolated testing. If the Google project is in testing mode,
 add eligible Google accounts to the project's test audience as needed.
 
 The browser test fixture uses temporary database tables and a simulated Google
@@ -87,8 +115,8 @@ browser popup, Google Console settings or live public key delivery.
 
 The Google Web client ID is checked for format when enabled. The invitation
 API runs in authenticated local mode after a backend restart and uses the
-existing bearer session and `users.manage` permission. These routes record
-invitations only. No email is sent or access granted by creating an invitation.
+existing bearer session and `users.manage` permission. Creating an invitation
+triggers delivery and grants no access until confirmation.
 
 | Method and FastAPI route | Behavior |
 | --- | --- |

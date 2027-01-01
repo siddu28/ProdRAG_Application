@@ -4,6 +4,7 @@ import {limitResponse,production,sameOrigin,secure,trustedHost} from "@/lib/serv
 const backend = process.env.ATLAS_BACKEND_URL || "http://127.0.0.1:8000";
 const cookie = "atlas_session";
 const googlePaths:Record<string,string>={
+  "google-review":"review","google-accept":"accept",
   "google-challenge":"challenge","google-login":"login","google-link-challenge":"link/challenge",
   "google-link":"link","google-unlink":"unlink"
 };
@@ -48,9 +49,11 @@ async function handle(req:NextRequest, context:Context){
   const post = req.method === "POST";
   const auth = ["login","register"].includes(action);
   const google=post&&Object.hasOwn(googlePaths,action);
-  const anonymous=auth||action==="google-challenge"||action==="google-login";
+  const review=action==="google-review",accept=action==="google-accept";
+  const anonymous=auth||action==="google-challenge"||action==="google-login"||review||accept;
   const challenge=google&&action.endsWith("-challenge");
-  const binding=action.startsWith("google-link")?"synaptra_google_link":"synaptra_google_binding";
+  const confirmation="synaptra_invite_confirmation";
+  const binding=accept?confirmation:action.startsWith("google-link")?"synaptra_google_link":"synaptra_google_binding";
   const bindingOptions={httpOnly:true,sameSite:"strict" as const,path:"/api/atlas",secure};
   let googleCookie:string|undefined;
   const token = req.cookies.get(cookie)?.value;
@@ -73,8 +76,14 @@ async function handle(req:NextRequest, context:Context){
           const value=req.cookies.get(binding)?.value;
           if(!value||!/^[-_A-Za-z0-9]{43}$/.test(value))return json({error:"Google verification expired. Start again."},400);
           googleCookie=binding+"="+value;
-          if(typeof input?.credential!=="string"||input.credential.length>16384)return json({error:"Invalid credential."},400);
-          payload.credential=input.credential;
+          if(!accept){
+            if(typeof input?.credential!=="string"||input.credential.length>16384)return json({error:"Invalid credential."},400);
+            payload.credential=input.credential;
+          }
+          if(accept||review){
+            if(typeof input?.invitation!=="string"||!/^[-_A-Za-z0-9]{43}$/.test(input.invitation))return json({error:"Invalid invitation."},400);
+            payload.invitation=input.invitation;
+          }
         }
         if(!anonymous){
           if(typeof input?.current_password!=="string")return json({error:"Enter your current password."},400);
@@ -224,11 +233,13 @@ async function handle(req:NextRequest, context:Context){
     }
     if(action==="ask"&&upstream.body)return chatStream(upstream.body);
     const data=await upstream.json();
-    if(challenge){
-      const value=upstream.headers.getSetCookie().find(c=>c.startsWith(binding+"="))?.split(";")[0].slice(binding.length+1);
+    if(challenge||review){
+      const target=review?confirmation:binding;
+      const value=upstream.headers.getSetCookie().find(c=>c.startsWith(target+"="))?.split(";")[0].slice(target.length+1);
       if(!value||!/^[-_A-Za-z0-9]{43}$/.test(value))return json({error:"Missing Google sign-in challenge."},502);
-      const reply=json({nonce:data.nonce,client_id:data.client_id});
-      reply.cookies.set(binding,value,{...bindingOptions,maxAge:300});
+      const reply=json(review?{email:data.email,department:data.department,role_name:data.role_name,expires_at:data.expires_at}:{nonce:data.nonce,client_id:data.client_id});
+      if(review)reply.cookies.set(binding,"",{...bindingOptions,maxAge:0});
+      reply.cookies.set(target,value,{...bindingOptions,maxAge:300});
       return reply;
     }
     if(auth || google || action==="password"){
