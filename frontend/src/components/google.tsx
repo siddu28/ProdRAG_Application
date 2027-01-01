@@ -37,7 +37,10 @@ function GoogleFrame({onToken,link=false}:GoogleButtonProps){
  useEffect(()=>{callback.current=onToken},[onToken]);
  useEffect(()=>{
   let consumed=false;
-  let timer=setTimeout(()=>setError("Google is taking too long to respond."),20000);
+  let timer=setTimeout(()=>{
+   if(location.hostname.endsWith(".trycloudflare.com"))void api("health").catch(()=>{});
+   setError("Google is taking too long to respond. Retry or sign in with your password.");
+  },20000);
   function receive(event:MessageEvent){
    if(consumed||event.origin!==location.origin||event.source!==frame.current?.contentWindow||event.data?.source!=="synaptra-gis")return;
    const {credential,error,ready}=event.data;

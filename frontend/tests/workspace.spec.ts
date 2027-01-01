@@ -21,6 +21,26 @@ test("Google flows on the loopback IP offer localhost without starting OAuth",as
  await expect(page.locator(".gis-slot iframe")).toHaveCount(0);
 });
 
+test("login distinguishes a proxy denial from an application rejection",async({page})=>{
+ await page.route("**/api/atlas/health",r=>r.fulfill({json:{online:true,status:"ready"}}));
+ await page.route("**/api/atlas/account",r=>r.fulfill({status:401,json:{error:"Please sign in."}}));
+ let blocked=true;
+ await page.route("**/api/atlas/login",r=>blocked
+  ?r.fulfill({status:401,contentType:"text/plain",body:"Unauthorized"})
+  :r.fulfill({status:401,json:{error:"Incorrect username or password."}}));
+ await page.goto("/");
+ await expect(page.getByText("System online")).toBeVisible();
+ await page.locator("#user").fill("fixture");
+ await page.locator("#password").fill("fixture-only");
+ const submit=page.locator("form.auth button[type=submit]");
+ await submit.click();
+ const alert=page.locator("form.auth [role=alert]");
+ await expect(alert).toContainText("HTTP 401");
+ blocked=false;
+ await submit.click();
+ await expect(alert).toContainText("Incorrect username or password.");
+});
+
 test("login, theme, validation and phone layout",async({page})=>{
  await page.goto("/");
  await expect(page.getByText("System online")).toBeVisible();

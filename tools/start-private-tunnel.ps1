@@ -29,8 +29,11 @@ try {
         if ($ready) { break }
     }
     if (!$ready -or $web.HasExited) { throw 'Start the original FastAPI backend and check frontend health.' }
-    Write-Host 'Wait for Registered tunnel connection before using the HTTPS link. Press Ctrl+C to stop.'
-    & $client tunnel --no-autoupdate --url http://127.0.0.1:3101 --allowed-mail $mail
+    Write-Host 'Wait for the private demo link. Press Ctrl+C to stop.'
+    Push-Location $root
+    try {
+        & (Join-Path $root '.venv-local/Scripts/python.exe') -m tools.private_demo
+    } finally { Pop-Location }
     if ($LASTEXITCODE) { throw 'Cloudflare tunnel stopped with an error.' }
 } finally {
     $env:ATLAS_HTTPS, $env:RAG_ENV, $env:ATLAS_BACKEND_URL = $previous
