@@ -1,26 +1,47 @@
-"""Send only to the loopback test inbox unless Gmail is explicitly configured."""
+"""Gmail SMTP transport for workspace invitations."""
 from email.message import EmailMessage
 from html import escape
 import os
-import smtplib
+from pathlib import Path
+import re
+from smtplib import SMTP_SSL
 import ssl
 from urllib.parse import urlsplit
 
+from dotenv import dotenv_values
 from app import runtime
 
 
-def send(recipient, role, department, expiry, token):
-    mode = os.getenv("RAG_INVITE_MAIL", "local" if not runtime.PRODUCTION else "").lower()
-    if mode not in ("local", "gmail") or (runtime.PRODUCTION and mode == "local"):
-        raise ValueError("Configure invitation delivery")
-    origin = os.getenv("RAG_INVITE_ORIGIN", "http://localhost:3000").rstrip("/")
-    if mode == "gmail":
-        url = urlsplit(origin)
-        if url.scheme != "https" or not url.hostname or url.username or url.path or url.query or url.fragment:
-            raise ValueError("Gmail delivery requires an HTTPS workspace origin")
-        sender = os.environ["RAG_GMAIL_USER"]
-    else:
-        sender = "invitations@synaptra.test"
+def settings():
+    # Allow local setup from the admin screen without restarting the model server.
+    env = os.environ
+    if not runtime.PRODUCTION:
+        path = Path(__file__).resolve().parents[2] / ".env"
+        env = {**env, **dotenv_values(path, interpolate=False)}
+    if env.get("RAG_INVITE_MAIL", "gmail") != "gmail":
+        raise ValueError("Set RAG_INVITE_MAIL=gmail on the backend.")
+    origin = (env.get("RAG_INVITE_ORIGIN") or "").rstrip("/")
+    if runtime.PRODUCTION or origin != "http://localhost:3000":
+        try:
+            url = urlsplit(origin)
+            valid = (url.scheme == "https" and url.hostname and url.username is None
+                     and not (url.path or url.query or url.fragment)
+                     and url.hostname not in ("localhost", "127.0.0.1", "::1")
+                     and re.fullmatch(r"[a-zA-Z0-9.-]+(?::[0-9]+)?", url.netloc)
+                     and url.port != 0)
+        except ValueError:
+            valid = False
+        if not valid:
+            raise ValueError("Set RAG_INVITE_ORIGIN to your HTTPS workspace origin.")
+    sender = (env.get("RAG_GMAIL_USER") or "").strip()
+    password = (env.get("RAG_GMAIL_APP_PASSWORD") or "").replace(" ", "")
+    if not re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]+", sender) or not re.fullmatch(r"[A-Za-z0-9]{16}", password):
+        raise ValueError("Set RAG_GMAIL_USER and a 16-character RAG_GMAIL_APP_PASSWORD in the backend configuration.")
+    return origin, sender, password
+
+
+def send(recipient, role, department, expiry, token, config):
+    origin, sender, password = config
     # Keep the secret out of server request URLs and referrers.
     link = origin + "/invite#" + token
     deadline = expiry.strftime("%d %b %Y, %H:%M %Z")
@@ -40,11 +61,7 @@ def send(recipient, role, department, expiry, token):
     href="{escape(link, quote=True)}">Review invitation →</a></p>
     <small>Expires {escape(deadline)}. If you weren't expecting this invitation, you can ignore it.</small>
     </div></body></html>""", subtype="html")
-    if mode == "local":
-        with smtplib.SMTP("127.0.0.1", 1025, timeout=6) as client:
-            client.send_message(msg)
-        return "local"
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=8, context=ssl.create_default_context()) as client:
-        client.login(sender, os.environ["RAG_GMAIL_APP_PASSWORD"])
+    with SMTP_SSL("smtp.gmail.com", 465, timeout=8, context=ssl.create_default_context()) as client:
+        client.login(sender, password)
         client.send_message(msg)
     return "sent"

@@ -1,3 +1,4 @@
+import {readFileSync} from "node:fs";
 import {test,expect,type Page} from "@playwright/test";
 async function login(page:Page,user="atlas_admin"){
  await page.goto("/");
@@ -121,12 +122,7 @@ test("Google link, sign-in, unlink and department invitation",async({page,contex
  const row=page.locator(".invite-row").first();
  await expect(row).toContainText("pending");
  async function readMail(){
-  const list=await page.request.get("http://127.0.0.1:8025/api/v1/messages");
-  const mails=(await list.json()).messages as {ID:string;To:{Address:string}[]}[];
-  const match=mails.find(m=>m.To.some(t=>t.Address===subject+"@gmail.com"));
-  if(!match)throw new Error("No matching message in Mailpit");
-  const message=await (await page.request.get("http://127.0.0.1:8025/api/v1/message/"+match.ID)).json();
-  const link=message.HTML.match(/href="(http:\/\/127\.0\.0\.1:3001\/invite#[-\w]+)"/);
+  const link=readFileSync(process.env.TEST_INVITE_PATH!, "utf8").match(/href="(http:\/\/127\.0\.0\.1:3001\/invite#[-\w]+)"/);
   if(!link)throw new Error("No invitation URL");
   return link[1] as string;
  }

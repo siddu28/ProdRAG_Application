@@ -214,7 +214,7 @@ function Invitations({directory,refresh}:{directory:Directory}&Props){
  const [error,setError]=useState("");
  const [notice,setNotice]=useState("");
  const [role,setRole]=useState("member");
- const {data,status,reload}=useAdmin<{invitations:Invite[];has_more:boolean}>("invitations?status="+filter+"&offset="+offset,refresh);
+ const {data,status,reload}=useAdmin<{invitations:Invite[];has_more:boolean;mail_notice?:string}>("invitations?status="+filter+"&offset="+offset,refresh);
  const revoke=action?.operation==="revoke-invite";
  const title=revoke?"Revoke invitation":action?.operation==="reissue"?"Reissue invitation":"Invite user";
  function select(next?:InviteAction){if(!busy){setError("");setRole("member");choose(next)}}
@@ -223,9 +223,9 @@ function Invitations({directory,refresh}:{directory:Directory}&Props){
   const fields=Object.fromEntries(new FormData(e.currentTarget));
   setBusy(true);setError("");
   try{
-   const result=await api<{delivery?:Invite["delivery"]}>("admin",{operation:action.operation,...(action.operation==="invite"?fields:{id:action.item.id}),
+   const result=await api<{delivery?:Invite["delivery"];delivery_error?:string}>("admin",{operation:action.operation,...(action.operation==="invite"?fields:{id:action.item.id}),
     expires_in_hours:revoke?undefined:Number(fields.hours)});
-   setNotice(revoke?"Invitation revoked.":result.delivery==="local"?"Invitation delivered to the local test inbox.":result.delivery==="sent"?"Invitation email submitted.":"Email delivery failed. Check mail settings and reissue the invitation.");
+   setNotice(revoke?"Invitation revoked.":result.delivery==="sent"?"Gmail accepted the invitation for delivery.":result.delivery_error||"Delivery failed. Reissue the invitation.");
    choose(undefined);page(0);setFilter("");reload();
   }catch(err){
    setError(errorText(err));if(err instanceof ApiError&&[401,403].includes(err.status))void refresh();
@@ -240,13 +240,14 @@ function Invitations({directory,refresh}:{directory:Directory}&Props){
    <Button variant="outline" size="icon" aria-label="Refresh invitations" onClick={reload}><RefreshCw size={17}/></Button>
    <Button className="ml-auto" disabled={!directory.departments.length} onClick={()=>select({operation:"invite"})}><Plus size={17}/>Invite user</Button>
   </div>
+  {data?.mail_notice&&<p role="status">{data.mail_notice}</p>}
   {!directory.departments.length&&<p>Create a department to invite your first user.</p>}
   {notice&&<div className="receipt" role="status">{notice}<button aria-label="Dismiss invitation notice" onClick={()=>setNotice("")}><X size={16}/></button></div>}
   {status}
   {data&&!data.invitations.length&&<div className="empty">No invitations to show.</div>}
   {data?.invitations.map(item=><div key={item.id} className="invite-row">
    <div><strong>{item.email}</strong><p>{item.department} · {item.role_name} · Invited by {item.inviter}</p>
-    {item.status==="pending"&&<p>{item.delivery==="local"?<a className="underline" href="http://localhost:8025/" target="_blank" rel="noreferrer">Open local inbox</a>:item.delivery==="sent"?"Email sent":item.delivery==="sending"?"Sending…":item.delivery==="failed"?"Delivery failed · Reissue":"Reissue to send email"}</p>}</div>
+    {item.status==="pending"&&<p>{item.delivery==="local"?"Test only · Reissue via Gmail":item.delivery==="sent"?"Email sent":item.delivery==="sending"?"Sending…":item.delivery==="failed"?"Delivery failed · Reissue":"Reissue to send email"}</p>}</div>
    <div><b className={item.status==="pending"?"pending":item.status==="accepted"?"good":""}>{item.status}</b>
     <p>{item.status==="expired"?"Expired":"Expiry"} · {date(item.expires_at)}</p></div>
    <div className="flex gap-2 flex-wrap">

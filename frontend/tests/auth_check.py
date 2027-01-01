@@ -2,6 +2,8 @@
 import os
 import json
 import asyncio
+from tempfile import TemporaryDirectory
+from unittest.mock import MagicMock
 from uuid import UUID, uuid4
 import subprocess
 import sys
@@ -21,8 +23,6 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 os.environ["LOCAL_RAG"] = "true"
 os.environ["RAG_ALLOW_REGISTRATION"] = "true"
-os.environ["RAG_INVITE_MAIL"] = "local"
-os.environ["RAG_INVITE_ORIGIN"] = "http://127.0.0.1:3001"
 from app.accounts import database, router, current_user, hasher
 from app import administration, invitations, google_login, runtime
 from app.services import audit
@@ -214,10 +214,19 @@ with psycopg.connect(**database.pool.kwargs) as db, db.transaction(force_rollbac
         with lease:
             yield db
     database.pool = SimpleNamespace(connection=test_connection)
+    # Capture MIME content only inside the isolated test runner.
+    mailbox = TemporaryDirectory()
+    message_file = Path(mailbox.name) / "invitation.html"
+    mail = invitations.invitation_mail
+    mail.settings = lambda: ("http://127.0.0.1:3001", "test@example.org", "fixture")
+    mail.SMTP_SSL = MagicMock()
+    mail.SMTP_SSL.return_value.__enter__.return_value.send_message.side_effect = (
+        lambda msg: message_file.write_text(msg.get_body(("html",)).get_content(), encoding="utf8")
+    )
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=8108, log_level="error"))
     thread = Thread(target=server.run, daemon=True)
     thread.start()
-    env = dict(os.environ, TEST_ADMIN_PASSWORD=password, ATLAS_BACKEND_URL="http://127.0.0.1:8108",
+    env = dict(os.environ, TEST_INVITE_PATH=str(message_file), TEST_ADMIN_PASSWORD=password, ATLAS_BACKEND_URL="http://127.0.0.1:8108",
                TEST_URL="http://127.0.0.1:3001", ISOLATED_AUTH="1", NEXT_TELEMETRY_DISABLED="1")
     os.chdir(ROOT / "frontend")
     node = subprocess.Popen(["node", "node_modules/next/dist/bin/next", "start", "-H",
@@ -239,3 +248,4 @@ with psycopg.connect(**database.pool.kwargs) as db, db.transaction(force_rollbac
         node.wait(timeout=10)
         server.should_exit = True
         thread.join(timeout=5)
+        mailbox.cleanup()

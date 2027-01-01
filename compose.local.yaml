@@ -1,10 +1,5 @@
 name: enterprise-rag
 services:
-  mailpit:
-    image: axllent/mailpit:v1.27
-    container_name: enterprise-rag-mailpit
-    restart: unless-stopped
-    ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
   presidio:
     image: enterprise-rag-presidio:local
     build: ./services/presidio

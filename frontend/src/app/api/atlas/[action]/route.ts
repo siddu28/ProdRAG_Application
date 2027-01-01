@@ -193,7 +193,7 @@ async function handle(req:NextRequest, context:Context){
   if(!anonymous && !token && action!=="health") return json({error:"Please sign in."},401);
   try{
     const upstream=await fetch(backend+path,{
-      method,body,signal:AbortSignal.any([req.signal,AbortSignal.timeout(action==="ask"?300000:action==="memories"?60000:15000)]),cache:"no-store",redirect:"error",
+      method,body,signal:AbortSignal.any([req.signal,AbortSignal.timeout(action==="ask"?300000:(action==="memories"||action==="admin")?60000:15000)]),cache:"no-store",redirect:"error",
       headers:{"Content-Type":"application/json",...(googleCookie?{Cookie:googleCookie}:{}),
         ...(!anonymous && token && action!=="health" ? {Authorization:"Bearer "+token} : {})}
     });

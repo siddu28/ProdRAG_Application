@@ -19,7 +19,9 @@ class InvitationTests(unittest.TestCase):
     path = "/admin/invitations"
 
     def setUp(self):
-        self.mail = self.enterContext(patch.object(invitations.invitation_mail, "send", return_value="local"))
+        self.config = self.enterContext(patch.object(invitations.invitation_mail, "settings",
+                                                    return_value=("https://example.org", "sender", "secret")))
+        self.mail = self.enterContext(patch.object(invitations.invitation_mail, "send", return_value="sent"))
         db = self.db = self.enterContext(psycopg.connect(**database.pool.kwargs))
         self.enterContext(db.transaction(force_rollback=True))
         schema = "test_invite_" + uuid4().hex
@@ -51,6 +53,13 @@ class InvitationTests(unittest.TestCase):
         self.assertEqual(result.status_code, 201, result.text)
         return self.path + "/" + result.json()["id"]
 
+    def test_missing_settings_preserve_pending(self):
+        path = self.create()
+        self.config.side_effect = ValueError("Missing settings")
+        self.assertEqual(self.c.post(path+"/reissue", json={}).status_code, 409)
+        self.assertEqual(self.c.get(self.path).json()["invitations"][0]["status"], "pending")
+        self.mail.assert_called_once()
+
     def test_lifecycle(self):
         first = self.create()
         duplicate = self.c.post(self.path, json=dict(self.data, email="demo@example.org"))
@@ -76,7 +85,7 @@ class InvitationTests(unittest.TestCase):
         row = self.db.execute("SELECT token_hash, delivery FROM invitation_delivery").fetchone()
         self.assertEqual(row, {"delivery": "failed", "token_hash": None})
         self.mail.side_effect = None
-        self.assertEqual(self.c.post(path+"/reissue", json={}).json()["delivery"], "local")
+        self.assertEqual(self.c.post(path+"/reissue", json={}).json()["delivery"], "sent")
         self.assertNotIn("token_hash", self.c.get(self.path).text)
 
     def test_expired_and_accepted(self):

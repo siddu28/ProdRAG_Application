@@ -2,16 +2,26 @@
 
 ## Email invitations (Phase 9.5.1)
 
-Start the local inbox with the command below. The web inbox and SMTP listener
-bind only to loopback. Mailpit captures mail for testing on this machine.
+Invitations use Gmail SMTP over TLS on port 465. Enable Google 2-Step Verification,
+then create a dedicated [app password](https://myaccount.google.com/apppasswords).
+Set the following backend variables in the ignored root `.env` for local development.
 
-```powershell
-docker compose --env-file storage/services.env -f compose.local.yaml up -d mailpit
+```dotenv
+RAG_INVITE_MAIL=gmail
+RAG_INVITE_ORIGIN=http://localhost:3000
+RAG_GMAIL_USER=
+RAG_GMAIL_APP_PASSWORD=
 ```
 
-1. Sign in at [Synaptra](http://localhost:3000). In **Administration → Invitations**, create an invitation. Reissue any pending invitations created before email delivery was added.
-2. Open [Mailpit](http://localhost:8025) and choose the latest message for the address. To keep the admin session separate, open the invitation in a private browser window on this machine.
-3. Select **Review invitation**. Sign in using the exact Google address, check the role and department, and click **Accept invitation** within five minutes of verification. To retry after refreshing, reopen the original email.
+Fill in the sender address and 16-character app password. Keep these server-side.
+Local development reads this file on each invitation. Production uses process
+environment variables and requires HTTPS. For recipients on other devices, use
+a reachable HTTPS workspace URL and register that exact Google OAuth JavaScript origin.
+
+1. Open **Administration → Invitations**. Invite a user or reissue an old test invitation.
+2. Check the recipient's Gmail inbox and spam folder. SMTP acceptance does not guarantee inbox placement.
+3. Open **Review invitation** in a private window on the app computer when using localhost. Sign in with the invited Google address, check the role and department and accept within five minutes of verification.
+
 4. Check that the invitation is accepted. Reissuing or revoking an invitation invalidates the previous link. A delivery failure requires reissuing after SMTP is restored. Existing accounts keep their usual sign-in methods.
 
 Only the recipient with the matching Google identity can review and accept.
@@ -19,15 +29,7 @@ The link uses a random token in the URL fragment, removed on page load. The
 database saves its digest and a short-lived confirmation digest in
 `invitation_delivery`. Opening the page does not grant access. Only the final
 POST creates the user, assigns the department, consumes the link and issues a
-session in one transaction. Never publish Mailpit or share invitation links.
-
-Local mode defaults to `RAG_INVITE_MAIL=local` and
-`RAG_INVITE_ORIGIN=http://localhost:3000`. For future Gmail SMTP delivery,
-configure an externally reachable HTTPS origin with matching Google OAuth
-origins, then set `RAG_INVITE_MAIL=gmail`, `RAG_INVITE_ORIGIN`,
-`RAG_GMAIL_USER` and `RAG_GMAIL_APP_PASSWORD` on the backend. Keep credentials
-out of source control. Restart the backend after changes. Gmail uses SMTP
-over TLS on port 465. Production rejects the local mail transport.
+session in one transaction. Keep invitation links private.
 
 ## Google sign-in in Next.js (Phase 9.5)
 

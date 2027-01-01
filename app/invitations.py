@@ -1,6 +1,7 @@
 """Administrator-managed Google invitations. Creating one grants no session."""
 import re
 import secrets
+from smtplib import SMTPAuthenticationError
 from typing import Literal
 from uuid import UUID
 
@@ -49,6 +50,10 @@ def issue(db, actor, data):
         raise HTTPException(422, "Unknown department.")
     if db.execute("SELECT 1 FROM user_identities WHERE lower(email)=%s", (data.email,)).fetchone():
         raise HTTPException(409, "This address is linked to an existing account.")
+    try:
+        config = invitation_mail.settings()
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from None
     db.execute("""UPDATE user_invitations SET revoked_by=%s, revoked_at=clock_timestamp()
                   WHERE lower(email)=%s AND accepted_at IS NULL AND revoked_at IS NULL
                   AND expires_at<=clock_timestamp()""", (actor, data.email))
@@ -64,14 +69,18 @@ def issue(db, actor, data):
     token = secrets.token_urlsafe(32)
     db.execute("INSERT INTO invitation_delivery(invitation_id,token_hash) VALUES (%s,%s)",
                (row["id"], digest(token)))
-    return row, data, department["name"], token
+    return row, data, department["name"], token, config
 
 
-def deliver(row, data, department, token):
+def deliver(row, data, department, token, config):
+    error = None
     # Release the account management lock before waiting for SMTP.
     try:
-        outcome = invitation_mail.send(data.email, data.role_name, department, row["expires_at"], token)
-    except (OSError, ValueError, KeyError):
+        outcome = invitation_mail.send(data.email, data.role_name, department, row["expires_at"], token, config)
+    except (OSError, ValueError, KeyError) as exc:
+        error = ("Gmail rejected the sender credentials. Check the app password and reissue."
+                 if isinstance(exc, SMTPAuthenticationError) else
+                 "Gmail delivery failed. Check the address and SMTP connection, then reissue.")
         outcome = "failed"
         audit.annotate(failed=True)
     with database.pool.connection() as db:
@@ -79,7 +88,7 @@ def deliver(row, data, department, token):
                    token_hash=CASE WHEN %s='failed' THEN NULL ELSE token_hash END
                    WHERE invitation_id=%s""", (outcome, outcome, row["id"]))
     audit.annotate(delivery=outcome)
-    return {**row, "delivery": outcome}
+    return {**row, "delivery": outcome, "delivery_error": error}
 
 
 def routes(current_user):
@@ -99,7 +108,13 @@ def routes(current_user):
                 WHERE (%s::text IS NULL OR i.status=%s)
                 ORDER BY i.created_at DESC, i.id DESC LIMIT %s OFFSET %s""",
                 (status, status, limit + 1, offset)).fetchall()
-            return {"invitations": rows[:limit], "has_more": len(rows) > limit}
+            try:
+                origin, _, _ = invitation_mail.settings()
+                notice = ("Gmail links open only on this computer while using localhost."
+                          if origin.startswith("http://") else None)
+            except ValueError as exc:
+                notice = str(exc)
+            return {"mail_notice": notice, "invitations": rows[:limit], "has_more": len(rows) > limit}
 
     @router.post("", status_code=201)
     def create(data: Invitation, user=Depends(current_user)):
