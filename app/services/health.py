@@ -35,7 +35,7 @@ def qdrant():
 
 
 def presidio():
-    return httpx.get("http://127.0.0.1:5305/health", timeout=1.5,
+    return httpx.get(runtime.PRESIDIO_URL + "/health", timeout=1.5,
                      trust_env=False).raise_for_status().json()["ready"] is True
 
 

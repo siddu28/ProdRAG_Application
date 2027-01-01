@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
+  ...(process.env.SYNAPTRA_STANDALONE === "1" ? {output:"standalone" as const} : {}),
   devIndicators: false,
   poweredByHeader: false,
   experimental: { cpus: 2 },

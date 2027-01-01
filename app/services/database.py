@@ -11,7 +11,8 @@ from psycopg_pool import ConnectionPool
 from fastapi import HTTPException
 
 pool = ConnectionPool(
-    kwargs=dict(host="127.0.0.1", port=55432, user="rag", dbname="enterprise_rag",
+    kwargs=dict(host=os.getenv("RAG_PG_HOST", "127.0.0.1"), port=int(os.getenv("RAG_PG_PORT", "55432")),
+                user="rag", dbname="enterprise_rag",
                 password=os.environ["RAG_PG_PASSWORD"], autocommit=True, row_factory=dict_row,
                 prepare_threshold=0),
     min_size=1, max_size=12, timeout=10, open=False,

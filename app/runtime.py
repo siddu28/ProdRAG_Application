@@ -12,7 +12,8 @@ def configure(env):
         raise RuntimeError("RAG_ENV must be local or production")
     if mode == "production" and env.get("LOCAL_RAG", "").lower() != "true":
         raise RuntimeError("Production requires LOCAL_RAG=true for authenticated routes")
-    for key in ("GROQ_API_KEY", "RAG_PG_PASSWORD", "RAG_REDIS_PASSWORD", "LOGFIRE_TOKEN"):
+    required = ("GROQ_API_KEY", "RAG_PG_PASSWORD", "RAG_REDIS_PASSWORD")
+    for key in (*required, "LOGFIRE_TOKEN", "RAG_GMAIL_APP_PASSWORD"):
         path = env.get(key + "_FILE")
         if path:
             if env.get(key):
@@ -24,7 +25,7 @@ def configure(env):
             if not value.strip() or "\n" in value or "\r" in value or "\x00" in value:
                 raise RuntimeError(f"Invalid mounted secret for {key}")
             env[key] = value
-        if mode == "production" and key != "LOGFIRE_TOKEN" and not env.get(key, "").strip():
+        if mode == "production" and key in required and not env.get(key, "").strip():
             raise RuntimeError(f"Missing required production setting {key}")
     return mode == "production"
 
@@ -52,5 +53,6 @@ if not PRODUCTION:
         raise RuntimeError("Set RAG_ENV in the process environment before startup")
     load_dotenv("storage/services.env")
 
+PRESIDIO_URL = os.getenv("RAG_PRESIDIO_URL", "http://127.0.0.1:5305").rstrip("/")
 REGISTRATION_OPEN = not PRODUCTION and os.getenv("RAG_ALLOW_REGISTRATION", "false").lower() == "true"
 GOOGLE_CLIENT_ID = google_client_id(os.environ)

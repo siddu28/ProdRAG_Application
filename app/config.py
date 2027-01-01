@@ -37,7 +37,7 @@ class Settings:
         if PROFILE not in ("legacy", "bge256_v1"):
             raise ValueError("Unknown LOCAL_RETRIEVAL_PROFILE")
         TOKEN_INDEX = PROFILE == "bge256_v1"
-        QDRANT_URL = "http://127.0.0.1:6333"
+        QDRANT_URL = os.getenv("RAG_QDRANT_URL", "http://127.0.0.1:6333").rstrip("/")
         QDRANT_API_KEY = None
         QDRANT_COLLECTION = "enterprise_rag_local_bge256_v1" if TOKEN_INDEX else "enterprise_rag_local"
     DENSE_COLLECTION = QDRANT_COLLECTION

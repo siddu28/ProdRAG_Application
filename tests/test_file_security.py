@@ -1,4 +1,5 @@
 from io import BytesIO
+import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -22,6 +23,24 @@ class FileSecurityTests(unittest.TestCase):
         with self.assertRaises(HTTPException) as failure:
             gate.parse(payload, ext, self.folder)
         self.assertEqual(failure.exception.status_code, code)
+
+    @patch.dict(os.environ, RAG_CLAMD_HOST="clamav")
+    @patch.object(gate.socket, "create_connection")
+    def test_clamd_stream(self, connect):
+        sample = Path(self.folder) / "sample.txt"
+        sample.write_bytes(b"abc")
+        stream = connect.return_value.__enter__.return_value
+        stream.recv.side_effect = [b"stream:", b" OK\0"]
+        gate.antivirus(sample)
+        connect.assert_called_once_with(("clamav", 3310), timeout=60)
+        self.assertEqual(b"".join(c.args[0] for c in stream.sendall.call_args_list),
+                         b"zINSTREAM\0\0\0\0\x03abc\0\0\0\0")
+        for reply, status in [(b"stream: Example FOUND\0", 422), (b"", 503),
+                              (b"stream: ERROR\0", 503), (TimeoutError(), 503)]:
+            stream.recv.side_effect = [reply]
+            with self.assertRaises(HTTPException) as failure:
+                gate.antivirus(sample)
+            self.assertEqual(failure.exception.status_code, status)
 
     def test_text_format(self):
         for ext in (".txt", ".csv", ".md"):

@@ -32,11 +32,18 @@ def named_points(points):
             for p,v in zip(points, vectors, strict=True)]
 
 
-def validate_index(client):
+def validate_index(client, *, initialize=False):
     encoder()
+    # Only explicitly provision a new workspace. Never recreate a mismatched index.
+    if initialize and not client.collection_exists(settings.HYBRID_COLLECTION):
+        client.create_collection(
+            settings.HYBRID_COLLECTION,
+            vectors_config={"dense": models.VectorParams(size=settings.VECTOR_SIZE, distance=models.Distance.COSINE)},
+            sparse_vectors_config={"bm25": models.SparseVectorParams(modifier=models.Modifier.IDF)},
+        )
     info = client.get_collection(settings.HYBRID_COLLECTION)
     cfg = info.config.params
-    if (not info.points_count or cfg.vectors["dense"].size != settings.VECTOR_SIZE
+    if ((not initialize and not info.points_count) or cfg.vectors["dense"].size != settings.VECTOR_SIZE
             or cfg.vectors["dense"].distance != models.Distance.COSINE
             or cfg.sparse_vectors["bm25"].modifier != models.Modifier.IDF):
         raise RuntimeError("Invalid hybrid collection. Run python -m app.ingestion.stage_hybrid")

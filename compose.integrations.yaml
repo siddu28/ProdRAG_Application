@@ -1,0 +1,17 @@
+# Optional services only. The isolated smoke test never loads these secrets.
+services:
+  api:
+    secrets: [gmail, logfire]
+    environment:
+      RAG_INVITE_MAIL: gmail
+      RAG_GMAIL_USER: "${RAG_GMAIL_USER:?set the backend sender}"
+      RAG_GMAIL_APP_PASSWORD_FILE: /run/secrets/gmail
+      LOGFIRE_TOKEN_FILE: /run/secrets/logfire
+      RAG_GOOGLE_SIGN_IN: "true"
+      RAG_GOOGLE_CLIENT_ID: "${RAG_GOOGLE_CLIENT_ID:?set the web client ID}"
+      RAG_INVITE_ORIGIN: "${SYNAPTRA_ORIGIN:?set the registered workspace origin}"
+secrets:
+  gmail:
+    environment: RAG_GMAIL_APP_PASSWORD
+  logfire:
+    environment: LOGFIRE_TOKEN

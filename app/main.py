@@ -76,7 +76,7 @@ def startup_event():
         if settings.HYBRID:
             from app.services.retrieval.hybrid import validate_index
             from app.services.retrieval.qdrant_service import client
-            validate_index(client)
+            validate_index(client, initialize=os.getenv("RAG_INIT_EMPTY_INDEX") == "true")
         frameworks.startup()
         if settings.WARM_MODELS:
             from app.services.warmup import warm_models

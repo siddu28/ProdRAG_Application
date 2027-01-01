@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import shutil
+import socket
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -46,7 +47,34 @@ def check_mime(ext, declared):
         reject(415, "media_type", "The declared file type does not match the extension.")
 
 
+def scan_stream(path, host):
+    # ClamD INSTREAM uses big-endian lengths and a zero-length terminator.
+    with socket.create_connection((host, 3310), timeout=60) as sock, path.open("rb") as source:
+        sock.sendall(b"zINSTREAM\0")
+        while chunk := source.read(65536):
+            sock.sendall(len(chunk).to_bytes(4, "big") + chunk)
+        sock.sendall(bytes(4))
+        reply = b""
+        while len(reply) < 4096 and not reply.endswith(b"\0"):
+            data = sock.recv(4096)
+            if not data:
+                break
+            reply += data
+        if reply.endswith(b" FOUND\0"):
+            reject(422, "malware", "Antivirus detected a threat. Upload rejected.")
+        if reply != b"stream: OK\0":
+            reject(503, "scan_not_clean", "Antivirus could not confirm a clean file. Indexing stopped.")
+
+
 def antivirus(path):
+    if host := os.getenv("RAG_CLAMD_HOST"):
+        with logfire.span("Scan document for malware", engine="clamav"):
+            try:
+                scan_stream(Path(path), host)
+            except OSError:
+                reject(503, "scanner_unavailable", "Antivirus scan unavailable. Indexing stopped.")
+            audit.annotate(antivirus="clamav")
+        return
     defender = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Windows Defender/MpCmdRun.exe"
     if os.name == "nt" and defender.is_file():
         engine = "defender"

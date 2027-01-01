@@ -64,7 +64,7 @@ return {0,0}
 
 @lru_cache
 def client():
-    return redis.Redis(host="127.0.0.1", port=6379, password=os.environ["RAG_REDIS_PASSWORD"],
+    return redis.Redis(host=os.getenv("RAG_REDIS_HOST", "127.0.0.1"), port=6379, password=os.environ["RAG_REDIS_PASSWORD"],
                        socket_connect_timeout=1, socket_timeout=1, retry=Retry(NoBackoff(), 0))
 
 

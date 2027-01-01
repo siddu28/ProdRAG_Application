@@ -1,0 +1,11 @@
+**
+!requirements-local.txt
+!app/
+!app/**/*.py
+!app/**/*.sql
+!app/**/*.co
+!app/**/*.yml
+!app/**/*.yaml
+!app/**/*.json
+!app/**/*.txt
+!app/**/*.md

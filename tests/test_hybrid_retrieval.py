@@ -16,6 +16,26 @@ class HybridTests(unittest.TestCase):
         config.start()
         self.addCleanup(config.stop)
 
+    @patch.object(hybrid, "encoder")
+    def test_fresh_index_requires_opt_in(self, encoder):
+        client = Mock()
+        client.collection_exists.return_value = False
+        info = client.get_collection.return_value
+        info.points_count = 0
+        with self.assertRaises(RuntimeError):
+            hybrid.validate_index(client)
+        client.create_collection.assert_not_called()
+        info.config.params.vectors = {"dense": SimpleNamespace(
+            size=settings.VECTOR_SIZE, distance=hybrid.models.Distance.COSINE)}
+        info.config.params.sparse_vectors = {"bm25": SimpleNamespace(modifier=hybrid.models.Modifier.IDF)}
+        hybrid.validate_index(client, initialize=True)
+        client.create_collection.assert_called_once()
+        client.collection_exists.return_value = True
+        info.config.params.vectors["dense"].size += 1
+        with self.assertRaises(RuntimeError):
+            hybrid.validate_index(client, initialize=True)
+        client.create_collection.assert_called_once()
+
     def test_owner_filters_and_leaders(self):
         settings.RERANK_MODE = "selective"
         client = Mock()

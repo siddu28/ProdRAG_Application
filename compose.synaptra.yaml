@@ -1,0 +1,166 @@
+name: synaptra
+
+x-service: &service
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  postgres:
+    <<: *service
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_DB: enterprise_rag
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg
+    secrets: [pg]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "rag", "-d", "enterprise_rag"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+  redis:
+    <<: *service
+    image: redis/redis-stack@sha256:5d5154123426693540ea6c1d9e638eae2bf2024879c839db6fcfdd7717e817c7
+    secrets: [cache]
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        export REDIS_ARGS="--requirepass $$(cat /run/secrets/cache) --maxmemory 128mb --maxmemory-policy volatile-lru --appendonly yes"
+        exec /entrypoint.sh
+    volumes: [cachedata:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$(cat /run/secrets/cache) redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+  qdrant:
+    <<: *service
+    image: qdrant/qdrant:v1.15.5
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    volumes: [vectors:/qdrant/storage]
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/6333; printf 'GET /readyz HTTP/1.0\r\n\r\n' >&3; grep -q ' 200 ' <&3"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+  presidio:
+    <<: *service
+    image: synaptra-presidio:phase10
+    build: ./services/presidio
+    pull_policy: never
+    read_only: true
+    tmpfs: [/tmp]
+    environment: {HOME: /tmp}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=3)"]
+      interval: 10s
+      timeout: 6s
+      retries: 20
+
+  clamav:
+    <<: *service
+    image: clamav/clamav@sha256:ee425afd8686954aa1cb6588d92d38ede7b26323e8a1c16b4a9fa1d05032463a
+    networks: [scanner]
+    volumes: [signatures:/var/lib/clamav]
+    environment:
+      CLAMD_STARTUP_TIMEOUT: "600"
+    healthcheck:
+      test: ["CMD-SHELL", "clamdcheck.sh"]
+      start_period: 15m
+      start_interval: 15s
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  api:
+    <<: *service
+    image: synaptra-api:phase10
+    build: .
+    networks: [default, frontend, scanner]
+    secrets: [pg, cache, groq]
+    environment:
+      RAG_ENV: "${SYNAPTRA_ENV:-local}"
+      RAG_ALLOW_REGISTRATION: "false"
+      LOCAL_RAG: "true"
+      LOCAL_RETRIEVAL_PROFILE: bge256_v1
+      RETRIEVAL_MODE: hybrid
+      RERANK_MODE: "off"
+      RAG_INIT_EMPTY_INDEX: "${SYNAPTRA_INIT_EMPTY:-false}"
+      RAG_PG_HOST: postgres
+      RAG_PG_PORT: "5432"
+      RAG_PG_PASSWORD_FILE: /run/secrets/pg
+      RAG_REDIS_HOST: redis
+      RAG_REDIS_PASSWORD_FILE: /run/secrets/cache
+      GROQ_API_KEY_FILE: /run/secrets/groq
+      RAG_QDRANT_URL: http://qdrant:6333
+      RAG_PRESIDIO_URL: http://presidio:8080
+      RAG_CLAMD_HOST: clamav
+      RAG_GOOGLE_SIGN_IN: "${SYNAPTRA_GOOGLE:-false}"
+      RAG_GOOGLE_CLIENT_ID: "${RAG_GOOGLE_CLIENT_ID:-}"
+      RAG_INVITE_ORIGIN: "${SYNAPTRA_ORIGIN:-}"
+      HF_HUB_OFFLINE: "1"
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+    volumes:
+      - documents:/app/storage
+      - type: bind
+        source: ./storage/models
+        target: /app/storage/models
+        read_only: true
+        bind: {create_host_path: false}
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      qdrant: {condition: service_healthy}
+      presidio: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready',timeout=5)"]
+      start_period: 10m
+      start_interval: 20s
+      interval: 15s
+      timeout: 8s
+      retries: 8
+
+  web:
+    <<: *service
+    image: synaptra-web:phase10
+    build: ./frontend
+    networks: [frontend]
+    environment:
+      ATLAS_BACKEND_URL: http://api:8000
+      HOSTNAME: 0.0.0.0
+      RAG_ENV: "${SYNAPTRA_ENV:-local}"
+      ATLAS_ORIGIN: "${SYNAPTRA_ORIGIN:-}"
+    depends_on:
+      api: {condition: service_healthy}
+    ports: ["127.0.0.1:${SYNAPTRA_PORT:-3100}:3000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/atlas/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+
+networks:
+  frontend:
+  scanner:
+volumes:
+  pgdata:
+  vectors:
+  cachedata:
+  signatures:
+  documents:
+secrets:
+  pg:
+    file: ./storage/docker/pg_password
+  cache:
+    file: ./storage/docker/redis_password
+  groq:
+    environment: GROQ_API_KEY

@@ -13,12 +13,13 @@ import httpx
 import logfire
 from anyio.from_thread import start_blocking_portal
 
+from app import runtime
 from app.guardrails import injection, policy
 
 _lock = Lock()
 _stack = ExitStack()
 _runtime = None
-_scanner = httpx.Client(base_url="http://127.0.0.1:5305", trust_env=False, timeout=12)
+_scanner = httpx.Client(base_url=runtime.PRESIDIO_URL, trust_env=False, timeout=12)
 
 
 class Unavailable(RuntimeError):

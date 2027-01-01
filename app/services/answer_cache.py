@@ -15,7 +15,7 @@ from app.gateway import get_langchain_llm
 from app.services.retrieval.embedding import embed_query
 from app.tracing import invoke
 
-client = redis.Redis(host="127.0.0.1", port=6379, password=os.environ["RAG_REDIS_PASSWORD"],
+client = redis.Redis(host=os.getenv("RAG_REDIS_HOST", "127.0.0.1"), port=6379, password=os.environ["RAG_REDIS_PASSWORD"],
                      socket_connect_timeout=1, socket_timeout=2, retry=Retry(NoBackoff(), 0), protocol=2)
 INDEX = "rag_answers_v1"
 PREFIX = "rag:v1:"
