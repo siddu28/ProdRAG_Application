@@ -1,12 +1,12 @@
 import {NextRequest, NextResponse} from "next/server";
-import {production,sameOrigin,secure,trustedHost} from "@/lib/server-policy";
+import {limitResponse,production,sameOrigin,secure,trustedHost} from "@/lib/server-policy";
 
 const backend = process.env.ATLAS_BACKEND_URL || "http://127.0.0.1:8000";
 const cookie = "atlas_session";
 const uuid=/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 function visible(row:Record<string,unknown>){
   const {role,content,answer,question,status,steps,seconds,calls,tokens,cache,sources,trace_id,reference_note}=row;
-  return {id:row.id,conflict:!!row.conflict,role,content,answer,question,status,steps,seconds,calls,tokens,cache,sources,trace_id,reference_note};
+  return {id:row.id,conflict:!!row.conflict,role,content,answer,question,status,steps,seconds,calls,tokens,cache,sources,trace_id,reference_note,retry_after:row.retry_after};
 }
 function chatStream(body:NonNullable<Response['body']>){
   let pending="";
@@ -145,6 +145,8 @@ async function handle(req:NextRequest, context:Context){
     });
     if(action==="logout" && (upstream.ok || upstream.status===401)) return session(json({ok:true}),"");
     if(!upstream.ok){
+      const limited=limitResponse(upstream);
+      if(limited)return limited;
       if(action==="password" && upstream.status===403)return json({error:"Current password is incorrect."},403);
       if(action==="password" && upstream.status===422)return json({error:"Use a different passphrase with at least 15 characters."},422);
       if(action==="login" && upstream.status===403)return json({error:"Contact your administrator to update your password."},403);

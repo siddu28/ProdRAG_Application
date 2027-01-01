@@ -23,6 +23,10 @@ os.environ["LOCAL_RAG"] = "true"
 from app.accounts import database, router, current_user, hasher
 from app import administration
 from app.services import audit
+from app.services import limits
+
+limits.PREFIX = "rag:tests:" + uuid4().hex + ":"
+limits.POLICIES["chat"] = (3, 60, 1, 2)
 
 app = FastAPI()
 app.include_router(administration.router)
@@ -39,12 +43,21 @@ def read_chat(thread: UUID, user=Depends(current_user)):
     return [{**row.pop("metadata"), **row} for row in rows]
 
 
+def chat_slot(user=Depends(current_user)):
+    with limits.admission("chat", user):
+        yield user
+
+
 @app.post("/query/stream")
-def sample_answer(payload: dict, user=Depends(current_user)):
+def sample_answer(payload: dict, user=Depends(chat_slot)):
     thread = UUID(payload["thread_id"])
     database.owned(db, user, thread)
     async def lines():
         yield '{"progress":"Searching documents"}\n'
+        if payload["q"] == "Model cooldown fixture":
+            yield json.dumps({"result": {"status": "error", "retry_after": 7,
+                                         "answer": "Groq rate limit reached. Try again in 7 seconds."}}) + "\n"
+            return
         await asyncio.sleep(.7)
         result = dict(question=payload["q"], answer="**Annual leave** is 25 days.", status="Knowledge base",
                       sources=["CONTENT: Policy.txt\nEmployees receive 25 days."], steps=["Searching documents"],

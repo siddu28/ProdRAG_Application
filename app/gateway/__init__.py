@@ -2,7 +2,7 @@ from app.config import settings
 
 if settings.LOCAL_RAG:
     from langchain_openai import ChatOpenAI
-    from .groq_pool import GroqChat
+    from .groq_pool import GroqChat, provider_budget
 
     def _client(name):
         return ChatOpenAI(
@@ -17,7 +17,7 @@ if settings.LOCAL_RAG:
         )
 
     models = dict.fromkeys([settings.LOCAL_GROQ_MODEL, "openai/gpt-oss-120b", "qwen/qwen3.8-27b"])
-    _chat = GroqChat({name: _client(name) for name in models})
+    _chat = GroqChat({name: _client(name) for name in models}, before_call=provider_budget)
 
     def get_langchain_llm(feature="rag"):
         return _chat

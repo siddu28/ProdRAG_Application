@@ -96,3 +96,7 @@ Before public deployment, replace demo credentials, review registration and secr
 | Atlas | Set `ATLAS_ORIGIN=https://atlas.example.com` using the actual public hostname without a trailing slash. Terminate TLS at the reverse proxy and preserve the original Host header. The default API address is loopback. Keep provider and database secrets out of the frontend process. |
 
 Production skips the app's local dotenv loaders, requires secure Atlas cookies, and separates session hashes from local ones. The local browser-ticket flow is disabled in production. The loopback preflight assumes local mode. Verify the real HTTPS endpoint separately before deployment.
+
+### Phase 8.3 · Rate limiting and abuse prevention
+
+Redis is required for authentication attempts, chat, upload processing and model requests, even when semantic answer caching is disabled. The isolated browser suite also needs Redis. See the [interview and operations guide](Phase-8.3-interview-guide.md) for rolling windows, active slots, configuration, audit events, failure handling, worked examples and tests.

@@ -1,5 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
-import {sameOrigin,trustedHost} from "@/lib/server-policy";
+import {limitResponse,sameOrigin,trustedHost} from "@/lib/server-policy";
 
 const backend=process.env.ATLAS_BACKEND_URL || "http://127.0.0.1:8000";
 const uuid=/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -65,6 +65,8 @@ async function handle(req:NextRequest,ctx:{params:Promise<{operation:string}>}){
   const res=await fetch(backend+path,{headers,method,body,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(300000)});
   const value=await res.json().catch(()=>null);
   if(!res.ok){
+   const limited=limitResponse(res);
+   if(limited)return limited;
    if(op==="upload"&&res.status===409&&Array.isArray(value?.detail?.matches))
     return json({action:"review",matches:value.detail.matches});
    const error=typeof value?.detail==="string"?value.detail:"Document request failed. Check the details and refresh the library.";

@@ -16,6 +16,17 @@ def limited(seconds):
 
 
 class GroqPoolTests(unittest.TestCase):
+    def test_fallback_requires_its_own_budget(self):
+        first, second = Mock(), Mock()
+        first.invoke.side_effect = limited(20)
+        reserve = Mock(side_effect=[None, GroqUnavailable(7, "groq:window")])
+        pool = GroqChat(dict(first=first, second=second), before_call=reserve)
+        with self.assertRaises(GroqUnavailable) as err:
+            pool.invoke("question")
+        self.assertEqual(err.exception.seconds, 7)
+        self.assertEqual(reserve.call_count, 2)
+        second.invoke.assert_not_called()
+
     @patch("app.gateway.groq_pool.monotonic")
     def test_skip_limited_models_and_restore_primary(self, clock):
         clock.return_value = 100

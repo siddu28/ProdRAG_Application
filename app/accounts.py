@@ -13,7 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 from app import runtime
 
-from app.services import database, answer_cache, audit, freshness
+from app.services import database, answer_cache, audit, freshness, limits
 from app.config import settings
 
 class AccountRoute(APIRoute):
@@ -132,7 +132,8 @@ def browser_login(request: Request, ticket: str = Form(...)):
 def register(data: Credentials):
     if not runtime.REGISTRATION_OPEN:
         raise HTTPException(403, "Self-registration is disabled.")
-    encoded = hasher.hash(data.password.get_secret_value())
+    with limits.admission("register"):
+        encoded = hasher.hash(data.password.get_secret_value())
     with database.pool.connection() as db, db.transaction():
         user = db.execute("""INSERT INTO users(id,username,password_hash) VALUES(%s,%s,%s)
                            ON CONFLICT DO NOTHING RETURNING id,username""",
@@ -144,7 +145,7 @@ def register(data: Credentials):
 
 @router.post("/auth/login")
 def login(data: LoginCredentials):
-    with database.pool.connection() as db, db.transaction():
+    with limits.admission("login", data.username), database.pool.connection() as db, db.transaction():
         user = db.execute("SELECT id,username,password_hash,is_active FROM users WHERE username=%s FOR SHARE",
                           (data.username.lower(),)).fetchone()
         try:
@@ -163,7 +164,7 @@ def change_password(data: PasswordChange, auth: HTTPAuthorizationCredentials = D
                     user=Depends(current_user)):
     current = data.current_password.get_secret_value()
     new = data.new_password.get_secret_value()
-    with database.pool.connection() as db, db.transaction():
+    with limits.admission("password", user), database.pool.connection() as db, db.transaction():
         row = db.execute("""SELECT id,username,password_hash FROM users
                             WHERE id=%s AND is_active FOR UPDATE""", (user,)).fetchone()
         if not row or not db.execute("""SELECT 1 FROM sessions WHERE user_id=%s AND token_hash=%s

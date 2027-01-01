@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 from app.accounts import current_user
 from app.config import settings
 from app.guardrails.frameworks import issue, Unavailable
-from app.services import audit, database
+from app.services import audit, database, limits
 from app.ingestion.file_security import MAX_BYTES, MIME, check_mime
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, Form
@@ -275,8 +275,13 @@ def sharing(document: UUID, audience: Sharing, user=Depends(current_user)):
     return {"updated": True}
 
 
+def upload_slot(user=Depends(current_user)):
+    with limits.admission("upload", user):
+        yield user
+
+
 @router.post("/documents")
-def upload(file: UploadFile, user=Depends(current_user), choice: str | None = None,
+def upload(file: UploadFile, user=Depends(upload_slot), choice: str | None = None,
            visibility: Annotated[Audience, Form()] = "private",
            recipients: Annotated[list[UUID] | None, Form()] = None,
            departments: Annotated[list[UUID] | None, Form()] = None,

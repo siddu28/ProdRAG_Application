@@ -1,4 +1,13 @@
-import type {NextRequest} from "next/server";
+import {NextResponse,type NextRequest} from "next/server";
+
+export function limitResponse(upstream:Response) {
+  const delay = upstream.headers.get("retry-after");
+  if(![429,503].includes(upstream.status) || !delay || !/^[1-9]\d{0,8}$/.test(delay))return null;
+  const reason = upstream.status===429?"Request limit reached.":"Request controls are temporarily unavailable.";
+  return NextResponse.json({error:reason+" Try again in "+delay+" seconds.",retry_after:Number(delay)},{
+    status:upstream.status,headers:{"Retry-After":delay,"Cache-Control":"private, no-store"}
+  });
+}
 
 export const production = process.env.RAG_ENV?.trim().toLowerCase() === "production";
 export const secure = production || process.env.ATLAS_HTTPS === "true";

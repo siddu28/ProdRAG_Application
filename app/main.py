@@ -26,7 +26,7 @@ if settings.LOCAL_RAG:
     from app.accounts import current_user, router as accounts
     from app.administration import router as administration
     from app.ingestion.reviews import router as reviews
-    from app.services import database
+    from app.services import database, limits
     from app.services import audit, chat_memory, automatic_memory, history_search, episodic, freshness
     from app.memories import router as memories
     from app.agents.graph import workflow
@@ -104,7 +104,11 @@ def authorized_thread(request: QueryRequest, user=Depends(current_user)):
             database.require_permission(db, user, "documents.read")
             database.owned(db, user, thread)
         request.thread_id = str(thread)
-    return user
+        # Request-scoped yield dependencies stay alive through the last streaming chunk.
+        with limits.admission("chat", user):
+            yield user
+    else:
+        yield user
 
 
 @app.get("/")
@@ -513,7 +517,9 @@ def run_query(request, user, agent, revision, db):
         }
 
     except GroqUnavailable as error:
-        logfire.warning("All Groq models rate limited", retry_seconds=error.seconds)
+        if settings.LOCAL_RAG:
+            audit.annotate(limit=error.reason, retry_after=error.seconds)
+        logfire.warning("Model request deferred", reason=error.reason, retry_seconds=error.seconds)
         return {"question": q, "answer": str(error), "status": "error", "sources": [],
                 "thought_process": ["Groq rate limit"], "retry_after": error.seconds}
     except Exception as e:

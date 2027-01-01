@@ -17,6 +17,7 @@ from app.services import database, audit
 @unittest.skipUnless(os.getenv("TEST_CATALOG_DB") == "1", "Requires local PostgreSQL")
 class AdministrationTests(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.object(accounts.limits, "reserve", return_value=("test", [])))
         db = self.enterContext(psycopg.connect(**database.pool.kwargs))
         self.enterContext(db.transaction(force_rollback=True))
         schema = "test_admin_" + uuid4().hex

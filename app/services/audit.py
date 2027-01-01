@@ -51,7 +51,7 @@ def annotate(**fields):
 def record(action, code, metadata):
     actor = metadata.pop("actor", None)
     resource = metadata.pop("resource", None)
-    if code in (401, 403, 404) or metadata.pop("blocked", False):
+    if code in (401, 403, 404, 429) or metadata.pop("blocked", False):
         outcome = "denied"
     elif code >= 400 or metadata.pop("failed", False):
         outcome = "error"
