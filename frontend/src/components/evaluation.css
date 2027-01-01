@@ -4,14 +4,14 @@
 .eval-about summary,.eval-more summary{cursor:pointer;font-weight:750;list-style:none}
 .eval-about summary{color:var(--accent)}
 .eval-about[open]{width:100%}
-.eval-hero{padding:30px 3.8%;border-radius:20px;color:#fffaed;justify-content:space-between;flex-wrap:wrap;gap:26px;background:linear-gradient(95deg,#141510fa 3%,#171710bc 64%,#241e16b8),url('/atlas.png') center 37%/cover}
-.eval-hero h2{font:500 clamp(32px,3vw,48px)/1.1 var(--serif);letter-spacing:-.035em;margin-top:18px}
-.eval-hero em{color:#ffd475}
-.eval-hero p{color:#edeadd}
+.eval-hero{padding:30px 3.8%;border-radius:20px;color:#f2f4ff;justify-content:space-between;flex-wrap:wrap;gap:26px;background:linear-gradient(95deg,#101128fa 3%,#14152bd9 43%,#19124129),var(--wave)}
+.eval-hero h2{font:740 clamp(32px,3vw,48px)/1.1 "Manrope Variable",sans-serif;letter-spacing:-.035em;margin-top:18px}
+.eval-hero em{color:#c0b2ff}
+.eval-hero p{color:#f2f4ff}
 .config-values{gap:0}
 .config-values div{padding:4px 22px;border-left:1px solid #fff5}
 .config-values strong{display:block;font-size:26px;letter-spacing:-.04em}
-.config-values span{font-size:12px;color:#eee9dc}
+.config-values span{font-size:12px;color:#f2f4ff}
 .study-nav,.study-pills,.eval-heading,.eval-metric,.tuning{flex-wrap:wrap}
 .study-nav{gap:6px 24px;border-bottom:1px solid var(--line);margin:18px 0}
 .study-nav button,.study-pills button{font-weight:700;color:var(--muted)}
@@ -30,7 +30,7 @@
 .measure-row strong{text-align:right}
 .measure-row[data-best=true] strong{color:var(--accent)}
 .rail{background:var(--highlight);border-radius:5px;overflow:hidden;height:12px}
-.rail div{background:#67998a;height:100%;transition:width .3s ease;border-radius:inherit}
+.rail div{background:#36aaa9;height:100%;transition:width .3s ease;border-radius:inherit}
 [data-best=true] .rail div,.judge-grid .rail div{background:var(--gold)}
 .metric-tip{padding-top:6px}
 .finding{align-items:flex-start;background:var(--highlight);border-radius:12px;padding:15px 17px;margin:20px 0;font-size:14px;line-height:1.65}

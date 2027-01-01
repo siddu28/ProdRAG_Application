@@ -1,8 +1,8 @@
-.admin-banner{display:grid;grid-template-columns:repeat(3,1fr);background:linear-gradient(95deg,#14160efa,#181910bc 68%,#251e15a6),url('/atlas.png') center 36%/cover;color:#fff9ea;border-radius:18px;padding:26px 0;margin-bottom:20px}
+.admin-banner{display:grid;grid-template-columns:repeat(3,1fr);background:linear-gradient(95deg,#101128fa 3%,#14152bd9 43%,#19124129),var(--wave);color:#f2f4ff;border-radius:18px;padding:26px 0;margin-bottom:20px}
 .admin-banner>div{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;padding:0 10%;border-right:1px solid #ffffff38}
 .admin-banner>div:last-child{border:0}
-.admin-banner svg{color:#ffca54}
-.admin-banner b{grid-column:1/-1;font:500 44px/1 var(--serif)}
+.admin-banner svg{color:#c0b2ff}
+.admin-banner b{grid-column:1/-1;font:740 44px/1 "Manrope Variable",sans-serif}
 .admin-filters,.session-line,.session-link,.team-line{display:flex;gap:12px;align-items:center}
 .admin-filters{flex-wrap:wrap;padding:0 0 18px;align-items:end}
 form.admin-filters{padding-top:20px}

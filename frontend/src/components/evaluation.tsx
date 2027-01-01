@@ -72,7 +72,7 @@ function title(key:string,study:Study){
 function download(rows:Row[],keys:string[],study:Study,settings:string){
  const csv=[["Study","Configuration","Sample","Retrieval settings",...keys.map(k=>title(k,study))],...rows.map(r=>[study,r.label,notes[study][1],settings,...keys.map(k=>r[k])])].map(row=>row.join(",")).join("\r\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
- const link=document.createElement("a");link.href=url;link.download="atlas-"+study.replaceAll(" ","-")+".csv";link.click();URL.revokeObjectURL(url)
+ const link=document.createElement("a");link.href=url;link.download="synaptra-"+study.replaceAll(" ","-")+".csv";link.click();URL.revokeObjectURL(url)
 }
 function Comparison({study}:{study:Study}){
  const [depth,setDepth]=useState("30"),[stage,setStage]=useState("reranked"),[k,setK]=useState("10"),[budget,setBudget]=useState("2400");

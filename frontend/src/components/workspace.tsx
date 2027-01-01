@@ -52,13 +52,19 @@ export default function Workspace({account,refresh,signOut,connectionNotice}:Pro
    }catch(err){if(err instanceof ApiError && err.status===401)signOut();else setMessage(errorText(err))}
    finally{setBusy(false);setConfirm(false)}
  }
+ const [search,setSearch]=useState(false);
  const initials=account.username.slice(0,2).toUpperCase();
+ const currentChat=thread==="new"?new URLSearchParams(location.search).get("thread"):thread;
  const sidebar=<>
    <div className="sidebrand"><Brand/><button aria-label="Close navigation" className="mobile" onClick={()=>setDrawer(false)}><X/></button></div>
    <nav aria-label="Workspace">
     {allowed.some(a=>a[0]==="chats")&&<button className="startchat" aria-label="New chat" title="New chat" onClick={()=>openChat()}><Plus/><span>New chat</span></button>}
     {allowed.map(([id,name,Icon])=><button key={id} title={name} aria-label={name} aria-current={section===id?"page":undefined} onClick={()=>go(id)}><Icon/><span>{name}</span></button>)}
    </nav>
+   {section==="chats"&&thread&&account.chats.length>0&&<div className="recents">
+    <div className="eyebrow">Recent chats</div>
+    {account.chats.slice(0,4).map(c=><button key={c.id} title={c.title} aria-current={currentChat===c.id?"true":undefined} onClick={()=>openChat(c.id)}><MessageSquare size={15}/><span>{c.title}</span></button>)}
+   </div>}
    <div className="sidefoot">
     <button className="person" onClick={()=>go("profile")} title="My account"><b>{initials}</b><span>{account.username}<small>{account.role_name}</small></span></button>
     <Button variant="ghost" size="icon" aria-label="Sign out" title="Sign out" disabled={busy} onClick={()=>logout()}><LogOut size={19}/></Button>
@@ -74,7 +80,15 @@ export default function Workspace({account,refresh,signOut,connectionNotice}:Pro
   <div className="desk">
    <header><Button aria-label="Toggle sidebar" onClick={()=>setSmall(!small)} variant="ghost" size="icon" className="desktop"><PanelLeft size={20}/></Button>
     <Button aria-label="Open navigation" onClick={()=>setDrawer(true)} variant="ghost" size="icon" className="mobile"><Menu size={21}/></Button>
-    <span>Workspace</span><ChevronRight size={14}/><strong>{title}</strong><div className="ml-auto"><ThemeButton/></div>
+    <span>Workspace</span><ChevronRight size={14}/><strong>{title}</strong><div className="ml-auto flex gap-2">
+     {allowed.some(a=>a[0]==="chats")&&<Dialog.Root open={search} onOpenChange={setSearch}>
+      <Dialog.Trigger asChild><Button variant="ghost" size="icon" aria-label="Search conversations"><Search size={19}/></Button></Dialog.Trigger>
+      <Dialog.Portal><Dialog.Overlay className="shade"/><Dialog.Content className="reader" aria-describedby={undefined}>
+       <div className="flex justify-between items-center mb-4"><Dialog.Title>Search conversations</Dialog.Title><Dialog.Close aria-label="Close search"><X size={18}/></Dialog.Close></div>
+       <Library chats={chats} openChat={id=>{setSearch(false);openChat(id)}}/>
+      </Dialog.Content></Dialog.Portal>
+     </Dialog.Root>}
+     <ThemeButton/></div>
    </header>
    <main className={section==="chats"&&thread?"chatpage":"content"} key={section}>
    {connectionNotice&&<div className="notice" role="status">Connection interrupted. Showing the last loaded view. <button onClick={()=>void refresh()} className="underline">Reconnect</button></div>}
@@ -82,7 +96,7 @@ export default function Workspace({account,refresh,signOut,connectionNotice}:Pro
    {section==="evaluation"?<Evaluation/>:section==="users"?<Administration refresh={refresh}/>:section==="audit"?<AuditLog refresh={refresh}/>:
    section==="memories"?<Memories account={account} refresh={refresh} openChat={openChat}/>:section==="documents"||section==="reviews"?<Documents account={account} refresh={refresh} reviews={section==="reviews"}/>:section==="home"?<>
     <section className="hero">
-      <div className="eyebrow"><span/>Atlas · Enterprise RAG</div>
+      <div className="eyebrow"><span/>Synaptra · Enterprise RAG</div>
       <h1>Welcome, <em>{account.username}.</em></h1>
       <p>{account.departments.join(" · ")||"Personal workspace"} <span>/</span> <strong>{account.role_name}</strong></p>
     </section>

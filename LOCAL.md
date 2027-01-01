@@ -1,5 +1,30 @@
 # Local chat on Windows
 
+## Google invitations (Phase 9.2)
+
+Keep `RAG_GOOGLE_SIGN_IN=false` and stage the Google Web client ID in
+`RAG_GOOGLE_CLIENT_ID`. The ID is checked for format when enabled. The invitation
+API runs in authenticated local mode after a backend restart and uses the
+existing bearer session and `users.manage` permission. These routes record
+invitations only. No email is sent or access granted by creating an invitation.
+
+| Method and FastAPI route | Behavior |
+| --- | --- |
+| GET `/admin/invitations` | Filter by `status` (pending, accepted, expired or revoked). Use `limit` (1–100) and `offset` for pagination. |
+| POST `/admin/invitations` | Supply `email`, `role_name`, `department_id` and optional `expires_in_hours` (1–720, default 48). |
+| POST `/admin/invitations/{id}/revoke` | Revoke a pending invitation. |
+| POST `/admin/invitations/{id}/reissue` | Send an empty JSON object or specify `expires_in_hours`. Replaces the latest unaccepted invitation with a new record retaining its role and department. |
+
+Use the exact Google mailbox address. The API compares addresses case-insensitively
+and preserves dots and aliases. To change the role or department, revoke the
+pending entry and create a new one. The audit log records the action and resource
+ID without the mailbox address. Password registration is independent. Set
+`RAG_ALLOW_REGISTRATION=false` to disable open local password signup.
+
+Run the isolated PostgreSQL tests with `TEST_CATALOG_DB=1` and
+`python -m unittest discover -s tests -p test_invitations.py`. Each test rolls
+back its schema and uses an injected test identity with real database permissions.
+
 ## Local injection classifier
 
 Install the local requirements and run this once from the project root before starting the API.

@@ -25,6 +25,7 @@ if settings.LOCAL_RAG:
     from app.ingestion.uploads import router, workspace_key
     from app.accounts import current_user, router as accounts
     from app.administration import router as administration
+    from app import invitations
     from app.ingestion.reviews import router as reviews
     from app.services import database, limits, recovery, health
     from app.services.retrieval.embedding import query_scope
@@ -64,6 +65,7 @@ if settings.LOCAL_RAG:
     app.add_middleware(audit.AuditMiddleware)
     app.include_router(audit.routes(current_user))
     app.include_router(administration)
+    app.include_router(invitations.routes(current_user))
     app.include_router(reviews)
     app.include_router(memories)
 

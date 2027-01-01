@@ -115,6 +115,8 @@ def start():
         db.execute(SCHEMA, prepare=False)
         catalog = Path(__file__).parents[1] / "ingestion" / "document_catalog.sql"
         db.execute(catalog.read_text(encoding="utf-8"), prepare=False)
+        identities = Path(__file__).with_name("identities.sql")
+        db.execute(identities.read_text(encoding="utf-8"), prepare=False)
         db.execute("DELETE FROM sessions WHERE expires_at<=now()")
         db.execute("DELETE FROM browser_tickets WHERE expires_at<=now()")
 

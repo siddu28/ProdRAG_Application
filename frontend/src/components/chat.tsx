@@ -3,9 +3,10 @@ import {useEffect,useRef,useState} from "react";
 import Markdown from "react-markdown";
 import gfm from "remark-gfm";
 import * as Dialog from "@radix-ui/react-dialog";
-import {ArrowLeft,ArrowUp,Check,Copy,FileText,History,Layers,LoaderCircle,Mountain,Trash2} from "lucide-react";
+import {ArrowLeft,ArrowUp,Check,Copy,FileText,History,Layers,LoaderCircle,BookOpen,X,Trash2} from "lucide-react";
 import {Account,api,ApiError,errorText,Message} from "@/lib/atlas";
 import {Button} from "./ui/button";
+import {Mark} from "./brand";
 import "./chat.css";
 
 type Turn=Message & {id?:number;conflict?:boolean;status?:string;steps?:string[];sources?:string[];seconds?:number;calls?:number;tokens?:number;cache?:string;trace_id?:string;reference_note?:string};
@@ -34,7 +35,35 @@ async function ask(thread_id:string,q:string,signal:AbortSignal,progress:(s:stri
  throw new Error("Incomplete response");
 }
 
-function Answer({turn:t,thread,refresh}:{turn:Turn;thread:string;refresh:()=>Promise<void>}){
+function sourceName(chunk:string){
+ return chunk.replace(/^CONTENT:\s*/,"").split("\n")[0].trim()||"Unnamed document";
+}
+
+function Evidence({chunks,focus,question,close}:{chunks:string[];focus?:string;question?:string;close:()=>void}){
+ const groups=new Map<string,string[]>();
+ for(const chunk of chunks){
+  const name=sourceName(chunk);
+  if(!groups.has(name))groups.set(name,[]);
+  groups.get(name)!.push(chunk.slice(chunk.indexOf("\n")+1));
+ }
+ const [expanded,expand]=useState<string|null>(focus??sourceName(chunks[0]));
+ const active=useRef<HTMLButtonElement>(null);
+ useEffect(()=>{if(focus)active.current?.scrollIntoView({block:"nearest"})},[focus]);
+ return <div className="evidence">
+  <div className="source-title"><BookOpen size={19}/>Sources<Button size="icon" variant="ghost" aria-label="Close sources" onClick={close}><X size={17}/></Button></div>
+  <div className="source-summary">{groups.size} {groups.size===1?"document":"documents"} · {chunks.length} {chunks.length===1?"passage":"passages"}</div>
+  <p>{question}</p>
+  <div className="eyebrow">Retrieved documents</div>
+  {[...groups].map(([name,parts])=><article key={name}>
+   <button ref={name===focus?active:null} aria-expanded={expanded===name} onClick={()=>expand(expanded===name?null:name)}>
+    <FileText size={18}/><span>{name}</span><small>{parts.length}</small>
+   </button>
+   {expanded===name&&parts.map((text,i)=><blockquote key={i}>{text}</blockquote>)}
+  </article>)}
+ </div>
+}
+
+function Answer({turn:t,thread,refresh,onSources}:{onSources:(name?:string)=>void;turn:Turn;thread:string;refresh:()=>Promise<void>}){
  const [copy,setCopy]=useState("Copy answer");
  const [saving,setSaving]=useState(false);
  const [saved,setSaved]=useState(false);
@@ -58,10 +87,11 @@ function Answer({turn:t,thread,refresh}:{turn:Turn;thread:string;refresh:()=>Pro
   }finally{setSaving(false)}
  }
  const chunks=t.sources||[];
- const names=chunks.map(c=>c.replace(/^CONTENT:\s*/,"").split("\n")[0]);
+ const names=[...new Set(chunks.map(sourceName))];
  const stats=[t.status,t.cache&&t.cache+" cache",t.seconds!=null&&t.seconds+" s",t.calls!=null&&t.calls+(t.calls===1?" model call":" model calls"),t.tokens!=null&&t.tokens.toLocaleString()+" tokens"].filter(Boolean);
  return <div className="reply">
-  <div className="speaker"><Mountain size={18}/> Atlas
+  <div className="speaker"><Mark/> Synaptra
+   {!!names.length&&<button className="source-count" onClick={()=>onSources()}><BookOpen size={14}/>{names.length} {names.length===1?"source":"sources"}</button>}
    <button title={copy} aria-label={copy} onClick={async()=>{
     try{await navigator.clipboard.writeText(t.content);setCopy("Copied")}catch{setCopy("Copy unavailable")}
     setTimeout(()=>setCopy("Copy answer"),1800)
@@ -76,13 +106,13 @@ function Answer({turn:t,thread,refresh}:{turn:Turn;thread:string;refresh:()=>Pro
    {saved?<Check size={15}/>:<History size={15}/>}{saved?"Saved to memory":saving?"Saving…":"Save as experience"}
   </Button>}
   {error&&<p className="notice" role="alert">{error}</p>}
-  {!!chunks.length&&<div className="filenames">{[...new Set(names)].map(n=><span key={n}><FileText size={14}/>{n}</span>)}</div>}
+  {!!chunks.length&&<div className="filenames">{names.map(n=><button key={n} onClick={()=>onSources(n)}><FileText size={14}/>{n}</button>)}</div>}
   {!!t.steps?.length&&<details><summary>How this answer was found · {t.steps.length} {t.steps.length===1?"step":"steps"}</summary>
    <ol>{t.steps.map((s,i)=><li key={i}>{s}</li>)}</ol>
    {t.trace_id&&<small>Logfire trace ID · {t.trace_id}</small>}
   </details>}
   {!!chunks.length&&<details><summary>Retrieved chunks ({chunks.length})</summary>
-   {chunks.map((s,i)=><div className="passage" key={i}><strong>{i+1}. {names[i]}</strong><p>{s.slice(s.indexOf("\n")+1)}</p></div>)}
+   {chunks.map((s,i)=><div className="passage" key={i}><strong>{i+1}. {sourceName(s)}</strong><p>{s.slice(s.indexOf("\n")+1)}</p></div>)}
   </details>}
  </div>
 }
@@ -106,6 +136,16 @@ export default function Chat({initial,account,refresh,close}:Props){
  const input=useRef<HTMLTextAreaElement>(null);
  const scroll=useRef<HTMLDivElement>(null);
  const controller=useRef<AbortController|null>(null);
+ const [selection,select]=useState<{index:number;name?:string}|null>(null);
+ const [hidden,hide]=useState(false);
+ const [dialog,showDialog]=useState(false);
+ const index=selection?.index??turns.length-1;
+ const sources=turns[index]?.sources;
+ function reveal(index:number,name?:string){
+  select({index,name});hide(false);
+  showDialog(window.matchMedia("(max-width:1140px)").matches);
+ }
+ const evidence=sources?.length?<Evidence key={index+":"+selection?.name} chunks={sources} focus={selection?.name} question={turns[index-1]?.content} close={()=>{hide(true);showDialog(false)}}/>:null;
  const title=account.chats.find(c=>c.id===id)?.title||"New conversation";
  useEffect(()=>{
   const request=controller.current=new AbortController();
@@ -123,6 +163,7 @@ export default function Chat({initial,account,refresh,close}:Props){
  async function send(){
   const q=draft.trim(),signal=controller.current?.signal;
   if(!q||busy||loading||!signal)return;
+  select(null);hide(false);showDialog(false);
   setBusy(true);setError("");setDraft("");setSteps([]);
   setTurns(old=>[...old,{role:"user",content:q}]);
   try{
@@ -151,6 +192,7 @@ export default function Chat({initial,account,refresh,close}:Props){
   catch(err){setError(errorText(err));setBusy(false);if(err instanceof ApiError&&err.status===401)await refresh()}
  }
  return <>
+  <div className="conversation"><div className="thread-body">
   <div className="chatbar">
    <button aria-label="All conversations" onClick={close}><ArrowLeft size={18}/></button>
    <strong>{title}</strong>
@@ -159,23 +201,29 @@ export default function Chat({initial,account,refresh,close}:Props){
   <div className="timeline" ref={scroll}>
    <div className="measure">
     {loading&&!error?<LoaderCircle className="animate-spin mx-auto"/>:!loading&&!turns.length?<div className="starter">
-     <div className="vista"/>
+     <div className="vista"><Mark/></div>
      <h1>What would you like to <em>explore?</em></h1>
      <p>Ask about your documents, shared knowledge or past conversations.</p>
      <div className="prompts">{examples.map(([Icon,label,q])=><button key={label} onClick={()=>{setDraft(q);input.current?.focus()}}><Icon size={19}/><strong>{label}</strong>{q}</button>)}</div>
-    </div>:turns.map((t,i)=>t.role==="user"?<div key={i} className="question">{t.content}</div>:<Answer key={i} turn={t} thread={id} refresh={refresh}/>)}
-    {busy&&<div role="status" className="working"><LoaderCircle size={18} className="animate-spin"/>{steps.length?steps.length+" · "+steps.at(-1):"Connecting to Atlas…"}</div>}
+    </div>:turns.map((t,i)=>t.role==="user"?<div key={i} className="question">{t.content}</div>:<Answer key={i} turn={t} onSources={name=>reveal(i,name)} thread={id} refresh={refresh}/>)}
+    {busy&&<div role="status" className="working"><LoaderCircle size={18} className="animate-spin"/>{steps.length?steps.length+" · "+steps.at(-1):"Connecting to Synaptra…"}</div>}
    </div>
   </div>
   <div className="measure compose">
    {error&&<div role="alert" className="notice">{error} {loading&&<button onClick={()=>location.reload()}>Retry</button>}</div>}
    {!loading&&<><form onSubmit={e=>{e.preventDefault();void send()}}>
-    <textarea ref={input} readOnly={busy} rows={1} aria-label="Message Atlas" placeholder={turns.length?"Ask a follow-up…":"Ask Atlas a question…"} maxLength={16000} value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{
+    <textarea ref={input} readOnly={busy} rows={1} aria-label="Message Synaptra" placeholder={turns.length?"Ask a follow-up…":"Ask Synaptra a question…"} maxLength={16000} value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{
      if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();void send()}
     }}/>
     <Button type="submit" size="icon" aria-label="Send message" disabled={busy||!draft.trim()}><ArrowUp size={21}/></Button>
    </form><small>Enter to send · Shift + Enter for a new line</small></>}
   </div>
+  </div>
+  {evidence&&!hidden&&!dialog&&<section className="source-rail" aria-label="Sources">{evidence}</section>}
+  </div>
+  <Dialog.Root open={dialog} onOpenChange={showDialog}><Dialog.Portal><Dialog.Overlay className="shade"/>
+   <Dialog.Content className="reader" aria-describedby={undefined}><Dialog.Title className="sr-only">Retrieved sources</Dialog.Title>{evidence}</Dialog.Content>
+  </Dialog.Portal></Dialog.Root>
   <Dialog.Root open={confirm} onOpenChange={setConfirm}><Dialog.Portal><Dialog.Overlay className="shade"/><Dialog.Content className="modal">
    <Dialog.Title>Delete conversation?</Dialog.Title><Dialog.Description>This permanently removes “{title}” from your account in both frontends. Saved memories are managed separately.</Dialog.Description>
    <div className="flex gap-3 justify-end"><Dialog.Close asChild><Button variant="outline">Cancel</Button></Dialog.Close><Button onClick={remove}>Delete</Button></div>

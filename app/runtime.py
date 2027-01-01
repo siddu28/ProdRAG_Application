@@ -1,5 +1,6 @@
 """Load server configuration once, before clients or tracing are created."""
 import os
+import re
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -28,6 +29,21 @@ def configure(env):
     return mode == "production"
 
 
+def google_client_id(env):
+    """Return the single trusted audience, or None while Google login is disabled."""
+    enabled = env.get("RAG_GOOGLE_SIGN_IN", "false").strip().lower()
+    if enabled not in {"true", "false"}:
+        raise RuntimeError("RAG_GOOGLE_SIGN_IN must be true or false")
+    if enabled == "false":
+        return None
+    if env.get("LOCAL_RAG", "").strip().lower() != "true":
+        raise RuntimeError("Google sign-in requires LOCAL_RAG=true")
+    audience = env.get("RAG_GOOGLE_CLIENT_ID", "").strip()
+    if not re.fullmatch(r"[0-9]+(?:-[a-zA-Z0-9_-]+)?\.apps\.googleusercontent\.com", audience):
+        raise RuntimeError("Provide a Google Web client ID in RAG_GOOGLE_CLIENT_ID")
+    return audience
+
+
 # Select deployment mode from the process environment, never from a demo file.
 PRODUCTION = configure(os.environ)
 if not PRODUCTION:
@@ -37,3 +53,4 @@ if not PRODUCTION:
     load_dotenv("storage/services.env")
 
 REGISTRATION_OPEN = not PRODUCTION and os.getenv("RAG_ALLOW_REGISTRATION", "true").lower() == "true"
+GOOGLE_CLIENT_ID = google_client_id(os.environ)

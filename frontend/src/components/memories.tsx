@@ -66,7 +66,7 @@ export default function Memories({account,refresh,openChat}:Props){
  const deleting=task?.operation==="forget";
  const hasName=items.some(m=>m.kind==="name");
  return <div className="library memories">
-  <div className="sectiontitle"><div><h1>Memory</h1><p>What Atlas remembers across your conversations.</p></div>
+  <div className="sectiontitle"><div><h1>Memory</h1><p>What Synaptra remembers across your conversations.</p></div>
    <div className="actions">
     <Button size="icon" aria-label="Refresh memories" variant="outline" disabled={loading||busy} onClick={()=>{setFailure("");reload(n=>n+1)}}><RefreshCw size={17}/></Button>
     <Button disabled={busy||loading} onClick={()=>start("add")}><Plus size={18}/>Add memory</Button>
@@ -74,7 +74,7 @@ export default function Memories({account,refresh,openChat}:Props){
   </div>
   <section className="memory-switch">
    <Brain size={30}/>
-   <div><h2>Automatic memory</h2><p>{account.auto_memory?"Atlas can save useful details and experiences as you chat.":"Automatic saving is off. Existing memories remain available."}</p></div>
+   <div><h2>Automatic memory</h2><p>{account.auto_memory?"Synaptra can save useful details and experiences as you chat.":"Automatic saving is off. Existing memories remain available."}</p></div>
    <button role="switch" aria-label="Automatic memory" aria-checked={account.auto_memory} disabled={busy} onClick={()=>void save()}><span/></button>
   </section>
   {notice&&<div className="receipt" role="status">{notice}<button aria-label="Dismiss" onClick={()=>setNotice("")}><X size={17}/></button></div>}

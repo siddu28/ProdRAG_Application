@@ -37,10 +37,10 @@ function Login({refresh,notice}:{refresh:()=>Promise<void>;notice:string}){
    }catch(err){setError(errorText(err))}finally{setBusy(false)}
  }
  return <main className="gate">
-   <section className="poster" aria-label="Atlas Enterprise RAG">
-     <div className="identity"><Brand/><span>Enterprise RAG</span></div>
-     <div className="poster-copy"><div className="eyebrow"><span/>Knowledge workspace</div>
-       <p>Find clarity in<br/><em>your knowledge.</em></p>
+   <section className="poster" aria-label="Synaptra Enterprise RAG">
+     <div className="identity"><Brand/></div>
+     <div className="poster-copy"><p>Ask your<br/>documents.</p>
+       <div>Search your documents. Trace every answer to its source.</div>
      </div>
    </section>
    <section className="entry">
@@ -49,8 +49,9 @@ function Login({refresh,notice}:{refresh:()=>Promise<void>;notice:string}){
        <ThemeButton/>
      </div>
      <form key={String(register)} className="auth" onSubmit={submit}>
+       <div className="eyebrow"><span/>Enterprise knowledge</div>
        <h1>{register?"Create account":"Welcome back"}</h1>
-       <p>{register?"Join your enterprise knowledge workspace.":"Sign in to your Atlas workspace."}</p>
+       <p>{register?"Join your enterprise knowledge workspace.":"Sign in to your workspace."}</p>
        <fieldset disabled={busy}>
        <label htmlFor="user">Username</label>
        <div className="input"><UserRound/><input id="user" name="username" required maxLength={48} placeholder={register?"Choose a username":"Enter your username"} autoComplete="username" autoCapitalize="none" spellCheck={false}/></div>
@@ -62,7 +63,7 @@ function Login({refresh,notice}:{refresh:()=>Promise<void>;notice:string}){
        {(error||notice) && <div role="alert" className="notice">{error||notice}</div>}
        <Button size="lg" type="submit" className="mt-7">{busy?<LoaderCircle className="animate-spin" size={19}/>:<>{register?"Create account":"Sign in"} <ArrowRight size={19}/></>}</Button>
        </fieldset>
-       {open&&<div className="swap">{register?"Already have an account?":"New to Atlas?"} <button type="button" disabled={busy} onClick={()=>{setError("");setShow(false);setRegister(!register)}}>{register?"Sign in":"Create account"}</button></div>}
+       {open&&<div className="swap">{register?"Already have an account?":"New to Synaptra?"} <button type="button" disabled={busy} onClick={()=>{setError("");setShow(false);setRegister(!register)}}>{register?"Sign in":"Create account"}</button></div>}
      </form>
      <div className="privacy"><ShieldCheck size={16}/> Sessions expire after 24 hours</div>
    </section>

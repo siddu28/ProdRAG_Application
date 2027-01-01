@@ -7,9 +7,10 @@ test("login, theme, validation and phone layout",async({page})=>{
  await page.evaluate(()=>document.fonts.ready);
  await page.waitForTimeout(450);
  await page.screenshot({path:"test-results/login.png"});
+ await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
  await page.getByLabel("Toggle color theme").click();
  await page.reload();
- await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
+ await expect(page.locator("html")).toHaveAttribute("data-theme","light");
  await page.setViewportSize({width:390,height:844});
  await page.getByText("Create account").click();
  await page.locator("#user").fill("test_user");
@@ -75,10 +76,10 @@ test("disposable FastAPI authentication",async({page,context})=>{
    await page.reload();
    await page.getByText("Retrieved chunks (1)").click();
    await expect(page.locator(".passage")).toContainText("25 days");
-   await page.getByLabel("Message Atlas").fill("What about next year?");
-   await page.getByLabel("Message Atlas").press("Enter");
+   await page.getByLabel("Message Synaptra").fill("What about next year?");
+   await page.getByLabel("Message Synaptra").press("Enter");
    await expect(page.locator(".reply")).toHaveCount(2);
-   const draft=page.getByLabel("Message Atlas");
+   const draft=page.getByLabel("Message Synaptra");
    await page.route("**/api/atlas/ask",r=>r.fulfill({body:JSON.stringify({
      result:{status:"error",answer:"Document search is temporarily unavailable."}
    })+"\n"}),{times:1});
@@ -135,4 +136,33 @@ test("disposable FastAPI authentication",async({page,context})=>{
   await expect(page.getByText("Welcome back")).toBeVisible();
   expect((await context.cookies()).some(c=>c.name==="atlas_session")).toBe(false);
  }
+});
+
+test("search chats and inspect passages on desktop and mobile",async({page})=>{
+   await page.route("**/api/atlas/account",r=>r.fulfill({json:{
+     username:"Demo",role_name:"member",permissions:["chat.ask","documents.read"],departments:["Engineering"],active_session_count:1,auto_memory:true,
+     chats:[{id:"1",title:"Annual leave policy"},{id:"2",title:"Kubernetes autoscaling"}],files:[]
+   }}));
+   await page.route("**/api/atlas/thread?*",r=>r.fulfill({json:[
+    {role:"user",content:"How many days of annual leave do employees get?"},
+    {role:"assistant",content:"Employees are entitled to **25 days** of annual leave.",sources:["CONTENT: Employee Handbook.pdf\nEmployees are entitled to 25 days of annual leave.","CONTENT: Leave Policy.txt\nAnnual leave requests require manager approval."],steps:["Searching documents"],seconds:1.7,calls:2}
+   ]}));
+   await page.goto("/");
+   await page.getByLabel("Search conversations").click();
+   await page.getByLabel("Filter list").fill("annual");
+   await page.getByRole("dialog").getByText("Annual leave policy").click();
+   await page.reload();
+   await expect(page.locator(".source-rail")).toBeVisible();
+   await page.screenshot({path:"test-results/sources.png"});
+   const rail=page.locator(".source-rail");
+   await expect(rail).toContainText("25 days");
+   await rail.getByLabel("Close sources").click();
+   await expect(rail).toHaveCount(0);
+   await page.setViewportSize({width:390,height:844});
+   await page.locator(".source-count").click();
+   await expect(page.getByRole("dialog")).toContainText("25 days");
+   await page.getByLabel("Close sources").click();
+   await page.setViewportSize({width:1440,height:900});
+   await page.locator(".filenames").getByText("Leave Policy.txt").click();
+   await expect(rail.locator("blockquote")).toContainText("manager approval");
 });
