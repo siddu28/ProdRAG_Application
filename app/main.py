@@ -26,7 +26,8 @@ if settings.LOCAL_RAG:
     from app.accounts import current_user, router as accounts
     from app.administration import router as administration
     from app.ingestion.reviews import router as reviews
-    from app.services import database, limits
+    from app.services import database, limits, recovery, health
+    from app.services.retrieval.embedding import query_scope
     from app.services import audit, chat_memory, automatic_memory, history_search, episodic, freshness
     from app.memories import router as memories
     from app.agents.graph import workflow
@@ -46,11 +47,18 @@ app = FastAPI(title="Enterprise Agentic RAG API", telemetry={"exclude": skip_htt
 
 
 if settings.LOCAL_RAG:
-    @app.exception_handler(frameworks.Unavailable)
-    async def privacy_unavailable(request, exc):
+    async def dependency_unavailable(request, exc):
         from fastapi.responses import JSONResponse
-        return JSONResponse(status_code=503, content={"detail": "Safety checks are temporarily unavailable."})
+        failure = recovery.failed_turn(exc)
+        audit.annotate(failure=failure["error_code"])
+        return JSONResponse(status_code=503, content={"detail": "A required service is temporarily unavailable.",
+                            "code": failure["error_code"]}, headers={"Cache-Control": "no-store"})
 
+    for error_type in (*recovery.DATABASE_ERRORS, frameworks.Unavailable, recovery.ApiException,
+                       recovery.RedisError, recovery.APIError, GroqUnavailable):
+        app.add_exception_handler(error_type, dependency_unavailable)
+
+    app.include_router(health.routes(current_user))
     app.include_router(router)
     app.include_router(accounts)
     app.add_middleware(audit.AuditMiddleware)
@@ -68,6 +76,9 @@ def startup_event():
             from app.services.retrieval.qdrant_service import client
             validate_index(client)
         frameworks.startup()
+        if settings.WARM_MODELS:
+            from app.services.warmup import warm_models
+            warm_models()
         database.start()
         episodic.start()
         rag_agent.checkpointer.setup()
@@ -124,7 +135,8 @@ def get_graph_image():
         png_bytes = rag_agent.get_graph().draw_mermaid_png()
         return Response(content=png_bytes, media_type="image/png")
     except Exception as e:
-        return {"error": f"Could not generate graph image: {e}"}
+        logfire.warning("Graph rendering unavailable", kind=type(e).__name__)
+        raise HTTPException(503, "Graph rendering unavailable.") from None
 
 
 @app.post("/query")
@@ -145,6 +157,12 @@ async def stream_query(request: QueryRequest, user=Depends(authorized_thread)):
         def worker():
             try:
                 send({"result": execute(request, send, user)})
+            except Exception as exc:
+                if not settings.LOCAL_RAG:
+                    raise
+                result = recovery.failed_turn(exc)
+                audit.annotate(failed=True, failure=result["error_code"])
+                send({"result": result})
             finally:
                 send(None)
 
@@ -162,11 +180,17 @@ def execute(request, send, user):
         try:
             result = execute_turn(request, send, user)
         except Exception as exc:
-            if not settings.LOCAL_RAG or not isinstance(exc, frameworks.Unavailable):
+            if not settings.LOCAL_RAG:
                 raise
-            result = dict(question=policy.REDACTED, answer="Safety checks are unavailable. Please retry shortly.",
-                          status="error", steps=["Safety checks unavailable"], sources=[], calls=0, tokens=0, seconds=0)
+            result = recovery.failed_turn(exc)
         if settings.LOCAL_RAG:
+            if result["status"] == "error":
+                category = result.get("error_code", "internal")
+                span.set_attribute("rag.failure", category)
+                audit.annotate(failure=category)
+                ctx = trace.get_current_span().get_span_context()
+                if ctx.is_valid:
+                    result.setdefault("trace_id", trace.format_trace_id(ctx.trace_id))
             audit.annotate(resource=UUID(request.thread_id), trace_id=result.get("trace_id"),
                            blocked=result["status"] in (policy.BLOCKED, "Restricted"), failed=result["status"] == "error",
                            chunks=len(result.get("sources", [])), cache=result.get("cache") or "none")
@@ -214,11 +238,11 @@ def execute_turn(request, send, user):
             message_id = database.record(db, request.thread_id, request.q, result)
     result.pop("_document_scope", None)
     if result.get("review_episode"):
-        episodic.submit(user, request.thread_id, message_id)
+        recovery.optional("episode scheduling", episodic.submit, user, request.thread_id, message_id)
     pending = result.pop("_cache_write", None)
     if pending:
         with logfire.span("Store answer in Redis"):
-            answer_cache.save(*pending)
+            recovery.optional("answer cache write", answer_cache.save, *pending)
     return result
 
 
@@ -226,9 +250,12 @@ def run_turn(request, send, user, agent, revision, db=None):
     started = perf_counter()
     steps = []
     stats = {"calls": 0, "tokens": 0}
+    if settings.LOCAL_RAG:
+        stats["timings"] = dict(model_ms=0, embedding_ms=0, embedding_calls=0, embedding_reuses=0)
+        vector_token = query_scope.set(({}, stats["timings"]))
     token = usage.set(stats)
     try:
-        with logfire.span("Answer question", model=settings.LOCAL_GROQ_MODEL if settings.LOCAL_RAG else "gateway"):
+        with logfire.span("Answer question", model=settings.LOCAL_GROQ_MODEL if settings.LOCAL_RAG else "gateway") as span:
             events = run_query(request, user, agent, revision, db)
             while True:
                 try:
@@ -239,6 +266,7 @@ def run_turn(request, send, user, agent, revision, db=None):
                 steps.append(event["progress"])
                 send(event)
             result.update(steps=steps, seconds=round(perf_counter() - started, 2), **stats)
+            span.set_attributes(stats.get("timings", {}))
             context = trace.get_current_span().get_span_context()
             if context.is_valid:
                 result["trace_id"] = trace.format_trace_id(context.trace_id)
@@ -247,6 +275,8 @@ def run_turn(request, send, user, agent, revision, db=None):
             return result
     finally:
         usage.reset(token)
+        if settings.LOCAL_RAG:
+            query_scope.reset(vector_token)
 
 
 def run_query(request, user, agent, revision, db):
@@ -520,12 +550,11 @@ def run_query(request, user, agent, revision, db):
         if settings.LOCAL_RAG:
             audit.annotate(limit=error.reason, retry_after=error.seconds)
         logfire.warning("Model request deferred", reason=error.reason, retry_seconds=error.seconds)
-        return {"question": q, "answer": str(error), "status": "error", "sources": [],
+        return {"question": q, "answer": str(error), "status": "error", "sources": [], "error_code": error.reason,
                 "thought_process": ["Groq rate limit"], "retry_after": error.seconds}
     except Exception as e:
-        if settings.LOCAL_RAG and isinstance(e, frameworks.Unavailable):
-            return dict(question=policy.REDACTED, answer="Safety checks are unavailable. Please retry shortly.",
-                        status="error", sources=[], thought_process=["Safety checks unavailable"])
+        if settings.LOCAL_RAG:
+            return recovery.failed_turn(e)
         logfire.exception("Backend execution failed")
         return {
             "question": q,

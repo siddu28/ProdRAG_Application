@@ -8,6 +8,17 @@ async function login(page:Page,user="atlas_admin"){
 }
 test.beforeEach(()=>test.skip(!process.env.ISOLATED_AUTH||!process.env.TEST_ADMIN_PASSWORD));
 
+test("authorized service health view",async({page})=>{
+ await login(page);
+ await page.getByRole("navigation").getByLabel("My account").click();
+ await page.getByRole("button",{name:"Service health"}).click();
+ const panel=page.getByRole("dialog");
+ await expect(panel.getByText("PostgreSQL")).toBeVisible();
+ await expect(panel.getByText("No full cooldown")).toBeVisible();
+ await panel.getByText("Check again").click();
+ await expect(panel.getByRole("status")).toHaveText("ready");
+});
+
 test("manage membership and revoke a single session",async({page})=>{
  await login(page);
  await page.getByLabel("Administration").click();

@@ -27,7 +27,7 @@ function chatStream(body:NonNullable<Response['body']>){
 }
 const routes: Record<string,string> = {
   account: "/conversations", memories: "/memories",
-  users: "/admin/users", health: "/"
+  users: "/admin/users", health: "/health/ready", diagnostics: "/admin/health"
 };
 type Context = { params: Promise<{action: string}> };
 function json(body: unknown, status = 200) {
@@ -144,6 +144,12 @@ async function handle(req:NextRequest, context:Context){
       headers:{"Content-Type":"application/json",...(!auth && token && action!=="health" ? {Authorization:"Bearer "+token} : {})}
     });
     if(action==="logout" && (upstream.ok || upstream.status===401)) return session(json({ok:true}),"");
+    if(action==="health" && (upstream.ok || upstream.status===503)){
+      const info=await upstream.json();
+      if(Boolean(info.production)!==production || !["ready","unavailable","degraded"].includes(info.status))
+        return json({error:"Workspace configuration mismatch."},503);
+      return json({online:info.status!=="unavailable",status:info.status,registration:!production && info.registration===true});
+    }
     if(!upstream.ok){
       const limited=limitResponse(upstream);
       if(limited)return limited;
@@ -164,14 +170,14 @@ async function handle(req:NextRequest, context:Context){
         404:"This item is no longer available.",409:"Username already taken. Try another.",
         422:"Check the username and password requirements.",429:"Too many attempts. Try again later."
       };
+      if(upstream.status===503)return json({error:"A required service is temporarily unavailable. Try again shortly."},503);
       return json({error:errors[upstream.status] || "The workspace is unavailable. Try again shortly."},upstream.status);
     }
     if(action==="ask"&&upstream.body)return chatStream(upstream.body);
     const data=await upstream.json();
-    if(action==="health" || auth || action==="password"){
+    if(auth || action==="password"){
       if(Boolean(data.production)!==production)return json({error:"Workspace configuration mismatch."},503);
     }
-    if(action==="health") return json({online:true,registration:!production && data.registration===true});
     if(auth || action==="password"){
       if(!data.token || typeof data.token!=="string") return json({error:"Invalid session."},502);
       return session(json({ok:true}),data.token);
@@ -181,7 +187,7 @@ async function handle(req:NextRequest, context:Context){
     if(action==="thread") return json(data.map(visible));
     type Row = Record<string,string>;
     switch(action){
-      case "users":case "audit":case "admin":case "sessions":return json(data);
+      case "diagnostics":case "users":case "audit":case "admin":case "sessions":return json(data);
       case "memories": return post?json(data):json(data.map((r:Row)=>({
         id:r.id,kind:r.kind,body:r.body,automatic:r.automatic,updated_at:r.updated_at,source_thread:r.source_thread
       })));

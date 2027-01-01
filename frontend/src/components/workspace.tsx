@@ -12,7 +12,7 @@ import {Administration,AuditLog} from "./administration";
 import {Brand,ThemeButton} from "./brand";
 
 const Evaluation=dynamic(()=>import("./evaluation"),{loading:()=><p role="status">Loading evaluation...</p>});
-type Props={account: Account;refresh:()=>Promise<void>;signOut:()=>void};
+type Props={account: Account;refresh:()=>Promise<void>;signOut:()=>void;connectionNotice:string};
 const menu:[string,string,LucideIcon,string?][]=[
  ["home","Overview",Compass],["chats","Conversations",MessageSquare,"chat.ask"],
  ["documents","Documents",Files,"documents.read"],["memories","Memory",Layers3],
@@ -21,7 +21,7 @@ const menu:[string,string,LucideIcon,string?][]=[
 ];
 function openView(){return new URLSearchParams(window.location.search).get("view")||"home"}
 
-export default function Workspace({account,refresh,signOut}:Props){
+export default function Workspace({account,refresh,signOut,connectionNotice}:Props){
  const [view,setView]=useState(openView);
  const [thread,setThread]=useState(()=>new URLSearchParams(location.search).get("thread"));
  const [generation,restart]=useState(0);
@@ -77,6 +77,7 @@ export default function Workspace({account,refresh,signOut}:Props){
     <span>Workspace</span><ChevronRight size={14}/><strong>{title}</strong><div className="ml-auto"><ThemeButton/></div>
    </header>
    <main className={section==="chats"&&thread?"chatpage":"content"} key={section}>
+   {connectionNotice&&<div className="notice" role="status">Connection interrupted. Showing the last loaded view. <button onClick={()=>void refresh()} className="underline">Reconnect</button></div>}
    {message && <div className="notice" role="status">{message}</div>}
    {section==="evaluation"?<Evaluation/>:section==="users"?<Administration refresh={refresh}/>:section==="audit"?<AuditLog refresh={refresh}/>:
    section==="memories"?<Memories account={account} refresh={refresh} openChat={openChat}/>:section==="documents"||section==="reviews"?<Documents account={account} refresh={refresh} reviews={section==="reviews"}/>:section==="home"?<>
@@ -103,6 +104,7 @@ export default function Workspace({account,refresh,signOut}:Props){
        <div className="flex flex-wrap gap-3">
        <Button disabled={busy} onClick={()=>logout()}><LogOut size={16}/>Sign out</Button>
        <PasswordDialog refresh={refresh} username={account.username}/>
+       {account.permissions.includes("audit.read")&&<Diagnostics/>}
        {account.active_session_count>1&&<Button variant="outline" onClick={()=>setConfirm(true)}>Sign out other sessions</Button>}
        </div>
      </section>
@@ -119,6 +121,39 @@ export default function Workspace({account,refresh,signOut}:Props){
    </Dialog.Content></Dialog.Portal>
   </Dialog.Root>
  </div>
+}
+
+function Diagnostics(){
+ const [report,setReport]=useState<{status:string;checks:Record<string,{ok:boolean;ms:number|null}>}>();
+ const [pending,setPending]=useState(false);
+ const [error,setError]=useState("");
+ async function check(){
+   setPending(true);setError("");setReport(undefined);
+   try{setReport(await api<NonNullable<typeof report>>("diagnostics"))}
+   catch(err){setError(errorText(err))}
+   finally{setPending(false)}
+ }
+ return <Dialog.Root onOpenChange={open=>{if(open)void check()}}>
+  <Dialog.Trigger asChild><Button variant="outline"><Monitor size={16}/>Service health</Button></Dialog.Trigger>
+  <Dialog.Portal><Dialog.Overlay className="shade"/><Dialog.Content className="modal">
+   <Dialog.Title>Service health</Dialog.Title>
+   <Dialog.Description>Checks are cached for five seconds. Groq shows known cooldowns without sending a prompt.</Dialog.Description>
+   {error&&<p role="alert">{error}</p>}
+   {report&&<div className="grid gap-3">
+    <strong className="capitalize" role="status">{report.status}</strong>
+    {Object.entries(report.checks).map(([name,state])=>
+      <div key={name} className="flex items-center justify-between gap-2">
+       <span>{name}</span>
+       <span>{name==="Groq cooldown"?(state.ok?"No full cooldown":"All cooling down"):
+          state.ms===null?"Timed out":(state.ok?"Ready":"Unavailable")+" · "+state.ms+" ms"}</span>
+      </div>)}
+   </div>}
+   <div className="flex justify-end gap-3 mt-5">
+    <Dialog.Close asChild><Button variant="outline">Close</Button></Dialog.Close>
+    <Button disabled={pending} onClick={check}>{pending?"Checking…":"Check again"}</Button>
+   </div>
+  </Dialog.Content></Dialog.Portal>
+ </Dialog.Root>
 }
 
 function PasswordDialog({refresh,username}:{refresh:Props["refresh"];username:string}){

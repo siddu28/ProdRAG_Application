@@ -13,11 +13,12 @@ function Login({refresh,notice}:{refresh:()=>Promise<void>;notice:string}){
  const [error,setError]=useState("");
  const [busy,setBusy]=useState(false);
  const [online,setOnline]=useState<boolean|null>(null);
+ const [limited,setLimited]=useState(false);
  useEffect(()=>{
   let active=true;
-  function ping(){api<{registration:boolean}>("health").then(data=>{
-    if(active){setOnline(true);setOpen(data.registration);if(!data.registration)setRegister(false)}
-  }).catch(()=>{if(active)setOnline(false)})}
+  function ping(){api<{registration:boolean;status:string;online:boolean}>("health").then(data=>{
+    if(active){setOnline(data.online);setLimited(data.status!=="ready");setOpen(data.registration);if(!data.registration)setRegister(false)}
+  }).catch(()=>{if(active){setOnline(false);setLimited(false)}})}
   ping();const id=setInterval(ping,60000);return ()=>{active=false;clearInterval(id)};
  },[]);
  async function submit(e:React.FormEvent<HTMLFormElement>){
@@ -44,7 +45,7 @@ function Login({refresh,notice}:{refresh:()=>Promise<void>;notice:string}){
    </section>
    <section className="entry">
      <div className="utilities">
-       <div className="connection"><i data-up={online}/>{online===null?"Connecting":online?"System online":"Service offline"}</div>
+       <div className="connection"><i data-up={online&&!limited}/>{online===null?"Connecting":limited?"Limited service":online?"System online":"Service offline"}</div>
        <ThemeButton/>
      </div>
      <form key={String(register)} className="auth" onSubmit={submit}>
@@ -86,7 +87,10 @@ export default function Home(){
     if(err instanceof ApiError && err.status===401){
      if(signedIn.current)setNotice("Your session expired. Sign in again.");
      signedIn.current=false;setAccount(null)
-    }else{setNotice(errorText(err));setAccount(null)}
+    }else{
+      setNotice(errorText(err));
+      if(!signedIn.current || (err instanceof ApiError && err.status===403))setAccount(null);
+    }
    }
  },[]);
  useEffect(()=>{
@@ -102,7 +106,7 @@ export default function Home(){
  },[account,refresh]);
  if(account===undefined)return <main className="loading"><Brand/><LoaderCircle className="animate-spin"/></main>
  if(!account)return <Login refresh={refresh} notice={notice}/>
- return <Workspace key={account.username} account={account} refresh={refresh} signOut={()=>{
+ return <Workspace key={account.username} account={account} refresh={refresh} connectionNotice={notice} signOut={()=>{
    pending.current?.abort();signedIn.current=false;
    window.history.replaceState(null,"","/");setNotice("");setAccount(null);
  }}/>;

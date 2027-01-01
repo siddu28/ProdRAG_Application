@@ -8,6 +8,7 @@ from app.services.retrieval.embedding import get_embedding_model, embed_query
 # Initialize Qdrant Client
 client = QdrantClient(
     url=settings.QDRANT_URL,
+    timeout=8 if settings.LOCAL_RAG else None,
     api_key=settings.QDRANT_API_KEY
 )
 
@@ -43,13 +44,19 @@ def search_enterprise_knowledge(query: str, limit: int = 8, progress=None, works
                                 if versions is not None else
                                 models.IsEmptyCondition(is_empty=models.PayloadField(key="version_id"))]
         disagree = False
-        if settings.HYBRID:
-            from app.services.retrieval.hybrid import search
-            points, disagree = search(client, query, query_vector, filters, limit, progress)
-        else:
+        def read():
+            if settings.HYBRID:
+                from app.services.retrieval.hybrid import search
+                return search(client, query, query_vector, filters, limit, progress)
             with logfire.span("Qdrant vector search", limit=limit):
-                points = client.query_points(collection_name=settings.QDRANT_COLLECTION,
-                    query=query_vector, query_filter=filters, limit=limit, with_payload=True).points
+                return client.query_points(collection_name=settings.QDRANT_COLLECTION,
+                    query=query_vector, query_filter=filters, limit=limit, with_payload=True).points, False
+
+        if settings.LOCAL_RAG:
+            from app.services.recovery import read_search
+            points, disagree = read_search(read)
+        else:
+            points, disagree = read()
 
         results = []
         for res in points:
@@ -70,7 +77,7 @@ def search_enterprise_knowledge(query: str, limit: int = 8, progress=None, works
         
         return results
     except Exception as e:
-        logfire.error(f"Qdrant Search Failed: {e}")
+        logfire.error("Document search failed", kind=type(e).__name__)
         if settings.LOCAL_RAG:
             raise
         return []

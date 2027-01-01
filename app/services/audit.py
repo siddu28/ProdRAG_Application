@@ -20,6 +20,7 @@ ACTIONS = {
     "POST /auth/logout": "account.logout", "POST /auth/logout-others": "session.end_others",
     "POST /auth/browser": "session.resume",
     "GET /admin/audit": "audit.read",
+    "GET /admin/health": "health.read",
     "GET /admin/users": "users.list", "PUT /admin/users/{target}": "account.update",
     "POST /admin/departments": "department.create",
     "GET /admin/users/{target}/sessions": "session.list",

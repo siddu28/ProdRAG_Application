@@ -6,6 +6,11 @@ class Settings:
     LOCAL_RAG = os.getenv("LOCAL_RAG", "false").lower() == "true"
     if LOCAL_RAG:
         os.environ.update(LOCAL_MODE="true", LANGSMITH_TRACING="false")
+        WARM_MODELS = os.getenv("RAG_WARM_MODELS", "true").lower() == "true"
+        BGE_THREADS = int(os.getenv("RAG_BGE_THREADS", "2"))
+        INJECTION_THREADS = int(os.getenv("RAG_INJECTION_THREADS", "4"))
+        if min(BGE_THREADS, INJECTION_THREADS) < 1:
+            raise ValueError("Model thread counts must be positive")
     CACHE_ENABLED = LOCAL_RAG and os.getenv("USE_SEMANTIC_CACHE", "true").lower() == "true"
     SEMANTIC_ROUTING = LOCAL_RAG and os.getenv("SEMANTIC_ROUTING", "true").lower() == "true"
     GROQ_INTENT_FALLBACK = LOCAL_RAG and os.getenv("GROQ_INTENT_FALLBACK", "false").lower() == "true"

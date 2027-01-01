@@ -4,14 +4,16 @@ from time import monotonic
 
 import logfire
 import redis
-from openai import RateLimitError
+from openai import APIConnectionError, InternalServerError, RateLimitError
+from threading import Lock
 
 
 class GroqUnavailable(Exception):
     def __init__(self, seconds, reason="groq:provider"):
         self.reason = reason
         self.seconds = max(1, ceil(seconds))
-        message = "Model request controls unavailable" if reason == "unavailable" else "Groq rate limit reached"
+        message = {"unavailable": "Model request controls unavailable",
+                   "groq:transient": "Model service temporarily unavailable"}.get(reason, "Groq rate limit reached")
         super().__init__(f"{message}. Try again in {self.seconds} seconds.")
 
 
@@ -30,11 +32,27 @@ class GroqChat:
         self.clients = clients
         self.before_call = before_call
         self.retry_at = {name: 0 for name in clients}
+        self._lock = Lock()
+        self._reason = {name: "groq:provider" for name in clients}
+
+    def available(self):
+        with self._lock:
+            return any(deadline <= monotonic() for deadline in self.retry_at.values())
+
+    def defer(self, name, delay, reason):
+        with self._lock:
+            deadline = monotonic() + delay
+            if deadline > self.retry_at[name]:
+                self.retry_at[name] = deadline
+                self._reason[name] = reason
+        logfire.warning("Groq model cooldown", model=name, reason=reason, retry_seconds=delay)
 
     def invoke(self, prompt):
+        transient = 0
         for name, client in self.clients.items():
-            if monotonic() < self.retry_at[name]:
-                continue
+            with self._lock:
+                if monotonic() < self.retry_at[name]:
+                    continue
             if self.before_call:
                 self.before_call()
             try:
@@ -45,6 +63,12 @@ class GroqChat:
                 except ValueError:
                     delay = 60
                 delay = max(1, delay) if isfinite(delay) else 60
-                self.retry_at[name] = monotonic() + delay
-                logfire.warning("Groq model rate limited", model=name, retry_seconds=delay)
-        raise GroqUnavailable(min(self.retry_at.values()) - monotonic())
+                self.defer(name, delay, "groq:provider")
+            except (APIConnectionError, InternalServerError):
+                self.defer(name, 10, "groq:transient")
+                transient += 1
+                if transient >= 2:
+                    raise GroqUnavailable(10, "groq:transient") from None
+        with self._lock:
+            first = min(self.retry_at, key=self.retry_at.get)
+            raise GroqUnavailable(self.retry_at[first] - monotonic(), self._reason[first])

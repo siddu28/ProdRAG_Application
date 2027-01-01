@@ -30,6 +30,7 @@ def load():
     with _lock:
         if _model is None:
             import onnxruntime as ort
+            from app.config import settings
             from tokenizers import Tokenizer
             if not all(valid(ROOT / name) for name in FILES):
                 raise ScanUnavailable("Run python -m app.guardrails.install_injection")
@@ -37,7 +38,7 @@ def load():
             tok.no_padding()
             tok.enable_truncation(max_length=WINDOW, stride=OVERLAP)
             opts = ort.SessionOptions()
-            opts.intra_op_num_threads = 6
+            opts.intra_op_num_threads = settings.INJECTION_THREADS if settings.LOCAL_RAG else 6
             opts.inter_op_num_threads = 1
             opts.add_session_config_entry("session.intra_op.allow_spinning", "0")
             session = ort.InferenceSession(str(ROOT / "model.onnx"), sess_options=opts,

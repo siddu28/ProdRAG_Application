@@ -1,5 +1,6 @@
 from contextvars import ContextVar
 import os
+from time import perf_counter
 import logfire
 
 
@@ -16,7 +17,7 @@ def skip_http_trace(scope):
     """Avoid duplicate HTTP spans for traced pipelines and Streamlit history reads."""
     path = scope.get("path", "").rstrip("/")
     if scope.get("method") == "GET":
-        return path in {"/conversations", "/memories"} or path.startswith("/conversations/")
+        return path in {"/conversations", "/memories"} or path.startswith(("/conversations/", "/health/"))
     return scope.get("method") == "POST" and path in {"/query", "/query/stream", "/documents"}
 
 
@@ -52,13 +53,18 @@ def describe_question(span, result):
 
 def invoke(model, prompt, stage):
     with logfire.span("Model completion", stage=stage) as span:
-        result = model.invoke(prompt)
+        stats = usage.get()
+        start = perf_counter()
+        try:
+            result = model.invoke(prompt)
+        finally:
+            if stats is not None and "timings" in stats:
+                stats["timings"]["model_ms"] += round((perf_counter() - start)*1000, 2)
         span.set_attribute("gen_ai.response.model", result.response_metadata.get("model_name", "unknown"))
         counts = result.usage_metadata or {}
         total = counts.get("total_tokens", 0)
         span.set_attribute("gen_ai.usage.input_tokens", counts.get("input_tokens", 0))
         span.set_attribute("gen_ai.usage.output_tokens", counts.get("output_tokens", 0))
-        stats = usage.get()
         if stats is not None:
             stats["calls"] += 1
             stats["tokens"] += total

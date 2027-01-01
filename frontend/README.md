@@ -99,4 +99,12 @@ Production skips the app's local dotenv loaders, requires secure Atlas cookies, 
 
 ### Phase 8.3 · Rate limiting and abuse prevention
 
-Redis is required for authentication attempts, chat, upload processing and model requests, even when semantic answer caching is disabled. The isolated browser suite also needs Redis. See the [interview and operations guide](Phase-8.3-interview-guide.md) for rolling windows, active slots, configuration, audit events, failure handling, worked examples and tests.
+Redis is required for authentication attempts, chat, upload processing and model requests, even when semantic answer caching is disabled. The isolated browser suite also needs Redis. See the [interview and operations guide](../docs/Phase-8.3-interview-guide.md) for rolling windows, active slots, configuration, audit events, failure handling, worked examples and tests.
+
+### Phase 8.4 · Capacity and startup
+
+See the [capacity report](../docs/Phase-8.4-capacity.md) for the reproducible FastAPI benchmark, startup costs, thread settings, local memory pressure and staging recommendations.
+
+### Phase 8.5 · Monitoring and recovery
+
+Open **My account → Service health** with the `audit.read` permission. The [recovery guide](../docs/Phase-8.5-recovery.md) covers the health endpoints, safe retry boundaries, interrupted chats and operational checks.

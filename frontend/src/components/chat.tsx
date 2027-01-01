@@ -23,8 +23,10 @@ async function ask(thread_id:string,q:string,signal:AbortSignal,progress:(s:stri
   for(const line of lines){
    if(!line.trim())continue;
    const event=JSON.parse(line);
-   if(event.result?.status==="error" && event.result.retry_after)
-     throw new ApiError(event.result.answer,429);
+   if(event.result?.status==="error"){
+     const ref=event.result.trace_id?" · Trace "+event.result.trace_id:"";
+     throw new ApiError(event.result.answer+ref,event.result.retry_after?429:503);
+   }
    if(event.result)return event.result;
    if(event.progress)progress(event.progress);
   }

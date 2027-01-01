@@ -79,6 +79,18 @@ test("disposable FastAPI authentication",async({page,context})=>{
    await page.getByLabel("Message Atlas").press("Enter");
    await expect(page.locator(".reply")).toHaveCount(2);
    const draft=page.getByLabel("Message Atlas");
+   await page.route("**/api/atlas/ask",r=>r.fulfill({body:JSON.stringify({
+     result:{status:"error",answer:"Document search is temporarily unavailable."}
+   })+"\n"}),{times:1});
+   await draft.fill("Recover my draft");
+   await draft.press("Enter");
+   await expect(page.locator(".notice[role=alert]")).toContainText("Document search");
+   await expect(draft).toHaveValue("Recover my draft");
+   await page.route("**/api/atlas/account",r=>r.fulfill({status:503,json:{error:"Unavailable"}}),{times:1});
+   await page.evaluate(()=>window.dispatchEvent(new Event("pageshow")));
+   await page.getByRole("button",{name:"Reconnect"}).click();
+   await expect(page.getByRole("button",{name:"Reconnect"})).toHaveCount(0);
+   await expect(draft).toHaveValue("Recover my draft");
    await draft.fill("Model cooldown fixture");
    await draft.press("Enter");
    await expect(page.locator(".notice[role=alert]")).toContainText("Try again in 7 seconds");

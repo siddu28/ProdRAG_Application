@@ -32,3 +32,4 @@ redis>=6
 argon2-cffi
 nemoguardrails==0.25.0
 httpx
+psutil>=6

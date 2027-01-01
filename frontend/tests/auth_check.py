@@ -23,7 +23,7 @@ os.environ["LOCAL_RAG"] = "true"
 from app.accounts import database, router, current_user, hasher
 from app import administration
 from app.services import audit
-from app.services import limits
+from app.services import limits, health
 
 limits.PREFIX = "rag:tests:" + uuid4().hex + ":"
 limits.POLICIES["chat"] = (3, 60, 1, 2)
@@ -67,9 +67,8 @@ def sample_answer(payload: dict, user=Depends(chat_slot)):
     return StreamingResponse(lines(), media_type="application/x-ndjson")
 
 
-@app.get("/")
-def health():
-    return {"ok": True, "registration": True}
+health.probes = lambda: {"PostgreSQL": lambda: True, "Groq cooldown": lambda: True}
+app.include_router(health.routes(current_user))
 
 
 @app.post("/memories/episodes/{message_id}")
