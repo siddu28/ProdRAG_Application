@@ -265,4 +265,3 @@ npm --prefix frontend run typecheck
 | An expected answer is missing | Check the current user, audience, sharing window, published version, effective dates and retrieved passages before changing the prompt. |
 | Google reports `origin_mismatch` | Confirm the active client ID and save the exact current browser origin in its authorized JavaScript origins. |
 
-For a portable overview, see the [architecture diagram](showcase/architecture.png), [chat screenshot](showcase/chat.png), [evaluation screenshot](showcase/evaluation.png) and [project submission text](showcase/project-info.txt).
