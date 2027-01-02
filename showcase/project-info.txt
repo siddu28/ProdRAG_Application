@@ -1,0 +1,26 @@
+Project Short Info
+Synaptra helps employees find answers in documents they are allowed to read. It cites the supporting passages, tracks policy revisions and lets teams compare how different search methods perform.
+
+Project Thumbnail
+thumbnail.png
+
+Project Description
+A customer needs a 40-day-old backup. One policy says backups last 37 days, while a new draft says 53. Which answer can the support team give today?
+
+Synaptra searches the documents each employee can access and shows the passage behind its answer. Teams can compare revisions, route drafts for approval and control who sees a policy and when. Publishing the new version changes the eligible evidence, so a cached answer from the old policy cannot silently take priority.
+
+The assistant combines semantic and keyword search, follows questions across a chat and lets users manage saved memories. It screens incoming files and messages for unsafe instructions and sensitive information.
+
+An evaluation dashboard shows how chunk size, overlap and ranking affected results. Hybrid search achieved 96.30% recall at ten on 27 answerable test questions. A separate six-question comparison measured answer quality with RAGAS.
+
+Project Screenshot 1
+chat.png
+
+Screenshot Description 1
+An Operations member asks how long Juniper Ridge keeps backup snapshots. Synaptra answers 37 days and shows the supporting sentence from the active first revision alongside the retrieved sources.
+
+Project Screenshot 2
+evaluation.png
+
+Screenshot Description 2
+The evaluation dashboard compares dense search, hybrid search and selective reranking on the same benchmark. Hybrid search reached 96.30% recall at ten, up from 90.74% for dense search with FlashRank.
