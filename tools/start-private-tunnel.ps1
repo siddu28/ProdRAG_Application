@@ -12,7 +12,7 @@ if (!(Test-Path (Join-Path $frontend '.next/BUILD_ID'))) { throw 'Build the Next
 if (Get-NetTCPConnection -LocalPort 3101 -State Listen -ErrorAction SilentlyContinue) {
     throw 'Port 3101 is occupied. Stop the earlier demo before retrying.'
 }
-$previous = @($env:ATLAS_HTTPS, $env:RAG_ENV, $env:ATLAS_BACKEND_URL)
+$previous = @($env:ATLAS_HTTPS, $env:RAG_ENV, $env:ATLAS_BACKEND_URL, $env:LOCAL_RAG)
 $web = $null
 try {
     $env:ATLAS_HTTPS = 'true'
@@ -32,10 +32,11 @@ try {
     Write-Host 'Wait for the private demo link. Press Ctrl+C to stop.'
     Push-Location $root
     try {
+        $env:LOCAL_RAG = 'true'
         & (Join-Path $root '.venv-local/Scripts/python.exe') -m tools.private_demo
     } finally { Pop-Location }
     if ($LASTEXITCODE) { throw 'Cloudflare tunnel stopped with an error.' }
 } finally {
-    $env:ATLAS_HTTPS, $env:RAG_ENV, $env:ATLAS_BACKEND_URL = $previous
+    $env:ATLAS_HTTPS, $env:RAG_ENV, $env:ATLAS_BACKEND_URL, $env:LOCAL_RAG = $previous
     if ($web -and !$web.HasExited) { Stop-Process -InputObject $web }
 }
